@@ -1,0 +1,33 @@
+HEADLINE: Director/PDMR Shareholding
+COMPANY: Pennine Mining PLC
+TICKER: PNM
+ID: sample-pnm-0004
+URL: https://www.londonstockexchange.com/news-article/PNM/director-pdmr-shareholding/sample-pnm-0004
+PUBLISHED: 2026-07-08T09:20:00
+
+Pennine Mining PLC announces the following notification under MAR Article 19.
+
+1. Details of the person discharging managerial responsibilities / person closely associated
+a) Name: David Ellison
+Note: The notifying person is closely associated with James Ellison, Chief Executive Officer of Pennine Mining PLC.
+
+2. Reason for the notification
+a) Position/status: Person closely associated with a PDMR
+b) Initial notification/Amendment: Initial notification
+
+3. Details of the issuer
+a) Name: Pennine Mining PLC
+b) LEI: 213800PNM00000000001
+
+4. Details of the transaction(s)
+a) Description of the financial instrument, type of instrument: Ordinary shares of 5p each
+b) Identification code (ISIN): GB00BPNM0017
+c) Nature of the transaction: Purchase of shares
+d) Price(s) and volume(s):
+   Price(s)        Volume(s)
+   142.50p         12,000
+e) Aggregated information:
+   - Aggregated volume: 12,000
+   - Price: 142.50p
+f) Date of the transaction: 2026-07-08
+g) Place of the transaction: London Stock Exchange (XLON)

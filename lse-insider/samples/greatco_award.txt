@@ -1,0 +1,29 @@
+HEADLINE: Director/PDMR Shareholding
+COMPANY: Greatford Industries PLC
+TICKER: GFI
+ID: sample-gfi-0003
+URL: https://www.londonstockexchange.com/news-article/GFI/director-pdmr-shareholding/sample-gfi-0003
+PUBLISHED: 2026-07-12T07:00:00
+
+Greatford Industries PLC announces the following notification.
+
+1. Details of the person discharging managerial responsibilities / person closely associated
+a) Name: Aisha Rahman
+
+2. Reason for the notification
+a) Position/status: Chief Executive Officer
+b) Initial notification/Amendment: Initial notification
+
+3. Details of the issuer
+a) Name: Greatford Industries PLC
+b) LEI: 5493000GFICMPANY00001
+
+4. Details of the transaction(s)
+a) Description of the financial instrument, type of instrument: Ordinary shares of 10p each
+b) Identification code (ISIN): GB00B0000G01
+c) Nature of the transaction: Vesting of shares under the Long Term Incentive Plan (nil cost)
+d) Price(s) and volume(s):
+   Price(s)        Volume(s)
+   0.00p           48,500
+f) Date of the transaction: 2026-07-11
+g) Place of the transaction: Outside a trading venue
