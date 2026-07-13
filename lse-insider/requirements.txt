@@ -1,0 +1,6 @@
+# Web dashboard
+Flask>=3.0
+
+# Live fetching from the LSE News Explorer (optional — only needed for `fetch`).
+# After installing, run:  playwright install chromium
+playwright>=1.40

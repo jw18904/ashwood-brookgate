@@ -1,0 +1,32 @@
+HEADLINE: Director/PDMR Shareholding
+COMPANY: Tesco PLC
+TICKER: TSCO
+ID: sample-tsco-0002
+URL: https://www.londonstockexchange.com/news-article/TSCO/director-pdmr-shareholding/sample-tsco-0002
+PUBLISHED: 2026-07-11T16:40:00
+
+Tesco PLC announces the following notification made under the Market Abuse Regulation.
+
+1. Details of the person discharging managerial responsibilities / person closely associated
+a) Name: Michael Okafor
+
+2. Reason for the notification
+a) Position/status: Non-Executive Director
+b) Initial notification/Amendment: Initial notification
+
+3. Details of the issuer
+a) Name: Tesco PLC
+b) LEI: 213800JBL1EYX8Y6R330
+
+4. Details of the transaction(s)
+a) Description of the financial instrument, type of instrument: Ordinary shares of 6-1/3p each
+b) Identification code (ISIN): GB00BLGZ9862
+c) Nature of the transaction: Sale of shares
+d) Price(s) and volume(s):
+   Price(s)        Volume(s)
+   358.20p         25,000
+e) Aggregated information:
+   - Aggregated volume: 25,000
+   - Price: 358.20p
+f) Date of the transaction: 2026-07-11
+g) Place of the transaction: London Stock Exchange (XLON)
