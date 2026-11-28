@@ -13,9 +13,14 @@ struct Exercise: Identifiable, Hashable {
     }
 
     var displayText: String {
-        if let weightKg {
-            return "\(reps) \(name) at \(Int(weightKg))kg"
+        if let weightKg, weightKg > 0 {
+            return "\(reps) \(name) at \(Exercise.formatKg(weightKg))"
         }
         return "\(reps) \(name)"
+    }
+
+    /// "40kg", "22.5kg".
+    static func formatKg(_ kg: Double) -> String {
+        kg.formatted(.number.precision(.fractionLength(0...2))) + "kg"
     }
 }

@@ -1,0 +1,86 @@
+import Foundation
+
+enum Muscle: String, Codable, CaseIterable, Identifiable, Hashable {
+    case chest, back, shoulders, biceps, triceps, quads, hamstrings, glutes, calves, core
+    case forearms, traps, lowerBack, adductors
+
+    var id: String { rawValue }
+
+    /// The groups the library is organised by (each has 20 exercises).
+    static let majorGroups: [Muscle] = [
+        .chest, .back, .shoulders, .biceps, .triceps, .quads, .hamstrings, .glutes, .calves, .core
+    ]
+
+    var title: String {
+        switch self {
+        case .lowerBack: return "Lower Back"
+        default: return rawValue.capitalized
+        }
+    }
+}
+
+enum Equipment: String, Codable, CaseIterable, Identifiable, Hashable {
+    case barbell, dumbbell, kettlebell, ezBar, trapBar, cable, machine
+    case smithMachine, bench, plate, landmine, pullUpBar, dipStation
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .ezBar: return "EZ Bar"
+        case .trapBar: return "Trap Bar"
+        case .smithMachine: return "Smith Machine"
+        case .pullUpBar: return "Pull-Up Bar"
+        case .dipStation: return "Dip Station"
+        case .cable: return "Cable Machine"
+        case .plate: return "Weight Plate"
+        default: return rawValue.capitalized
+        }
+    }
+}
+
+/// One exercise from the built-in library (Resources/exercises.json).
+struct LibraryExercise: Codable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let primaryMuscle: Muscle
+    let secondaryMuscles: [Muscle]
+    let equipment: [Equipment]
+    let instructions: String
+
+    var equipmentSummary: String {
+        equipment.map(\.title).joined(separator: " · ")
+    }
+
+    func matches(_ query: String) -> Bool {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return true }
+        return name.localizedCaseInsensitiveContains(q)
+            || primaryMuscle.title.localizedCaseInsensitiveContains(q)
+            || secondaryMuscles.contains { $0.title.localizedCaseInsensitiveContains(q) }
+            || equipment.contains { $0.title.localizedCaseInsensitiveContains(q) }
+    }
+}
+
+enum ExerciseLibrary {
+    static let all: [LibraryExercise] = load()
+
+    private static let byID: [String: LibraryExercise] =
+        Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
+
+    static func exercise(id: String) -> LibraryExercise? { byID[id] }
+
+    static func exercises(for muscle: Muscle) -> [LibraryExercise] {
+        all.filter { $0.primaryMuscle == muscle }
+    }
+
+    private static func load() -> [LibraryExercise] {
+        guard let url = Bundle.main.url(forResource: "exercises", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let list = try? JSONDecoder().decode([LibraryExercise].self, from: data) else {
+            assertionFailure("exercises.json is missing or invalid")
+            return []
+        }
+        return list
+    }
+}

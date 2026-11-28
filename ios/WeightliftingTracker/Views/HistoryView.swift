@@ -27,7 +27,7 @@ struct HistoryView: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(entry.displayText)
-                                    Text(entry.workoutType.title)
+                                    Text(entry.workoutLabel)
                                         .font(.caslon(.caption))
                                         .foregroundStyle(.secondary)
                                 }

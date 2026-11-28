@@ -1,0 +1,2461 @@
+[
+  {
+    "id": "barbell-bench-press",
+    "name": "Barbell Bench Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Lie on a flat bench with your eyes under the bar and grip slightly wider than shoulder width. Lower the bar to mid-chest with elbows about 45° from your body, then press back up to straight arms."
+  },
+  {
+    "id": "incline-barbell-bench-press",
+    "name": "Incline Barbell Bench Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Set the bench to 30–45°. Lower the bar to your upper chest under control, then press it up until your arms are straight."
+  },
+  {
+    "id": "decline-barbell-bench-press",
+    "name": "Decline Barbell Bench Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Secure your legs on a decline bench. Lower the bar to your lower chest, then press it back up over your shoulders."
+  },
+  {
+    "id": "dumbbell-bench-press",
+    "name": "Dumbbell Bench Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie flat holding dumbbells beside your chest, palms facing forward. Press up until the dumbbells nearly meet above your chest, then lower slowly."
+  },
+  {
+    "id": "incline-dumbbell-press",
+    "name": "Incline Dumbbell Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "On a bench set to 30–45°, press the dumbbells up from your upper chest until your arms are straight, then lower them back to chest level."
+  },
+  {
+    "id": "decline-dumbbell-press",
+    "name": "Decline Dumbbell Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie on a decline bench with dumbbells at your lower chest. Press them up and slightly together, then lower under control."
+  },
+  {
+    "id": "dumbbell-fly",
+    "name": "Dumbbell Fly",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie flat with dumbbells above your chest and a slight bend in your elbows. Open your arms in a wide arc until you feel a stretch across your chest, then squeeze them back together."
+  },
+  {
+    "id": "incline-dumbbell-fly",
+    "name": "Incline Dumbbell Fly",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "On a 30° incline, lower the dumbbells out to your sides in a wide arc with soft elbows, then bring them back together over your upper chest."
+  },
+  {
+    "id": "cable-crossover",
+    "name": "Cable Crossover",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Stand between two high pulleys and lean forward slightly. Bring the handles down and together in front of your hips in an arc, keeping a slight bend in your elbows, then return slowly."
+  },
+  {
+    "id": "low-to-high-cable-fly",
+    "name": "Low-to-High Cable Fly",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Set both pulleys low. Sweep the handles up and together to chin height in an arc, squeezing your upper chest, then lower them back down."
+  },
+  {
+    "id": "machine-chest-press",
+    "name": "Machine Chest Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with the handles level with your mid-chest. Press them forward until your arms are almost straight, then let them return slowly."
+  },
+  {
+    "id": "pec-deck",
+    "name": "Pec Deck",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit tall with your arms on the pads or handles at chest height. Bring them together in front of you, squeeze, then open back out under control."
+  },
+  {
+    "id": "smith-machine-bench-press",
+    "name": "Smith Machine Bench Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "smithMachine",
+      "bench"
+    ],
+    "instructions": "Set a flat bench under the Smith bar so it lowers to your mid-chest. Unrack, lower the bar to your chest, then press it back up."
+  },
+  {
+    "id": "smith-machine-incline-press",
+    "name": "Smith Machine Incline Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": [
+      "smithMachine",
+      "bench"
+    ],
+    "instructions": "Set an incline bench under the Smith bar so it meets your upper chest. Lower the bar to your upper chest and press it back up."
+  },
+  {
+    "id": "weighted-chest-dip",
+    "name": "Weighted Chest Dip",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "dipStation"
+    ],
+    "instructions": "Hang a weight from a dip belt. Lean your torso forward, lower until your shoulders are just below your elbows, then press back up."
+  },
+  {
+    "id": "weighted-push-up",
+    "name": "Weighted Push-Up",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders",
+      "core"
+    ],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "With a plate on your upper back (or a weight vest), keep your body in a straight line, lower your chest to the floor, then push back up."
+  },
+  {
+    "id": "dumbbell-pullover",
+    "name": "Dumbbell Pullover",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "back",
+      "triceps"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie on a bench holding one dumbbell above your chest with both hands. Lower it behind your head with slightly bent arms until you feel a stretch, then pull it back over your chest."
+  },
+  {
+    "id": "svend-press",
+    "name": "Svend Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "Squeeze two plates together between your palms at chest height. Press them straight out in front of you while squeezing hard, then bring them back to your chest."
+  },
+  {
+    "id": "landmine-chest-press",
+    "name": "Landmine Chest Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": [
+      "barbell",
+      "landmine"
+    ],
+    "instructions": "Hold the end of a landmine barbell at your chest with both hands. Press it up and forward until your arms are straight, then lower it back."
+  },
+  {
+    "id": "dumbbell-floor-press",
+    "name": "Dumbbell Floor Press",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Lie on the floor with knees bent and dumbbells at your chest. Lower until your upper arms touch the floor, pause, then press back up."
+  },
+  {
+    "id": "conventional-deadlift",
+    "name": "Conventional Deadlift",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "hamstrings",
+      "glutes",
+      "lowerBack",
+      "traps",
+      "forearms"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Stand with the bar over mid-foot and grip just outside your knees. Brace, keep your back flat, and stand up by pushing through the floor until your hips and knees lock out. Lower the bar under control."
+  },
+  {
+    "id": "barbell-bent-over-row",
+    "name": "Barbell Bent-Over Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "lowerBack",
+      "forearms"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Hinge forward to about 45° with a flat back. Pull the bar to your lower ribs, squeezing your shoulder blades together, then lower it."
+  },
+  {
+    "id": "pendlay-row",
+    "name": "Pendlay Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "lowerBack"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Hinge until your torso is close to parallel with the floor. Row the bar explosively from the floor to your lower chest, then return it to the floor on every rep."
+  },
+  {
+    "id": "one-arm-dumbbell-row",
+    "name": "One-Arm Dumbbell Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Support one knee and hand on a bench. Pull the dumbbell toward your hip, keeping your elbow close to your side, then lower it to a full stretch."
+  },
+  {
+    "id": "chest-supported-dumbbell-row",
+    "name": "Chest-Supported Dumbbell Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie chest-down on an incline bench with a dumbbell in each hand. Row them up toward your hips, squeeze your shoulder blades, then lower."
+  },
+  {
+    "id": "seated-cable-row",
+    "name": "Seated Cable Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Sit tall with feet braced and a slight knee bend. Pull the handle to your stomach, squeezing your shoulder blades together, then let your arms extend forward."
+  },
+  {
+    "id": "lat-pulldown",
+    "name": "Lat Pulldown",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Grip the bar wider than shoulder width and sit with thighs under the pads. Pull the bar down to your upper chest, leading with your elbows, then let it rise slowly."
+  },
+  {
+    "id": "close-grip-lat-pulldown",
+    "name": "Close-Grip Lat Pulldown",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Using a close-grip handle, pull down to your upper chest while keeping your chest up, then return to a full stretch overhead."
+  },
+  {
+    "id": "straight-arm-pulldown",
+    "name": "Straight-Arm Pulldown",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "triceps",
+      "core"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Facing a high pulley, hold the bar with straight arms. Sweep it down to your thighs by moving only at the shoulders, then let it rise back up."
+  },
+  {
+    "id": "weighted-pull-up",
+    "name": "Weighted Pull-Up",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms"
+    ],
+    "equipment": [
+      "pullUpBar"
+    ],
+    "instructions": "With weight hanging from a dip belt, grip the bar slightly wider than your shoulders. Pull until your chin clears the bar, then lower to straight arms."
+  },
+  {
+    "id": "weighted-chin-up",
+    "name": "Weighted Chin-Up",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "equipment": [
+      "pullUpBar"
+    ],
+    "instructions": "With added weight on a belt, grip the bar palms-towards-you at shoulder width. Pull your chin over the bar, then lower all the way down."
+  },
+  {
+    "id": "t-bar-row",
+    "name": "T-Bar Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "lowerBack"
+    ],
+    "equipment": [
+      "barbell",
+      "landmine"
+    ],
+    "instructions": "Straddle a landmine bar and grip the handle close to the plates. With a flat back, row the weight to your chest, then lower."
+  },
+  {
+    "id": "machine-row",
+    "name": "Machine Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with your chest against the pad. Pull the handles back until your elbows pass your torso, squeeze, then return slowly."
+  },
+  {
+    "id": "meadows-row",
+    "name": "Meadows Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms"
+    ],
+    "equipment": [
+      "barbell",
+      "landmine"
+    ],
+    "instructions": "Stand side-on to a landmine bar in a staggered stance. Grip the end of the bar with one hand and row it up past your hip, then lower."
+  },
+  {
+    "id": "rack-pull",
+    "name": "Rack Pull",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "traps",
+      "glutes",
+      "forearms"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Set the bar on rack pins around knee height. Grip it, brace, and stand up to a full lockout, then lower it back to the pins."
+  },
+  {
+    "id": "smith-machine-inverted-row",
+    "name": "Smith Machine Inverted Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "core"
+    ],
+    "equipment": [
+      "smithMachine"
+    ],
+    "instructions": "Set the Smith bar around waist height and hang underneath it with a straight body. Pull your chest to the bar, then lower. Add a plate on your stomach for more load."
+  },
+  {
+    "id": "seal-row",
+    "name": "Seal Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Lie face-down on a raised flat bench with the bar hanging below. Row it up to the underside of the bench, then lower to a full stretch."
+  },
+  {
+    "id": "single-arm-cable-row",
+    "name": "Single-Arm Cable Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "core"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "With a handle on a mid-height pulley, pull it to your hip with one arm while keeping your torso square, then extend fully."
+  },
+  {
+    "id": "kettlebell-gorilla-row",
+    "name": "Kettlebell Gorilla Row",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "core"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Stand in a wide hinge over two kettlebells. Row one to your hip while pressing into the other, then alternate sides."
+  },
+  {
+    "id": "weighted-back-extension",
+    "name": "Weighted Back Extension",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "On a 45° back extension bench, hold a plate to your chest. Lower your torso by bending at the hips, then rise until your body is in a straight line."
+  },
+  {
+    "id": "overhead-barbell-press",
+    "name": "Overhead Barbell Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps",
+      "core"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Stand with the bar on your upper chest and hands just outside your shoulders. Press it straight overhead, moving your head back slightly to clear it, then lower to your chest."
+  },
+  {
+    "id": "seated-dumbbell-shoulder-press",
+    "name": "Seated Dumbbell Shoulder Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Sit on an upright bench with dumbbells at shoulder height. Press them overhead until your arms are straight, then lower to ear level."
+  },
+  {
+    "id": "arnold-press",
+    "name": "Arnold Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Start with dumbbells in front of your shoulders, palms facing you. Rotate your palms forward as you press overhead, then reverse the motion on the way down."
+  },
+  {
+    "id": "push-press",
+    "name": "Push Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps",
+      "quads",
+      "glutes"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "With the bar on your upper chest, dip slightly at the knees and drive up through your legs to help press the bar overhead. Lower it back to your chest."
+  },
+  {
+    "id": "machine-shoulder-press",
+    "name": "Machine Shoulder Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with the handles at shoulder height. Press them overhead until your arms are almost straight, then lower under control."
+  },
+  {
+    "id": "smith-machine-shoulder-press",
+    "name": "Smith Machine Shoulder Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": [
+      "smithMachine",
+      "bench"
+    ],
+    "instructions": "Sit on an upright bench under the Smith bar. Lower the bar to chin height, then press it back up overhead."
+  },
+  {
+    "id": "dumbbell-lateral-raise",
+    "name": "Dumbbell Lateral Raise",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "traps"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Stand with dumbbells at your sides. Raise them out to the side to shoulder height with a slight elbow bend, leading with your elbows, then lower slowly."
+  },
+  {
+    "id": "cable-lateral-raise",
+    "name": "Cable Lateral Raise",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "traps"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Stand side-on to a low pulley and hold the handle with your far hand. Raise your arm out to shoulder height, then lower under control."
+  },
+  {
+    "id": "machine-lateral-raise",
+    "name": "Machine Lateral Raise",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "traps"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with the pads against your outer arms. Raise your arms out to shoulder height, pause, then lower slowly."
+  },
+  {
+    "id": "dumbbell-front-raise",
+    "name": "Dumbbell Front Raise",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "chest"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold dumbbells in front of your thighs. Raise them straight in front of you to shoulder height, then lower."
+  },
+  {
+    "id": "plate-front-raise",
+    "name": "Plate Front Raise",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "chest"
+    ],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "Hold a plate at the sides with both hands. Raise it with straight arms to eye level, then lower it back to your thighs."
+  },
+  {
+    "id": "cable-front-raise",
+    "name": "Cable Front Raise",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "chest"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Face away from a low pulley holding the handle between your legs. Raise it in front of you to shoulder height, then lower."
+  },
+  {
+    "id": "bent-over-reverse-dumbbell-fly",
+    "name": "Bent-Over Reverse Dumbbell Fly",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "back",
+      "traps"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hinge forward with a flat back and dumbbells hanging below your chest. Raise them out to your sides with soft elbows, squeezing your rear shoulders, then lower."
+  },
+  {
+    "id": "reverse-pec-deck",
+    "name": "Reverse Pec Deck",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "back",
+      "traps"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit facing the pec deck pad. Holding the handles at shoulder height, sweep your arms back until they're in line with your body, then return."
+  },
+  {
+    "id": "face-pull",
+    "name": "Face Pull",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "traps",
+      "back"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "With a rope on a high pulley, pull it toward your face, splitting the ends apart and bringing your hands beside your ears. Return slowly."
+  },
+  {
+    "id": "barbell-upright-row",
+    "name": "Barbell Upright Row",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "traps",
+      "biceps"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Hold the bar in front of your thighs with a shoulder-width grip. Pull it up close to your body to chest height, elbows leading, then lower."
+  },
+  {
+    "id": "cable-upright-row",
+    "name": "Cable Upright Row",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "traps",
+      "biceps"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Using a straight bar on a low pulley, pull it up your body to chest height with your elbows leading, then lower slowly."
+  },
+  {
+    "id": "single-arm-landmine-press",
+    "name": "Single-Arm Landmine Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps",
+      "core",
+      "chest"
+    ],
+    "equipment": [
+      "barbell",
+      "landmine"
+    ],
+    "instructions": "Hold the end of a landmine bar at your shoulder in one hand. Press it up and forward until your arm is straight, then lower it back."
+  },
+  {
+    "id": "z-press",
+    "name": "Z Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps",
+      "core"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Sit on the floor with legs straight and the bar on your upper chest. Press it overhead without leaning back, then lower to your chest."
+  },
+  {
+    "id": "kettlebell-overhead-press",
+    "name": "Kettlebell Overhead Press",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps",
+      "core"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Hold a kettlebell in the rack position at your shoulder. Press it straight overhead until your arm locks out, then lower it back to the rack."
+  },
+  {
+    "id": "barbell-curl",
+    "name": "Barbell Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Stand holding the bar with an underhand, shoulder-width grip. Curl it up to your chest keeping your elbows by your sides, then lower slowly."
+  },
+  {
+    "id": "ez-bar-curl",
+    "name": "EZ-Bar Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "ezBar"
+    ],
+    "instructions": "Hold the angled grips of an EZ bar. Curl the bar to your chest without swinging, then lower to straight arms."
+  },
+  {
+    "id": "dumbbell-curl",
+    "name": "Dumbbell Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold dumbbells at your sides, palms forward. Curl them up to shoulder height, then lower under control."
+  },
+  {
+    "id": "hammer-curl",
+    "name": "Hammer Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold dumbbells with palms facing each other. Curl them up keeping that neutral grip, then lower."
+  },
+  {
+    "id": "incline-dumbbell-curl",
+    "name": "Incline Dumbbell Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Sit back on a 45–60° incline bench with arms hanging straight down. Curl the dumbbells up without moving your upper arms, then lower to a full stretch."
+  },
+  {
+    "id": "ez-bar-preacher-curl",
+    "name": "EZ-Bar Preacher Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "ezBar",
+      "bench"
+    ],
+    "instructions": "Rest the backs of your upper arms on a preacher pad. Curl the EZ bar up toward your shoulders, then lower until your arms are nearly straight."
+  },
+  {
+    "id": "dumbbell-preacher-curl",
+    "name": "Dumbbell Preacher Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "With one arm on a preacher pad, curl the dumbbell up, squeeze, then lower slowly to almost straight."
+  },
+  {
+    "id": "machine-preacher-curl",
+    "name": "Machine Preacher Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with your upper arms on the pad and grip the handles. Curl them up toward your shoulders, then lower under control."
+  },
+  {
+    "id": "concentration-curl",
+    "name": "Concentration Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Sit on a bench and brace the back of your arm against your inner thigh. Curl the dumbbell to your shoulder, then lower slowly."
+  },
+  {
+    "id": "cable-curl",
+    "name": "Cable Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Hold a straight or EZ bar on a low pulley with an underhand grip. Curl it to your chest with your elbows fixed, then lower."
+  },
+  {
+    "id": "cable-rope-hammer-curl",
+    "name": "Cable Rope Hammer Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Using a rope on a low pulley with palms facing in, curl the rope up toward your shoulders, then lower."
+  },
+  {
+    "id": "bayesian-cable-curl",
+    "name": "Bayesian Cable Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Face away from a low pulley and step forward so your arm is pulled slightly behind you. Curl the handle up while keeping your elbow back, then lower."
+  },
+  {
+    "id": "spider-curl",
+    "name": "Spider Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "ezBar",
+      "bench"
+    ],
+    "instructions": "Lie chest-down on an incline bench with your arms hanging straight. Curl the bar up toward your face, squeeze, then lower."
+  },
+  {
+    "id": "barbell-drag-curl",
+    "name": "Barbell Drag Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Curl the bar while dragging it up the front of your body, letting your elbows travel back, then lower it the same way."
+  },
+  {
+    "id": "reverse-barbell-curl",
+    "name": "Reverse Barbell Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Hold the bar with an overhand grip. Curl it up to your chest with your elbows by your sides, then lower slowly."
+  },
+  {
+    "id": "zottman-curl",
+    "name": "Zottman Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Curl the dumbbells up with palms facing up, rotate your palms down at the top, then lower slowly with that overhand grip."
+  },
+  {
+    "id": "cross-body-hammer-curl",
+    "name": "Cross-Body Hammer Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "With a neutral grip, curl one dumbbell up and across your body toward the opposite shoulder, then lower and alternate."
+  },
+  {
+    "id": "kettlebell-curl",
+    "name": "Kettlebell Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Hold a kettlebell by the horns or handle with both hands. Curl it up to your chest, then lower under control."
+  },
+  {
+    "id": "cable-high-curl",
+    "name": "Cable High Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Stand between two high pulleys with arms out at shoulder height. Curl both handles toward your ears, squeeze, then extend."
+  },
+  {
+    "id": "waiter-curl",
+    "name": "Waiter Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold one dumbbell vertically by its top end with both palms underneath. Curl it up to your chest, then lower slowly."
+  },
+  {
+    "id": "close-grip-bench-press",
+    "name": "Close-Grip Bench Press",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Lie on a flat bench and grip the bar about shoulder width. Lower it to your lower chest keeping your elbows tucked, then press back up."
+  },
+  {
+    "id": "ez-bar-skull-crusher",
+    "name": "EZ-Bar Skull Crusher",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "ezBar",
+      "bench"
+    ],
+    "instructions": "Lie on a bench holding the EZ bar above your chest. Bend only at the elbows to lower it toward your forehead, then extend your arms back up."
+  },
+  {
+    "id": "dumbbell-skull-crusher",
+    "name": "Dumbbell Skull Crusher",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie flat holding dumbbells above your chest, palms facing in. Lower them beside your head by bending your elbows, then extend."
+  },
+  {
+    "id": "overhead-dumbbell-extension",
+    "name": "Overhead Dumbbell Extension",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold one dumbbell overhead with both hands. Lower it behind your head by bending your elbows, then press it back up."
+  },
+  {
+    "id": "overhead-cable-extension",
+    "name": "Overhead Cable Extension",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Face away from a pulley with a rope held behind your head. Extend your arms forward and up until straight, then return slowly."
+  },
+  {
+    "id": "rope-pushdown",
+    "name": "Rope Pushdown",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Hold a rope on a high pulley with elbows at your sides. Push down and split the rope ends apart at the bottom, then let it rise back up."
+  },
+  {
+    "id": "straight-bar-pushdown",
+    "name": "Straight-Bar Pushdown",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Grip a straight bar on a high pulley overhand. Push it down until your arms are straight, keeping your elbows pinned, then return."
+  },
+  {
+    "id": "reverse-grip-pushdown",
+    "name": "Reverse-Grip Pushdown",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Hold the bar on a high pulley with an underhand grip. Push it down to full extension with your elbows by your sides, then return."
+  },
+  {
+    "id": "single-arm-cable-pushdown",
+    "name": "Single-Arm Cable Pushdown",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "With a single handle on a high pulley, push it down until your arm is straight, then let it rise slowly. Repeat on both sides."
+  },
+  {
+    "id": "dumbbell-kickback",
+    "name": "Dumbbell Kickback",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Hinge forward with one hand on a bench and your working upper arm by your side. Straighten your arm behind you, then lower."
+  },
+  {
+    "id": "cable-kickback",
+    "name": "Cable Kickback",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Hinge forward holding a handle from a low pulley. Extend your arm straight back, squeeze, then return slowly."
+  },
+  {
+    "id": "weighted-bench-dip",
+    "name": "Weighted Bench Dip",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": [
+      "bench",
+      "plate"
+    ],
+    "instructions": "Sit on the edge of a bench, hands beside your hips, with a plate on your lap. Lower your body by bending your elbows, then press back up."
+  },
+  {
+    "id": "upright-weighted-dip",
+    "name": "Upright Weighted Dip",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": [
+      "dipStation"
+    ],
+    "instructions": "With weight on a dip belt, keep your torso upright and lower until your elbows reach 90°, then press back up to straight arms."
+  },
+  {
+    "id": "jm-press",
+    "name": "JM Press",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Lie on a bench with a close grip. Lower the bar toward your chin by bending your elbows forward, then press it back up — a cross between a close-grip press and a skull crusher."
+  },
+  {
+    "id": "tate-press",
+    "name": "Tate Press",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie flat with dumbbells above your chest, palms facing your feet. Bend your elbows outward to lower the dumbbells to your chest, then extend."
+  },
+  {
+    "id": "machine-triceps-extension",
+    "name": "Machine Triceps Extension",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with your upper arms on the pad and grip the handles. Extend your arms fully, then return slowly."
+  },
+  {
+    "id": "machine-dip",
+    "name": "Machine Dip",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit in the dip machine and grip the handles beside you. Press down until your arms are straight, then let them rise back up."
+  },
+  {
+    "id": "close-grip-dumbbell-press",
+    "name": "Close-Grip Dumbbell Press",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie flat and press two dumbbells held together over your chest, palms facing in. Lower them to your chest and press back up."
+  },
+  {
+    "id": "ez-bar-overhead-extension",
+    "name": "EZ-Bar Overhead Extension",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "ezBar",
+      "bench"
+    ],
+    "instructions": "Sit on an upright bench holding an EZ bar overhead. Lower it behind your head by bending your elbows, then extend back up."
+  },
+  {
+    "id": "smith-machine-close-grip-press",
+    "name": "Smith Machine Close-Grip Press",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": [
+      "smithMachine",
+      "bench"
+    ],
+    "instructions": "Lie under the Smith bar with a shoulder-width grip. Lower it to your lower chest with elbows tucked, then press back up."
+  },
+  {
+    "id": "barbell-back-squat",
+    "name": "Barbell Back Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings",
+      "adductors",
+      "lowerBack"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "With the bar across your upper back, feet about shoulder width apart, brace and sit down between your hips until your thighs are at least parallel. Drive back up to standing."
+  },
+  {
+    "id": "front-squat",
+    "name": "Front Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "core"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Rest the bar on the front of your shoulders with elbows high. Squat down keeping your torso upright, then stand back up."
+  },
+  {
+    "id": "goblet-squat",
+    "name": "Goblet Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "core"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold a dumbbell vertically against your chest. Squat down between your knees keeping your chest up, then stand."
+  },
+  {
+    "id": "leg-press",
+    "name": "Leg Press",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with feet shoulder width apart on the platform. Lower it until your knees reach about 90°, then press it back without locking your knees."
+  },
+  {
+    "id": "hack-squat",
+    "name": "Hack Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Stand on the platform with shoulders under the pads. Lower by bending your knees until your thighs are parallel, then press back up."
+  },
+  {
+    "id": "leg-extension",
+    "name": "Leg Extension",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with the pad on your lower shins. Straighten your legs fully, squeeze your quads, then lower slowly."
+  },
+  {
+    "id": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Holding dumbbells, rest your back foot on a bench behind you. Lower your back knee toward the floor, then drive up through your front foot."
+  },
+  {
+    "id": "walking-lunge",
+    "name": "Walking Lunge",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Holding dumbbells, step forward and lower until both knees are about 90°. Push off and step straight into the next lunge."
+  },
+  {
+    "id": "reverse-lunge",
+    "name": "Reverse Lunge",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Holding dumbbells, step one foot back and lower your back knee toward the floor. Push through your front foot to return, then switch legs."
+  },
+  {
+    "id": "smith-machine-squat",
+    "name": "Smith Machine Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "smithMachine"
+    ],
+    "instructions": "Stand under the Smith bar with feet slightly in front of you. Squat down to at least parallel, then press back up."
+  },
+  {
+    "id": "dumbbell-step-up",
+    "name": "Dumbbell Step-Up",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Holding dumbbells, place one foot on a bench. Drive through that foot to stand on the bench, then step back down with control."
+  },
+  {
+    "id": "pendulum-squat",
+    "name": "Pendulum Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "With your back on the pad and shoulders under the yokes, squat down as deep as is comfortable, then drive back up."
+  },
+  {
+    "id": "belt-squat",
+    "name": "Belt Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Attach the belt around your hips. Squat down keeping your torso upright, then stand back up — no load on your spine."
+  },
+  {
+    "id": "heels-elevated-goblet-squat",
+    "name": "Heels-Elevated Goblet Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "dumbbell",
+      "plate"
+    ],
+    "instructions": "Stand with your heels on small plates, holding a dumbbell at your chest. Squat deep with your knees travelling forward, then stand."
+  },
+  {
+    "id": "weighted-sissy-squat",
+    "name": "Weighted Sissy Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "Hold a plate to your chest and rise onto your toes. Lean back as you bend your knees forward and down, then return to standing. Hold a support with one hand if needed."
+  },
+  {
+    "id": "zercher-squat",
+    "name": "Zercher Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "core",
+      "biceps"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Hold the bar in the crooks of your elbows against your body. Squat down keeping your torso upright, then stand back up."
+  },
+  {
+    "id": "box-squat",
+    "name": "Box Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "With the bar on your back, sit back onto a box or bench at about parallel height, pause briefly, then drive up to standing."
+  },
+  {
+    "id": "single-leg-leg-press",
+    "name": "Single-Leg Leg Press",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Press the platform with one foot in the centre. Lower until your knee reaches about 90°, then press back up. Switch legs."
+  },
+  {
+    "id": "double-kettlebell-front-squat",
+    "name": "Double Kettlebell Front Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "core"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Hold two kettlebells in the rack position at your shoulders. Squat down keeping your chest tall, then stand."
+  },
+  {
+    "id": "landmine-squat",
+    "name": "Landmine Squat",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "core"
+    ],
+    "equipment": [
+      "barbell",
+      "landmine"
+    ],
+    "instructions": "Hold the end of a landmine bar at your chest with both hands. Squat down between your knees, then drive back up."
+  },
+  {
+    "id": "romanian-deadlift",
+    "name": "Romanian Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lowerBack",
+      "forearms"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Stand holding the bar at your hips with soft knees. Push your hips back and lower the bar down your thighs until you feel a strong hamstring stretch, then drive your hips forward to stand."
+  },
+  {
+    "id": "dumbbell-romanian-deadlift",
+    "name": "Dumbbell Romanian Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lowerBack"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Holding dumbbells in front of your thighs, hinge at the hips with a flat back until you feel a hamstring stretch, then stand back up."
+  },
+  {
+    "id": "single-leg-romanian-deadlift",
+    "name": "Single-Leg Romanian Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "core"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Holding a dumbbell, balance on one leg and hinge forward while your free leg extends behind you. Return to standing and switch sides."
+  },
+  {
+    "id": "stiff-legged-deadlift",
+    "name": "Stiff-Legged Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lowerBack"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "With nearly straight legs, hinge at the hips to lower the bar toward the floor, then stand back up by squeezing your hamstrings and glutes."
+  },
+  {
+    "id": "good-morning",
+    "name": "Good Morning",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lowerBack"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "With the bar across your upper back and soft knees, push your hips back and lower your torso toward parallel, then return to standing."
+  },
+  {
+    "id": "lying-leg-curl",
+    "name": "Lying Leg Curl",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "calves"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Lie face-down with the pad just above your heels. Curl your heels toward your glutes, then lower slowly."
+  },
+  {
+    "id": "seated-leg-curl",
+    "name": "Seated Leg Curl",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with the pad behind your lower legs and the thigh pad locked down. Curl your legs down and back, then return under control."
+  },
+  {
+    "id": "standing-single-leg-curl",
+    "name": "Standing Single-Leg Curl",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Stand at the machine with the pad behind one ankle. Curl your heel toward your glutes, then lower. Switch legs."
+  },
+  {
+    "id": "weighted-nordic-curl",
+    "name": "Weighted Nordic Curl",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "calves"
+    ],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "Kneel with your ankles anchored, holding a plate to your chest. Lower your body forward as slowly as you can, then use your hamstrings (and hands if needed) to return."
+  },
+  {
+    "id": "glute-ham-raise",
+    "name": "Glute-Ham Raise",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "calves"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "On a GHD machine, start upright with knees on the pad. Lower your body forward until horizontal, then curl yourself back up with your hamstrings."
+  },
+  {
+    "id": "kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lowerBack",
+      "core"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Hinge and hike the kettlebell back between your legs, then snap your hips forward to swing it to chest height. Let it fall back and repeat."
+  },
+  {
+    "id": "dumbbell-leg-curl",
+    "name": "Dumbbell Leg Curl",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Lie face-down on a bench with a dumbbell held between your feet. Curl it toward your glutes, then lower slowly."
+  },
+  {
+    "id": "trap-bar-romanian-deadlift",
+    "name": "Trap Bar Romanian Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "trapBar"
+    ],
+    "instructions": "Stand inside a trap bar holding the handles. Push your hips back to lower it to mid-shin with a flat back, then stand up."
+  },
+  {
+    "id": "snatch-grip-romanian-deadlift",
+    "name": "Snatch-Grip Romanian Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "back",
+      "glutes",
+      "traps"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "With a very wide grip, hinge at the hips to lower the bar down your thighs until you feel a hamstring stretch, then stand up."
+  },
+  {
+    "id": "standing-cable-leg-curl",
+    "name": "Standing Cable Leg Curl",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Attach an ankle strap to a low pulley. Facing the machine, curl your heel up toward your glutes, then lower. Switch legs."
+  },
+  {
+    "id": "smith-machine-romanian-deadlift",
+    "name": "Smith Machine Romanian Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "smithMachine"
+    ],
+    "instructions": "Hold the Smith bar at your hips. Hinge back with soft knees until you feel a hamstring stretch, then drive your hips forward."
+  },
+  {
+    "id": "kettlebell-romanian-deadlift",
+    "name": "Kettlebell Romanian Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Hold a kettlebell in both hands in front of your hips. Hinge back with a flat back until it reaches mid-shin, then stand up."
+  },
+  {
+    "id": "seated-good-morning",
+    "name": "Seated Good Morning",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "lowerBack"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Sit on a bench with the bar across your upper back. Hinge forward from the hips with a flat back, then return upright."
+  },
+  {
+    "id": "reverse-hyperextension",
+    "name": "Reverse Hyperextension",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lowerBack"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Lie face-down on the reverse hyper with legs hanging. Raise your legs until they're in line with your body, then lower with control."
+  },
+  {
+    "id": "landmine-romanian-deadlift",
+    "name": "Landmine Romanian Deadlift",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "barbell",
+      "landmine"
+    ],
+    "instructions": "Straddle the end of a landmine bar holding it with both hands. Hinge back with soft knees, then drive your hips forward to stand."
+  },
+  {
+    "id": "barbell-hip-thrust",
+    "name": "Barbell Hip Thrust",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings",
+      "quads"
+    ],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Sit with your upper back against a bench and a padded bar over your hips. Drive through your heels to lift your hips until your body is flat from shoulders to knees, squeeze, then lower."
+  },
+  {
+    "id": "dumbbell-hip-thrust",
+    "name": "Dumbbell Hip Thrust",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "With your upper back on a bench, hold a dumbbell on your hips. Drive your hips up to full extension, squeeze your glutes, then lower."
+  },
+  {
+    "id": "single-leg-hip-thrust",
+    "name": "Single-Leg Hip Thrust",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "With your upper back on a bench and a dumbbell on one hip, plant one foot and lift the other. Drive your hips up, then lower. Switch sides."
+  },
+  {
+    "id": "barbell-glute-bridge",
+    "name": "Barbell Glute Bridge",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Lie on your back with knees bent and a padded bar over your hips. Lift your hips until your body is straight from shoulders to knees, then lower."
+  },
+  {
+    "id": "machine-hip-thrust",
+    "name": "Machine Hip Thrust",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Set yourself in the hip thrust machine with the pad on your hips. Drive your hips up to lockout, squeeze, then lower."
+  },
+  {
+    "id": "cable-pull-through",
+    "name": "Cable Pull-Through",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings",
+      "lowerBack"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Face away from a low pulley holding a rope between your legs. Hinge back, then drive your hips forward to stand tall, squeezing your glutes."
+  },
+  {
+    "id": "cable-glute-kickback",
+    "name": "Cable Glute Kickback",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "With an ankle strap on a low pulley, hinge slightly and kick your leg straight back, squeezing your glute, then return. Switch legs."
+  },
+  {
+    "id": "machine-glute-kickback",
+    "name": "Machine Glute Kickback",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Position yourself on the kickback machine and push the pad back with one leg until your hip is fully extended, then return."
+  },
+  {
+    "id": "hip-abduction-machine",
+    "name": "Hip Abduction Machine",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with the pads against your outer knees. Push your knees out as far as you can, pause, then return slowly."
+  },
+  {
+    "id": "cable-hip-abduction",
+    "name": "Cable Hip Abduction",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Stand side-on to a low pulley with the strap on your outer ankle. Lift your leg out to the side, then return. Switch legs."
+  },
+  {
+    "id": "sumo-deadlift",
+    "name": "Sumo Deadlift",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings",
+      "quads",
+      "adductors",
+      "back"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Take a wide stance with toes turned out and grip the bar inside your knees. Push the floor apart and stand up, locking out with your glutes."
+  },
+  {
+    "id": "deficit-reverse-lunge",
+    "name": "Deficit Reverse Lunge",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "quads",
+      "hamstrings"
+    ],
+    "equipment": [
+      "dumbbell",
+      "plate"
+    ],
+    "instructions": "Stand on a low plate holding dumbbells. Step back off it into a deep lunge, then drive through your front heel to return."
+  },
+  {
+    "id": "curtsy-lunge",
+    "name": "Curtsy Lunge",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "quads",
+      "adductors"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Holding dumbbells, step one leg diagonally behind the other and lower into a lunge, then return. Alternate sides."
+  },
+  {
+    "id": "smith-machine-hip-thrust",
+    "name": "Smith Machine Hip Thrust",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "smithMachine",
+      "bench"
+    ],
+    "instructions": "Set a bench beside the Smith machine with the padded bar over your hips. Drive your hips up to lockout, then lower."
+  },
+  {
+    "id": "kettlebell-sumo-deadlift",
+    "name": "Kettlebell Sumo Deadlift",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings",
+      "quads",
+      "adductors"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Stand wide with a kettlebell between your feet. Hinge down, grip it, and stand up by squeezing your glutes."
+  },
+  {
+    "id": "weighted-frog-pump",
+    "name": "Weighted Frog Pump",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Lie on your back with the soles of your feet together and knees out. Hold a dumbbell on your hips and bridge up, squeezing your glutes."
+  },
+  {
+    "id": "glute-focused-back-extension",
+    "name": "Glute-Focused Back Extension",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings",
+      "lowerBack"
+    ],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "On a 45° back extension bench, turn your feet out and round your upper back slightly. Hold a plate and raise your torso by squeezing your glutes."
+  },
+  {
+    "id": "b-stance-romanian-deadlift",
+    "name": "B-Stance Romanian Deadlift",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Stagger your stance with your back toes lightly on the floor. Holding dumbbells, hinge over your front leg, then stand. Switch sides."
+  },
+  {
+    "id": "trap-bar-deadlift",
+    "name": "Trap Bar Deadlift",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "quads",
+      "hamstrings",
+      "back"
+    ],
+    "equipment": [
+      "trapBar"
+    ],
+    "instructions": "Stand inside a trap bar and grip the handles. Brace, then stand up by pushing through the floor until your hips lock out. Lower under control."
+  },
+  {
+    "id": "dumbbell-sumo-squat",
+    "name": "Dumbbell Sumo Squat",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "adductors",
+      "quads"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Take a wide stance holding one dumbbell between your legs. Squat down keeping your knees out, then stand by squeezing your glutes."
+  },
+  {
+    "id": "standing-calf-raise-machine",
+    "name": "Standing Calf Raise Machine",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Stand with the balls of your feet on the edge and shoulders under the pads. Lower your heels to a full stretch, then rise as high as you can."
+  },
+  {
+    "id": "seated-calf-raise",
+    "name": "Seated Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit with the pad on your lower thighs and the balls of your feet on the platform. Lower your heels, then press up as high as possible."
+  },
+  {
+    "id": "leg-press-calf-raise",
+    "name": "Leg Press Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "On the leg press with legs straight, place the balls of your feet on the bottom of the platform. Push it with your toes, then let your heels stretch back."
+  },
+  {
+    "id": "smith-machine-calf-raise",
+    "name": "Smith Machine Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "smithMachine",
+      "plate"
+    ],
+    "instructions": "With the Smith bar on your upper back and the balls of your feet on a plate, lower your heels then rise onto your toes."
+  },
+  {
+    "id": "barbell-standing-calf-raise",
+    "name": "Barbell Standing Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "barbell",
+      "plate"
+    ],
+    "instructions": "With the bar on your upper back and the balls of your feet on a plate, rise onto your toes, pause, then lower."
+  },
+  {
+    "id": "single-leg-dumbbell-calf-raise",
+    "name": "Single-Leg Dumbbell Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell",
+      "plate"
+    ],
+    "instructions": "Hold a dumbbell and stand on one foot on a raised edge. Lower your heel to a deep stretch, then rise up. Switch sides."
+  },
+  {
+    "id": "donkey-calf-raise",
+    "name": "Donkey Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Bend forward at the hips in the donkey calf machine with the pad on your lower back. Lower your heels, then rise onto your toes."
+  },
+  {
+    "id": "seated-dumbbell-calf-raise",
+    "name": "Seated Dumbbell Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "instructions": "Sit on a bench with dumbbells resting on your knees and the balls of your feet on a plate. Raise your heels as high as you can, then lower."
+  },
+  {
+    "id": "hack-squat-calf-raise",
+    "name": "Hack Squat Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Stand in the hack squat with legs straight and the balls of your feet on the platform edge. Raise your heels, then lower to a stretch."
+  },
+  {
+    "id": "farmer-s-walk-on-toes",
+    "name": "Farmer's Walk on Toes",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [
+      "forearms",
+      "core",
+      "traps"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold heavy dumbbells at your sides, rise onto your toes, and walk for distance or time without letting your heels touch."
+  },
+  {
+    "id": "single-leg-machine-calf-raise",
+    "name": "Single-Leg Machine Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "On the standing calf machine, stand on one foot. Lower your heel to a full stretch, then rise as high as you can. Switch legs."
+  },
+  {
+    "id": "seated-barbell-calf-raise",
+    "name": "Seated Barbell Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "instructions": "Sit with a padded bar across your knees and the balls of your feet on a plate. Raise your heels, pause, then lower."
+  },
+  {
+    "id": "kettlebell-calf-raise",
+    "name": "Kettlebell Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Hold a kettlebell in each hand and stand on a raised edge. Rise onto your toes, pause, then lower to a stretch."
+  },
+  {
+    "id": "belt-squat-calf-raise",
+    "name": "Belt Squat Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Stand in the belt squat with legs straight and the balls of your feet on a raised edge. Raise your heels, then lower."
+  },
+  {
+    "id": "smith-machine-seated-calf-raise",
+    "name": "Smith Machine Seated Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "smithMachine",
+      "bench"
+    ],
+    "instructions": "Sit on a bench under the Smith bar with the padded bar on your knees and toes on a plate. Raise your heels, then lower."
+  },
+  {
+    "id": "standing-cable-calf-raise",
+    "name": "Standing Cable Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Hold a handle from a low pulley and stand on a plate. Rise onto your toes, pause, then lower slowly."
+  },
+  {
+    "id": "trap-bar-calf-raise",
+    "name": "Trap Bar Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "trapBar"
+    ],
+    "instructions": "Stand inside a trap bar holding the handles at your sides. Rise onto your toes as high as you can, then lower."
+  },
+  {
+    "id": "single-leg-smith-machine-calf-raise",
+    "name": "Single-Leg Smith Machine Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "smithMachine",
+      "plate"
+    ],
+    "instructions": "With the Smith bar on your back, stand on one foot on a plate. Lower your heel, then rise up. Switch sides."
+  },
+  {
+    "id": "single-leg-leg-press-calf-raise",
+    "name": "Single-Leg Leg Press Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "On the leg press with one leg straight, press the platform with the ball of your foot, then let your heel stretch back. Switch legs."
+  },
+  {
+    "id": "dumbbell-standing-calf-raise",
+    "name": "Dumbbell Standing Calf Raise",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell",
+      "plate"
+    ],
+    "instructions": "Hold dumbbells at your sides with the balls of both feet on a plate. Rise onto your toes, pause, then lower slowly."
+  },
+  {
+    "id": "cable-crunch",
+    "name": "Cable Crunch",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Kneel facing a high pulley with a rope held beside your head. Crunch down, bringing your elbows toward your knees, then return slowly."
+  },
+  {
+    "id": "weighted-decline-sit-up",
+    "name": "Weighted Decline Sit-Up",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "plate",
+      "bench"
+    ],
+    "instructions": "Hook your feet on a decline bench holding a plate to your chest. Sit up until your torso is upright, then lower slowly."
+  },
+  {
+    "id": "weighted-hanging-leg-raise",
+    "name": "Weighted Hanging Leg Raise",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "pullUpBar",
+      "dumbbell"
+    ],
+    "instructions": "Hang from a bar with a light dumbbell held between your feet. Raise your legs to hip height or higher, then lower without swinging."
+  },
+  {
+    "id": "barbell-rollout",
+    "name": "Barbell Rollout",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders",
+      "back"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "instructions": "Kneel holding a loaded barbell with round plates. Roll it forward as far as you can while keeping your back flat, then pull it back with your abs."
+  },
+  {
+    "id": "pallof-press",
+    "name": "Pallof Press",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Stand side-on to a chest-height pulley holding the handle at your chest. Press it straight out and resist the pull to rotate, then bring it back."
+  },
+  {
+    "id": "cable-woodchopper",
+    "name": "Cable Woodchopper",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Stand side-on to a high pulley. Pull the handle diagonally down across your body to the opposite hip, rotating through your torso, then return."
+  },
+  {
+    "id": "weighted-russian-twist",
+    "name": "Weighted Russian Twist",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "Sit leaning back with knees bent, holding a plate. Rotate it from side to side, touching it beside each hip."
+  },
+  {
+    "id": "weighted-plank",
+    "name": "Weighted Plank",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "Hold a plank on your forearms with a plate on your upper back, keeping a straight line from head to heels."
+  },
+  {
+    "id": "landmine-rotation",
+    "name": "Landmine Rotation",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "barbell",
+      "landmine"
+    ],
+    "instructions": "Hold the end of a landmine bar overhead with both hands. Rotate it down to one hip, then across to the other, keeping your arms long."
+  },
+  {
+    "id": "suitcase-carry",
+    "name": "Suitcase Carry",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "forearms",
+      "traps"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold a heavy dumbbell in one hand and walk tall without leaning toward it. Switch hands after each set."
+  },
+  {
+    "id": "dumbbell-side-bend",
+    "name": "Dumbbell Side Bend",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Stand holding a dumbbell in one hand. Bend sideways toward it, then use your obliques to pull yourself upright. Switch sides."
+  },
+  {
+    "id": "machine-crunch",
+    "name": "Machine Crunch",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "instructions": "Sit in the ab crunch machine with your hands on the handles. Crunch forward by curling your torso, then return slowly."
+  },
+  {
+    "id": "weighted-dead-bug",
+    "name": "Weighted Dead Bug",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Lie on your back holding a dumbbell above your chest, knees bent at 90°. Extend one leg out while keeping your lower back pressed down, then switch."
+  },
+  {
+    "id": "kettlebell-windmill",
+    "name": "Kettlebell Windmill",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders",
+      "hamstrings"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Hold a kettlebell overhead in one hand. Push your hip out and lower your other hand down your leg while watching the bell, then return."
+  },
+  {
+    "id": "weighted-crunch",
+    "name": "Weighted Crunch",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "Lie on your back with knees bent, holding a plate on your chest. Curl your shoulders off the floor, then lower."
+  },
+  {
+    "id": "cable-reverse-crunch",
+    "name": "Cable Reverse Crunch",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "instructions": "Lie on your back with ankle straps attached to a low pulley behind you. Curl your knees toward your chest, lifting your hips, then lower."
+  },
+  {
+    "id": "weighted-captain-s-chair-knee-raise",
+    "name": "Weighted Captain's Chair Knee Raise",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dipStation",
+      "dumbbell"
+    ],
+    "instructions": "Support yourself on a captain's chair with a dumbbell between your feet. Raise your knees to your chest, then lower slowly."
+  },
+  {
+    "id": "turkish-get-up",
+    "name": "Turkish Get-Up",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders",
+      "glutes"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "instructions": "Lie holding a kettlebell straight above you. Keeping your arm locked, stand up in stages, then reverse back down to the floor."
+  },
+  {
+    "id": "dumbbell-renegade-row",
+    "name": "Dumbbell Renegade Row",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "back",
+      "shoulders"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "instructions": "Hold a high plank on two dumbbells. Row one up to your hip without rotating your hips, then lower and alternate."
+  },
+  {
+    "id": "weighted-hollow-body-hold",
+    "name": "Weighted Hollow Body Hold",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "plate"
+    ],
+    "instructions": "Lie on your back holding a light plate over your chest. Lift your shoulders and legs off the floor, press your lower back down, and hold."
+  }
+]

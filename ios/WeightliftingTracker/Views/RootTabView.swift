@@ -9,6 +9,9 @@ struct RootTabView: View {
             Tab("History", systemImage: "calendar") {
                 HistoryView()
             }
+            Tab("Exercises", systemImage: "list.bullet.rectangle") {
+                ExerciseLibraryView()
+            }
         }
         .font(.caslon(.body))
     }

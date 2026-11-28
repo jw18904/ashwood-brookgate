@@ -31,9 +31,20 @@ final class WorkoutLogStore: ObservableObject {
     func log(exercise: Exercise, workoutType: WorkoutType) {
         context.insert(ExerciseLog(
             exerciseName: exercise.name,
-            workoutType: workoutType,
+            workoutTypeRaw: workoutType.rawValue,
             reps: exercise.reps,
             weightKg: exercise.weightKg
+        ))
+        saveAndReload()
+    }
+
+    /// Logs one set from a "Create my own workout" session.
+    func logSet(of planned: PlannedExercise) {
+        context.insert(ExerciseLog(
+            exerciseName: planned.exercise.name,
+            workoutTypeRaw: ExerciseLog.customWorkoutRaw,
+            reps: planned.reps,
+            weightKg: planned.weightKg
         ))
         saveAndReload()
     }
@@ -86,7 +97,7 @@ final class WorkoutLogStore: ObservableObject {
                 let exercise = entry.workoutType.exercises.first { $0.name == entry.exerciseName }
                 context.insert(ExerciseLog(
                     exerciseName: entry.exerciseName,
-                    workoutType: entry.workoutType,
+                    workoutTypeRaw: entry.workoutType.rawValue,
                     reps: exercise?.reps ?? 0,
                     weightKg: exercise?.weightKg,
                     date: entry.date
