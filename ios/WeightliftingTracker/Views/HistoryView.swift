@@ -1,0 +1,153 @@
+import SwiftUI
+
+struct HistoryView: View {
+    @EnvironmentObject private var logStore: WorkoutLogStore
+
+    @State private var selectedDate = Calendar.current.startOfDay(for: Date())
+    @State private var displayedMonth = Calendar.current.dateInterval(of: .month, for: Date())!.start
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    MonthCalendarView(
+                        displayedMonth: $displayedMonth,
+                        selectedDate: $selectedDate,
+                        loggedDays: logStore.loggedDays
+                    )
+                }
+
+                Section(selectedDate.formatted(date: .complete, time: .omitted)) {
+                    let entries = logStore.entries(on: selectedDate)
+                    if entries.isEmpty {
+                        Text("No exercises logged")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(entries) { entry in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(entry.displayText)
+                                    Text(entry.workoutType.title)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text(entry.date, style: .time)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .onDelete { offsets in
+                            offsets.map { entries[$0] }.forEach(logStore.delete)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("History")
+        }
+    }
+}
+
+struct MonthCalendarView: View {
+    @Binding var displayedMonth: Date
+    @Binding var selectedDate: Date
+    let loggedDays: Set<Date>
+
+    private let calendar = Calendar.current
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Button { changeMonth(by: -1) } label: {
+                    Image(systemName: "chevron.left")
+                }
+                .accessibilityLabel("Previous month")
+
+                Spacer()
+                Text(displayedMonth.formatted(.dateTime.month(.wide).year()))
+                    .font(.headline)
+                Spacer()
+
+                Button { changeMonth(by: 1) } label: {
+                    Image(systemName: "chevron.right")
+                }
+                .accessibilityLabel("Next month")
+            }
+            .buttonStyle(.borderless)
+            .tint(.red)
+
+            LazyVGrid(columns: columns, spacing: 6) {
+                ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
+                    Text(symbol)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(Array(dayCells.enumerated()), id: \.offset) { _, day in
+                    if let day {
+                        dayCell(day)
+                    } else {
+                        Color.clear.frame(height: 44)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func dayCell(_ day: Date) -> some View {
+        let isSelected = calendar.isDate(day, inSameDayAs: selectedDate)
+        let isToday = calendar.isDateInToday(day)
+        let hasLog = loggedDays.contains(day)
+
+        return Button {
+            selectedDate = day
+        } label: {
+            VStack(spacing: 3) {
+                Text("\(calendar.component(.day, from: day))")
+                    .font(.body.weight(isToday ? .bold : .regular))
+                    .foregroundStyle(isSelected ? Color.white : (isToday ? Color.red : Color.primary))
+                Circle()
+                    .fill(hasLog ? (isSelected ? Color.white : Color.red) : Color.clear)
+                    .frame(width: 5, height: 5)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(isSelected ? Color.red : Color.clear)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
+        .accessibilityValue(hasLog ? "Exercises logged" : "")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Weekday initials ordered from the locale's first day of the week.
+    private var weekdaySymbols: [String] {
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let first = calendar.firstWeekday - 1
+        return Array(symbols[first...] + symbols[..<first])
+    }
+
+    /// Leading blanks, then one start-of-day date per day of the displayed month.
+    private var dayCells: [Date?] {
+        guard let range = calendar.range(of: .day, in: .month, for: displayedMonth) else { return [] }
+        let weekday = calendar.component(.weekday, from: displayedMonth)
+        let leading = (weekday - calendar.firstWeekday + 7) % 7
+        let days = range.compactMap { calendar.date(byAdding: .day, value: $0 - 1, to: displayedMonth) }
+        return Array(repeating: nil, count: leading) + days
+    }
+
+    private func changeMonth(by value: Int) {
+        if let month = calendar.date(byAdding: .month, value: value, to: displayedMonth) {
+            displayedMonth = month
+        }
+    }
+}
+
+#Preview {
+    HistoryView()
+        .environmentObject(WorkoutLogStore())
+}

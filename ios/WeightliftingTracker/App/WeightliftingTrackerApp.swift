@@ -1,12 +1,25 @@
+import SwiftData
 import SwiftUI
 
 @main
 struct WeightliftingTrackerApp: App {
-    @StateObject private var logStore = WorkoutLogStore()
+    private let container: ModelContainer
+    @StateObject private var logStore: WorkoutLogStore
+
+    init() {
+        let container: ModelContainer
+        do {
+            container = try ModelContainer(for: ExerciseLog.self)
+        } catch {
+            fatalError("Could not open the workout database: \(error)")
+        }
+        self.container = container
+        _logStore = StateObject(wrappedValue: WorkoutLogStore(container: container))
+    }
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            RootTabView()
                 .environmentObject(logStore)
         }
     }

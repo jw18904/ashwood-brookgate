@@ -22,7 +22,7 @@ struct ExerciseRowView: View {
                 Spacer()
 
                 Button("Log") {
-                    logStore.log(exerciseName: exercise.name, workoutType: workoutType)
+                    logStore.log(exercise: exercise, workoutType: workoutType)
                 }
                 .buttonStyle(.bordered)
             }
