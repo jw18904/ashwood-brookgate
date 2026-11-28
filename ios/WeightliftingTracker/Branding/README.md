@@ -5,17 +5,17 @@ every day until it grew into a bull: the original progressive-overload story.
 
 ## Logo
 
-"Milo" in **Bodoni 72 Book Italic** (PostScript name `BodoniSvtyTwoITCTT-BookIta`,
+"Milo" in **Big Caslon Medium** (PostScript name `BigCaslon-Medium`,
 ships with macOS), black on white, opaque (no alpha).
 
 Images are generated with `render-logo.swift` on a Mac:
 
 ```bash
 swiftc -O render-logo.swift -o render
-./render BodoniSvtyTwoITCTT-BookIta 1024 0.64 AppIcon.png
-./render BodoniSvtyTwoITCTT-BookIta 200 0.8 LaunchLogo.png
-./render BodoniSvtyTwoITCTT-BookIta 400 0.8 LaunchLogo@2x.png
-./render BodoniSvtyTwoITCTT-BookIta 600 0.8 LaunchLogo@3x.png
+./render BigCaslon-Medium 1024 0.64 AppIcon.png
+./render BigCaslon-Medium 200 0.8 LaunchLogo.png
+./render BigCaslon-Medium 400 0.8 LaunchLogo@2x.png
+./render BigCaslon-Medium 600 0.8 LaunchLogo@3x.png
 ```
 
 Arguments: font PostScript name, canvas size in px, width of the word as a
@@ -37,3 +37,9 @@ Target build settings:
   entry and is merged with Xcode's generated Info.plist.
 - Remove `INFOPLIST_KEY_UILaunchScreen_Generation`, which would otherwise generate
   an empty launch screen.
+
+## Gotcha: stale launch screen in the Simulator
+
+iOS caches launch screens. After changing the launch image, a reinstall alone
+may still show the old one. Restart the Simulator (or delete and reinstall the
+app on a device) to see the new launch screen.
