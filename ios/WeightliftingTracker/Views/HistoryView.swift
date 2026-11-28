@@ -28,12 +28,12 @@ struct HistoryView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(entry.displayText)
                                     Text(entry.workoutType.title)
-                                        .font(.caption)
+                                        .font(.caslon(.caption))
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Text(entry.date, style: .time)
-                                    .font(.caption)
+                                    .font(.caslon(.caption))
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -66,7 +66,7 @@ struct MonthCalendarView: View {
 
                 Spacer()
                 Text(displayedMonth.formatted(.dateTime.month(.wide).year()))
-                    .font(.headline)
+                    .font(.caslon(.headline))
                 Spacer()
 
                 Button { changeMonth(by: 1) } label: {
@@ -80,7 +80,7 @@ struct MonthCalendarView: View {
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
-                        .font(.caption2)
+                        .font(.caslon(.caption2))
                         .foregroundStyle(.secondary)
                 }
                 ForEach(Array(dayCells.enumerated()), id: \.offset) { _, day in
@@ -105,7 +105,7 @@ struct MonthCalendarView: View {
         } label: {
             VStack(spacing: 3) {
                 Text("\(calendar.component(.day, from: day))")
-                    .font(.body.weight(isToday ? .bold : .regular))
+                    .font(.caslon(.body).weight(isToday ? .bold : .regular))
                     .foregroundStyle(isSelected ? Color.white : (isToday ? Color.red : Color.primary))
                 Circle()
                     .fill(hasLog ? (isSelected ? Color.white : Color.red) : Color.clear)

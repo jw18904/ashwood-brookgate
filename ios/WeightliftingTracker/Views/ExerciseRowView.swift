@@ -9,13 +9,13 @@ struct ExerciseRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(exercise.displayText)
-                .font(.body)
+                .font(.caslon(.body))
 
             HStack {
                 let count = logStore.countLoggedToday(exerciseName: exercise.name)
                 if count > 0 {
                     Text("Logged \(count)x today")
-                        .font(.caption)
+                        .font(.caslon(.caption))
                         .foregroundStyle(.secondary)
                 }
 

@@ -10,6 +10,7 @@ struct RootTabView: View {
                 HistoryView()
             }
         }
+        .font(.caslon(.body))
     }
 }
 

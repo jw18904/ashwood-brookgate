@@ -5,7 +5,7 @@ struct HomeView: View {
         NavigationStack {
             VStack(spacing: 24) {
                 Text("What are you training today?")
-                    .font(.title2)
+                    .font(.caslon(.title2))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
 
@@ -13,7 +13,7 @@ struct HomeView: View {
                     ForEach(WorkoutType.allCases) { type in
                         NavigationLink(value: type) {
                             Text(type.title)
-                                .font(.headline)
+                                .font(.caslon(.headline))
                                 .frame(maxWidth: .infinity)
                                 .padding()
                         }

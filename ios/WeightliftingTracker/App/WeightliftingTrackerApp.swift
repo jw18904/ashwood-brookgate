@@ -15,6 +15,9 @@ struct WeightliftingTrackerApp: App {
         }
         self.container = container
         _logStore = StateObject(wrappedValue: WorkoutLogStore(container: container))
+        #if canImport(UIKit)
+        AppFont.applyToSystemBars()
+        #endif
     }
 
     var body: some Scene {
