@@ -18,6 +18,7 @@ struct HomeView: View {
                                 .padding()
                         }
                         .buttonStyle(.borderedProminent)
+                        .tint(.red)
                     }
                 }
                 .padding(.horizontal)
