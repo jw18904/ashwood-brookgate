@@ -148,6 +148,13 @@ struct ExerciseHistorySections: View {
 
     private func chart(points: [ProgressPoint], metric: Metric) -> some View {
         let data = points.compactMap { point in value(of: point, for: metric).map { (point.day, $0) } }
+        // Always show at least a week, centred on the sessions, so the axis is in days (not hours)
+        // even when there's only one session.
+        let day: TimeInterval = 86_400
+        let first = data.map(\.0).min() ?? .now
+        let last = data.map(\.0).max() ?? .now
+        let pad = last.timeIntervalSince(first) < 6 * day ? 3.5 * day : 0.5 * day
+        let domain = first.addingTimeInterval(-pad + day / 2)...last.addingTimeInterval(pad + day / 2)
         return Chart(data, id: \.0) { day, value in
             LineMark(x: .value("Date", day, unit: .day), y: .value(metric.rawValue, value))
                 .interpolationMethod(.monotone)
@@ -156,6 +163,23 @@ struct ExerciseHistorySections: View {
         .foregroundStyle(.red)
         .chartYAxisLabel(metric == .reps ? (isTimed ? "sec" : "reps") : "kg")
         .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(domain: domain)
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                AxisGridLine()
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: false)
+                    .font(.custom(AppFont.small, size: 14))
+                    .foregroundStyle(Theme.smallText)
+            }
+        }
+        .chartYAxis {
+            AxisMarks { _ in
+                AxisGridLine()
+                AxisValueLabel()
+                    .font(.custom(AppFont.small, size: 14))
+                    .foregroundStyle(Theme.smallText)
+            }
+        }
     }
 }
 
