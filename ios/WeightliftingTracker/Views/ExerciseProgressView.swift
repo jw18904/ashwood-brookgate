@@ -160,7 +160,7 @@ struct ExerciseHistorySections: View {
                 .interpolationMethod(.monotone)
             PointMark(x: .value("Date", day, unit: .day), y: .value(metric.rawValue, value))
         }
-        .foregroundStyle(.red)
+        .foregroundStyle(.black)
         .chartYAxisLabel(metric == .reps ? (isTimed ? "sec" : "reps") : "kg")
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXScale(domain: domain)

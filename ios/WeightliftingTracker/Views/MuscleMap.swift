@@ -40,8 +40,10 @@ enum MuscleMapStyle {
     static let body = Color.white.opacity(0.25)
     /// A muscle that isn't highlighted.
     static let muscle = Color.white.opacity(0.55)
-    static let primary = Color.red
-    static let secondary = Color(red: 1.0, green: 0.62, blue: 0.62)
+    /// The main muscle worked: solid black.
+    static let primary = Color.black
+    /// Muscles that help: a lighter, see-through black.
+    static let secondary = Color.black.opacity(0.4)
 
     static func fill(_ highlight: MuscleHighlight) -> Color {
         switch highlight {
