@@ -18,32 +18,43 @@ struct HistoryView: View {
                 }
 
                 Section(selectedDate.formatted(date: .complete, time: .omitted)) {
-                    let entries = logStore.entries(on: selectedDate)
-                    if entries.isEmpty {
+                    let daySessions = logStore.sessions(on: selectedDate)
+                    let entries = logStore.looseEntries(on: selectedDate)
+                    if daySessions.isEmpty && entries.isEmpty {
                         Text("No exercises logged")
                             .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(entries) { entry in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(entry.displayText)
-                                    Text(entry.workoutLabel)
-                                        .font(.caslon(.caption))
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Text(entry.date, style: .time)
+                    }
+                    ForEach(daySessions) { session in
+                        NavigationLink(value: session) {
+                            SessionSummaryRow(session: session)
+                        }
+                    }
+                    ForEach(entries) { entry in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(entry.displayText)
+                                Text(entry.workoutLabel)
                                     .font(.caslon(.caption))
                                     .foregroundStyle(.secondary)
                             }
+                            Spacer()
+                            if logStore.isPersonalRecord(entry) {
+                                PRBadge()
+                            }
+                            Text(entry.date, style: .time)
+                                .font(.caslon(.caption))
+                                .foregroundStyle(.secondary)
                         }
-                        .onDelete { offsets in
-                            offsets.map { entries[$0] }.forEach(logStore.delete)
-                        }
+                    }
+                    .onDelete { offsets in
+                        offsets.map { entries[$0] }.forEach(logStore.delete)
                     }
                 }
             }
             .navigationTitle("History")
+            .navigationDestination(for: WorkoutSession.self) { session in
+                SessionDetailView(session: session)
+            }
         }
     }
 }

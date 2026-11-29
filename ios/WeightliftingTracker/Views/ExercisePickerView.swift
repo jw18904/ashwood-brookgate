@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Step 1 of "Create my own workout": pick any number of exercises from the library.
 struct ExercisePickerView: View {
+    var buttonTitle = "Next"
     let onNext: ([LibraryExercise]) -> Void
 
     /// Selected exercise IDs, in the order they were picked.
@@ -27,6 +28,7 @@ struct ExercisePickerView: View {
             }
         }
         .searchable(text: $search, prompt: "Search exercises")
+        .font(.caslon(.body))
         .navigationTitle("Choose exercises")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -51,7 +53,7 @@ struct ExercisePickerView: View {
             } label: {
                 BigButtonLabel(title: selectedIDs.isEmpty
                                ? "Select exercises"
-                               : "Next (\(selectedIDs.count) selected)")
+                               : "\(buttonTitle) (\(selectedIDs.count) selected)")
             }
             .buttonStyle(.borderedProminent)
             .tint(.red)

@@ -3,60 +3,142 @@ import SwiftUI
 /// Screens reachable from the Workout tab.
 enum HomeRoute: Hashable {
     case pushPullLegs
-    case workout(WorkoutType)
     case pickExercises
-    case setup([LibraryExercise])
-    case active(CustomWorkout)
+    case setup(WorkoutDraft)
+    case active(WorkoutSession)
+    case progress(String)
 }
 
 struct HomeView: View {
+    @EnvironmentObject private var store: WorkoutLogStore
     @State private var path: [HomeRoute] = []
 
     var body: some View {
         NavigationStack(path: $path) {
-            VStack(spacing: 24) {
-                Text("What are you training today?")
-                    .font(.caslon(.title2))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-
-                VStack(spacing: 16) {
-                    NavigationLink(value: HomeRoute.pushPullLegs) {
-                        BigButtonLabel(title: "Push / Pull / Legs")
+            ScrollView {
+                VStack(spacing: 24) {
+                    if let active = store.activeSession {
+                        ResumeWorkoutCard(session: active) {
+                            path.append(.active(active))
+                        }
                     }
-                    NavigationLink(value: HomeRoute.pickExercises) {
-                        BigButtonLabel(title: "Create my own workout")
+
+                    Text("What are you training today?")
+                        .font(.caslon(.title2))
+                        .multilineTextAlignment(.center)
+                        .padding(.top, store.activeSession == nil ? 28 : 0)
+
+                    VStack(spacing: 16) {
+                        NavigationLink(value: HomeRoute.pushPullLegs) {
+                            BigButtonLabel(title: "Push / Pull / Legs")
+                        }
+                        NavigationLink(value: HomeRoute.pickExercises) {
+                            BigButtonLabel(title: "Create my own workout")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+
+                    if !store.customRoutines.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("My routines")
+                                .font(.caslon(.title3))
+                            ForEach(store.customRoutines) { routine in
+                                NavigationLink(value: HomeRoute.setup(WorkoutDraft(routine: routine))) {
+                                    RoutineCard(routine: routine)
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button("Delete routine", systemImage: "trash", role: .destructive) {
+                                        store.delete(routine)
+                                    }
+                                }
+                            }
+                            Text("Touch and hold a routine to delete it.")
+                                .font(.caslon(.caption))
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
-                .padding(.horizontal)
-
-                Spacer()
+                .padding()
             }
-            .padding(.top, 60)
             .navigationTitle("Workout")
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
                 case .pushPullLegs:
                     PushPullLegsView()
-                case .workout(let type):
-                    WorkoutListView(workoutType: type)
                 case .pickExercises:
                     ExercisePickerView { selected in
-                        path.append(.setup(selected))
+                        path.append(.setup(WorkoutDraft(name: "Custom workout",
+                                                        items: selected.map(PlanItem.init(exercise:)))))
                     }
-                case .setup(let exercises):
-                    WorkoutSetupView(exercises: exercises) { workout in
-                        path.append(.active(workout))
+                case .setup(let draft):
+                    WorkoutSetupView(draft: draft) { session in
+                        // Replace the setup screens so Back from the workout goes home.
+                        path = [.active(session)]
                     }
-                case .active(let workout):
-                    ActiveWorkoutView(workout: workout) {
+                case .active(let session):
+                    ActiveWorkoutView(session: session) {
                         path.removeAll()
                     }
+                case .progress(let name):
+                    ExerciseProgressView(exerciseName: name)
                 }
             }
         }
+    }
+}
+
+struct ResumeWorkoutCard: View {
+    let session: WorkoutSession
+    let onResume: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Workout in progress")
+                    .font(.caslon(.caption))
+                    .foregroundStyle(.secondary)
+                Text(session.name)
+                    .font(.caslon(.headline))
+                Text("\(session.loggedSets.count) of \(session.plannedSetCount) sets · started \(session.startedAt.formatted(date: .omitted, time: .shortened))")
+                    .font(.caslon(.caption))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Resume", action: onResume)
+                .font(.caslon(.headline))
+                .buttonStyle(.borderedProminent)
+                .tint(.red)
+        }
+        .padding()
+        .background(.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.red.opacity(0.4)))
+    }
+}
+
+struct RoutineCard: View {
+    let routine: Routine
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(routine.name)
+                    .font(.caslon(.headline))
+                Text(routine.exerciseSummary)
+                    .font(.caslon(.caption))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .foregroundStyle(.tertiary)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16))
+        .contentShape(RoundedRectangle(cornerRadius: 16))
     }
 }
 
@@ -86,4 +168,5 @@ struct BigButtonLabel: View {
 #Preview {
     HomeView()
         .environmentObject(WorkoutLogStore())
+        .environmentObject(RestTimer())
 }

@@ -2,21 +2,40 @@ import SwiftUI
 
 /// The Exercises tab: browse the library by muscle group, or search it.
 struct ExerciseLibraryView: View {
+    @EnvironmentObject private var store: WorkoutLogStore
     @State private var search = ""
 
     var body: some View {
         NavigationStack {
             List {
                 if search.trimmingCharacters(in: .whitespaces).isEmpty {
-                    Section {
+                    if !store.loggedExerciseNames.isEmpty {
+                        Section {
+                            ForEach(store.loggedExerciseNames, id: \.self) { name in
+                                NavigationLink(value: ExerciseProgressRoute(exerciseName: name)) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(name)
+                                        if let lastTime = store.lastTimeText(for: name) {
+                                            Text(lastTime)
+                                                .font(.caslon(.caption))
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                            }
+                        } header: {
+                            Text("Your progress")
+                        } footer: {
+                            Text("Exercises you've logged, most recent first.")
+                        }
+                    }
+                    Section("All exercises") {
                         ForEach(Muscle.majorGroups) { muscle in
                             NavigationLink(value: muscle) {
                                 LabeledContent(muscle.title,
                                                value: "\(ExerciseLibrary.exercises(for: muscle).count)")
                             }
                         }
-                    } footer: {
-                        Text("\(ExerciseLibrary.all.count) exercises")
                     }
                 } else {
                     let results = ExerciseLibrary.all.filter { $0.matches(search) }
@@ -38,6 +57,9 @@ struct ExerciseLibraryView: View {
             }
             .navigationDestination(for: LibraryExercise.self) { exercise in
                 ExerciseDetailView(exercise: exercise)
+            }
+            .navigationDestination(for: ExerciseProgressRoute.self) { route in
+                ExerciseProgressView(exerciseName: route.exerciseName)
             }
         }
     }
@@ -80,6 +102,12 @@ struct ExerciseDetailView: View {
             Section("How to do it") {
                 Text(exercise.instructions)
             }
+            Section("Your progress") {
+                NavigationLink(value: ExerciseProgressRoute(exerciseName: exercise.name)) {
+                    Label("Records & progress chart", systemImage: "chart.line.uptrend.xyaxis")
+                }
+                .tint(.red)
+            }
             Section("Primary muscle") {
                 Text(exercise.primaryMuscle.title)
             }
@@ -100,4 +128,5 @@ struct ExerciseDetailView: View {
 
 #Preview {
     ExerciseLibraryView()
+        .environmentObject(WorkoutLogStore())
 }

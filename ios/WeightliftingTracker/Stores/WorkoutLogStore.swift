@@ -2,50 +2,81 @@ import Combine
 import Foundation
 import SwiftData
 
+/// Personal bests for one exercise.
+struct ExerciseRecords {
+    var heaviest: ExerciseLog?
+    var bestOneRepMax: ExerciseLog?
+    var mostReps: ExerciseLog?
+    var totalSets = 0
+}
+
+/// One day's performance on an exercise, for progress charts.
+struct ProgressPoint: Identifiable {
+    var id: Date { day }
+    let day: Date
+    let topWeight: Double?
+    let bestOneRepMax: Double?
+    let bestReps: Int
+    let summary: String
+}
+
 @MainActor
 final class WorkoutLogStore: ObservableObject {
     @Published private(set) var logs: [ExerciseLog] = []
+    @Published private(set) var sessions: [WorkoutSession] = []
+    @Published private(set) var routines: [Routine] = []
+    /// Sets that beat the previous best for their exercise.
+    @Published private(set) var personalRecordIDs: Set<PersistentIdentifier> = []
 
     private let container: ModelContainer
     private let context: ModelContext
+    private let calendar = Calendar.current
 
     /// Key the app used before the SwiftData database existed.
     private let legacyStorageKey = "workout_log_entries"
+
+    static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
+        let config = ModelConfiguration(isStoredInMemoryOnly: inMemory)
+        return try ModelContainer(for: ExerciseLog.self, WorkoutSession.self, Routine.self,
+                                  configurations: config)
+    }
 
     init(container: ModelContainer) {
         self.container = container
         self.context = container.mainContext
         migrateLegacyLogsIfNeeded()
+        seedPushPullLegsIfNeeded()
         reload()
     }
 
     /// In-memory store for SwiftUI previews.
     convenience init() {
-        let config = ModelConfiguration(isStoredInMemoryOnly: true)
-        let container = try! ModelContainer(for: ExerciseLog.self, configurations: config)
-        self.init(container: container)
+        self.init(container: try! Self.makeContainer(inMemory: true))
     }
 
-    // MARK: - Writing
+    // MARK: - Workouts
 
-    func log(exercise: Exercise, workoutType: WorkoutType) {
-        context.insert(ExerciseLog(
-            exerciseName: exercise.name,
-            workoutTypeRaw: workoutType.rawValue,
-            reps: exercise.reps,
-            weightKg: exercise.weightKg
-        ))
+    var activeSession: WorkoutSession? { sessions.first { $0.isActive } }
+
+    @discardableResult
+    func startWorkout(_ draft: WorkoutDraft) -> WorkoutSession {
+        let session = WorkoutSession(name: draft.name, plan: draft.items)
+        context.insert(session)
+        saveAndReload()
+        return session
+    }
+
+    func logSet(in session: WorkoutSession, exerciseName: String, setNumber: Int, reps: Int, weightKg: Double?) {
+        let log = ExerciseLog(exerciseName: exerciseName, workoutTypeRaw: ExerciseLog.customWorkoutRaw,
+                              reps: reps, weightKg: weightKg, setNumber: setNumber)
+        context.insert(log)
+        log.session = session
         saveAndReload()
     }
 
-    /// Logs one set from a "Create my own workout" session.
-    func logSet(of planned: PlannedExercise) {
-        context.insert(ExerciseLog(
-            exerciseName: planned.exercise.name,
-            workoutTypeRaw: ExerciseLog.customWorkoutRaw,
-            reps: planned.reps,
-            weightKg: planned.weightKg
-        ))
+    func update(_ log: ExerciseLog, reps: Int, weightKg: Double?) {
+        log.reps = reps
+        log.weightKg = weightKg
         saveAndReload()
     }
 
@@ -54,25 +85,147 @@ final class WorkoutLogStore: ObservableObject {
         saveAndReload()
     }
 
-    // MARK: - Reading
-
-    func countLoggedToday(exerciseName: String) -> Int {
-        let calendar = Calendar.current
-        return logs.filter {
-            $0.exerciseName == exerciseName && calendar.isDateInToday($0.date)
-        }.count
+    func addSet(to session: WorkoutSession, exerciseName: String) {
+        var plan = session.plan
+        guard let index = plan.firstIndex(where: { $0.exerciseName == exerciseName }) else { return }
+        plan[index].sets += 1
+        session.plan = plan
+        saveAndReload()
     }
 
-    /// Entries logged on the same calendar day as `day`, earliest first.
-    func entries(on day: Date) -> [ExerciseLog] {
-        let calendar = Calendar.current
-        return logs.filter { calendar.isDate($0.date, inSameDayAs: day) }
+    func addExercises(_ exercises: [LibraryExercise], to session: WorkoutSession) {
+        let existing = Set(session.plan.map(\.exerciseName))
+        session.plan += exercises.filter { !existing.contains($0.name) }.map(PlanItem.init(exercise:))
+        saveAndReload()
     }
 
-    /// Start-of-day dates on which at least one exercise was logged.
+    /// Ends a workout. A workout with no logged sets is removed rather than kept empty.
+    func finish(_ session: WorkoutSession) {
+        if (session.sets ?? []).isEmpty {
+            context.delete(session)
+        } else {
+            session.finishedAt = Date()
+        }
+        saveAndReload()
+    }
+
+    /// Deletes a workout and all its sets.
+    func delete(_ session: WorkoutSession) {
+        context.delete(session)
+        saveAndReload()
+    }
+
+    // MARK: - Routines
+
+    var pushPullLegsRoutines: [Routine] { routines.filter(\.isPushPullLegs) }
+    var customRoutines: [Routine] { routines.filter { !$0.isPushPullLegs } }
+
+    @discardableResult
+    func saveRoutine(name: String, items: [PlanItem]) -> Routine {
+        let order = (routines.map(\.sortOrder).max() ?? 0) + 1
+        let routine = Routine(name: name, items: items, sortOrder: order)
+        context.insert(routine)
+        saveAndReload()
+        return routine
+    }
+
+    func update(_ routine: Routine, items: [PlanItem]) {
+        routine.items = items
+        saveAndReload()
+    }
+
+    func delete(_ routine: Routine) {
+        context.delete(routine)
+        saveAndReload()
+    }
+
+    // MARK: - History
+
+    /// Start-of-day dates on which at least one set was logged.
     var loggedDays: Set<Date> {
-        let calendar = Calendar.current
-        return Set(logs.map { calendar.startOfDay(for: $0.date) })
+        Set(logs.map { calendar.startOfDay(for: $0.date) })
+    }
+
+    func sessions(on day: Date) -> [WorkoutSession] {
+        sessions.filter { calendar.isDate($0.startedAt, inSameDayAs: day) && !($0.sets ?? []).isEmpty }
+            .sorted { $0.startedAt < $1.startedAt }
+    }
+
+    /// Entries on `day` that aren't part of a workout session (logged by older versions).
+    func looseEntries(on day: Date) -> [ExerciseLog] {
+        logs.filter { $0.session == nil && calendar.isDate($0.date, inSameDayAs: day) }
+    }
+
+    func isPersonalRecord(_ log: ExerciseLog) -> Bool {
+        personalRecordIDs.contains(log.persistentModelID)
+    }
+
+    // MARK: - Progress
+
+    /// Every set of an exercise, oldest first.
+    func entries(for exerciseName: String) -> [ExerciseLog] {
+        logs.filter { $0.exerciseName == exerciseName }
+    }
+
+    /// Exercises the user has logged, most recent first.
+    var loggedExerciseNames: [String] {
+        var seen = Set<String>()
+        return logs.reversed().compactMap { seen.insert($0.exerciseName).inserted ? $0.exerciseName : nil }
+    }
+
+    /// The sets from the most recent previous time this exercise was done.
+    func lastPerformance(of exerciseName: String, excluding session: WorkoutSession? = nil) -> [ExerciseLog] {
+        let excluded = session?.persistentModelID
+        guard let latest = logs.last(where: {
+            $0.exerciseName == exerciseName && ($0.session == nil || $0.session?.persistentModelID != excluded)
+        }) else { return [] }
+        if let previous = latest.session {
+            return previous.sets(for: exerciseName)
+        }
+        return logs.filter {
+            $0.exerciseName == exerciseName && $0.session == nil && calendar.isDate($0.date, inSameDayAs: latest.date)
+        }
+    }
+
+    /// "Last time (12 Nov): 3 × 10 at 40kg", or nil if never done.
+    func lastTimeText(for exerciseName: String, excluding session: WorkoutSession? = nil) -> String? {
+        let sets = lastPerformance(of: exerciseName, excluding: session)
+        guard let date = sets.first?.date else { return nil }
+        return "Last time (\(date.formatted(.dateTime.day().month()))): \(sets.setsSummary)"
+    }
+
+    func records(for exerciseName: String) -> ExerciseRecords {
+        let entries = entries(for: exerciseName)
+        var records = ExerciseRecords(totalSets: entries.count)
+        for log in entries {
+            if let weight = log.weightKg, weight > 0,
+               weight > (records.heaviest?.weightKg ?? 0)
+                || (weight == records.heaviest?.weightKg && log.reps > (records.heaviest?.reps ?? 0)) {
+                records.heaviest = log
+            }
+            if let e1rm = log.estimatedOneRepMax, e1rm > (records.bestOneRepMax?.estimatedOneRepMax ?? 0) {
+                records.bestOneRepMax = log
+            }
+            if log.reps > (records.mostReps?.reps ?? 0) {
+                records.mostReps = log
+            }
+        }
+        return records
+    }
+
+    func progressPoints(for exerciseName: String) -> [ProgressPoint] {
+        let byDay = Dictionary(grouping: entries(for: exerciseName)) { calendar.startOfDay(for: $0.date) }
+        return byDay.keys.sorted().map { day in
+            let sets = byDay[day]!.sorted { ($0.date, $0.setNumber) < ($1.date, $1.setNumber) }
+            let weights = sets.compactMap(\.weightKg).filter { $0 > 0 }
+            return ProgressPoint(
+                day: day,
+                topWeight: weights.max(),
+                bestOneRepMax: sets.compactMap(\.estimatedOneRepMax).max(),
+                bestReps: sets.map(\.reps).max() ?? 0,
+                summary: sets.setsSummary
+            )
+        }
     }
 
     // MARK: - Persistence
@@ -83,11 +236,67 @@ final class WorkoutLogStore: ObservableObject {
     }
 
     private func reload() {
-        let descriptor = FetchDescriptor<ExerciseLog>(sortBy: [SortDescriptor(\.date)])
-        logs = (try? context.fetch(descriptor)) ?? []
+        logs = (try? context.fetch(FetchDescriptor<ExerciseLog>(sortBy: [SortDescriptor(\.date)]))) ?? []
+        sessions = (try? context.fetch(FetchDescriptor<WorkoutSession>(
+            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]))) ?? []
+        routines = (try? context.fetch(FetchDescriptor<Routine>(
+            sortBy: [SortDescriptor(\.sortOrder), SortDescriptor(\.createdAt)]))) ?? []
+        computePersonalRecords()
     }
 
-    /// Copies logs saved in UserDefaults by earlier versions into the database, once.
+    /// A set is a PR when it beats every earlier set of the same exercise: heavier weight or a
+    /// higher estimated one-rep max (weighted), or more reps (bodyweight). The very first set isn't.
+    private func computePersonalRecords() {
+        struct Best { var weight = 0.0, oneRepMax = 0.0, bodyweightReps = 0, hasWeighted = false, hasBodyweight = false }
+        var bests: [String: Best] = [:]
+        var ids = Set<PersistentIdentifier>()
+        for log in logs {
+            var best = bests[log.exerciseName] ?? Best()
+            if let weight = log.weightKg, weight > 0, let e1rm = log.estimatedOneRepMax {
+                if best.hasWeighted && (weight > best.weight || e1rm > best.oneRepMax + 0.01) {
+                    ids.insert(log.persistentModelID)
+                }
+                best.weight = max(best.weight, weight)
+                best.oneRepMax = max(best.oneRepMax, e1rm)
+                best.hasWeighted = true
+            } else {
+                if best.hasBodyweight && log.reps > best.bodyweightReps {
+                    ids.insert(log.persistentModelID)
+                }
+                best.bodyweightReps = max(best.bodyweightReps, log.reps)
+                best.hasBodyweight = true
+            }
+            bests[log.exerciseName] = best
+        }
+        personalRecordIDs = ids
+    }
+
+    /// Creates the Push, Pull and Legs routines on first launch, from the original
+    /// hard-coded workouts (mapped to their exercise-library equivalents).
+    private func seedPushPullLegsIfNeeded() {
+        let existing = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
+        guard !existing.contains(where: \.isPushPullLegs) else { return }
+        let seeds: [(String, [PlanItem])] = [
+            ("Push", [
+                PlanItem(exerciseName: "Weighted Push-Up", sets: 3, reps: 10, weightKg: nil),
+                PlanItem(exerciseName: "Upright Weighted Dip", sets: 3, reps: 10, weightKg: nil),
+                PlanItem(exerciseName: "Incline Barbell Bench Press", sets: 3, reps: 10, weightKg: 40),
+            ]),
+            ("Pull", [
+                PlanItem(exerciseName: "Weighted Pull-Up", sets: 3, reps: 5, weightKg: nil),
+                PlanItem(exerciseName: "Seated Cable Row", sets: 3, reps: 10, weightKg: nil),
+            ]),
+            ("Legs", [
+                PlanItem(exerciseName: "Leg Press", sets: 3, reps: 10, weightKg: nil),
+            ]),
+        ]
+        for (index, seed) in seeds.enumerated() {
+            context.insert(Routine(name: seed.0, items: seed.1, isPushPullLegs: true, sortOrder: index - 100))
+        }
+        try? context.save()
+    }
+
+    /// Copies logs saved in UserDefaults by the earliest version into the database, once.
     private func migrateLegacyLogsIfNeeded() {
         let defaults = UserDefaults.standard
         guard let data = defaults.data(forKey: legacyStorageKey) else { return }

@@ -1,20 +1,23 @@
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 @main
 struct WeightliftingTrackerApp: App {
     private let container: ModelContainer
     @StateObject private var logStore: WorkoutLogStore
+    @StateObject private var restTimer = RestTimer()
 
     init() {
         let container: ModelContainer
         do {
-            container = try ModelContainer(for: ExerciseLog.self)
+            container = try WorkoutLogStore.makeContainer()
         } catch {
             fatalError("Could not open the workout database: \(error)")
         }
         self.container = container
         _logStore = StateObject(wrappedValue: WorkoutLogStore(container: container))
+        UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
         #if canImport(UIKit)
         AppFont.applyToSystemBars()
         #endif
@@ -24,6 +27,7 @@ struct WeightliftingTrackerApp: App {
         WindowGroup {
             RootTabView()
                 .environmentObject(logStore)
+                .environmentObject(restTimer)
         }
     }
 }

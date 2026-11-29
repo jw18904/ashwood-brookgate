@@ -68,7 +68,12 @@ enum ExerciseLibrary {
     private static let byID: [String: LibraryExercise] =
         Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
+    private static let byName: [String: LibraryExercise] =
+        Dictionary(uniqueKeysWithValues: all.map { ($0.name, $0) })
+
     static func exercise(id: String) -> LibraryExercise? { byID[id] }
+
+    static func exercise(named name: String) -> LibraryExercise? { byName[name] }
 
     static func exercises(for muscle: Muscle) -> [LibraryExercise] {
         all.filter { $0.primaryMuscle == muscle }

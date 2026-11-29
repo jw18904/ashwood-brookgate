@@ -37,7 +37,7 @@ enum AppFont {
     }
 
     /// Applies the typeface to UIKit-drawn text SwiftUI can't style directly:
-    /// navigation bar titles and tab bar labels.
+    /// navigation bar titles, tab bar labels and segmented controls.
     static func applyToSystemBars() {
         let nav = UINavigationBar.appearance()
         nav.largeTitleTextAttributes = [.font: uiFont(size: 34, weight: 700, textStyle: .largeTitle)]
@@ -58,6 +58,10 @@ enum AppFont {
         }
         UITabBar.appearance().standardAppearance = tabAppearance
         UITabBar.appearance().scrollEdgeAppearance = tabAppearance
+
+        let segmented = UISegmentedControl.appearance()
+        segmented.setTitleTextAttributes([.font: uiFont(size: 13, weight: 400, textStyle: .footnote)], for: .normal)
+        segmented.setTitleTextAttributes([.font: uiFont(size: 13, weight: 600, textStyle: .footnote)], for: .selected)
     }
     #endif
 }
