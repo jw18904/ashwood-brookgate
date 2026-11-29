@@ -10,8 +10,9 @@ enum BodySide {
 }
 
 /// Front and back body outlines with a region for each muscle group.
-/// With `onTap`, the major muscle groups can be tapped (used to choose what to train);
-/// without it, the map is display-only (used to show what an exercise works).
+/// With `onTap`, every region that belongs to a muscle group can be tapped (used to choose
+/// what to train); without it, the map is display-only (used to show what an exercise works).
+/// The map is visual only: screens that use it provide accessible alternatives.
 struct MuscleMapView: View {
     let highlight: (Muscle) -> MuscleHighlight
     var onTap: ((Muscle) -> Void)? = nil
@@ -64,17 +65,13 @@ private struct BodyFigure: View {
             ForEach(MuscleMapGeometry.regions(side), id: \.muscle) { region in
                 let shape = UnitShape(path: region.path)
                 let level = highlight(region.muscle)
-                let tappable = onTap != nil && Muscle.majorGroups.contains(region.muscle)
+                let tappable = onTap != nil && region.muscle.group != nil
                 shape
                     .fill(MuscleMapStyle.fill(level))
                     .contentShape(shape)
                     .onTapGesture { onTap?(region.muscle) }
                     .allowsHitTesting(tappable)
-                    .accessibilityElement()
-                    .accessibilityLabel(region.muscle.title)
-                    .accessibilityAddTraits(tappable ? .isButton : [])
-                    .accessibilityAddTraits(level == .none ? [] : .isSelected)
-                    .accessibilityHidden(!tappable)
+                    .accessibilityHidden(true)
             }
         }
         .animation(.easeOut(duration: 0.15), value: MuscleMapGeometry.regions(side).map { highlight($0.muscle) })

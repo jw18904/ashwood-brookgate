@@ -4,18 +4,18 @@ import SwiftUI
 /// and "Add exercises"). Tap the circle to add an exercise; tap its name for details.
 struct ExercisePickerView: View {
     /// The muscle groups to show.
-    var muscles: [Muscle] = Muscle.majorGroups
+    var muscleGroups: [MuscleGroup] = MuscleGroup.allCases
     var buttonTitle = "Next"
     let onNext: ([LibraryExercise]) -> Void
 
     /// Selected exercise IDs, in the order they were picked.
     @State private var selectedIDs: [String] = []
     @State private var search = ""
-    @State private var muscleFilter: Muscle?
+    @State private var muscleFilter: MuscleGroup?
     @State private var detail: LibraryExercise?
 
-    private var groups: [Muscle] {
-        muscleFilter.map { [$0] } ?? muscles
+    private var shownGroups: [MuscleGroup] {
+        muscleFilter.map { [$0] } ?? muscleGroups
     }
 
     var body: some View {
@@ -23,10 +23,10 @@ struct ExercisePickerView: View {
             Group {
             Text("Tap the circle to add an exercise. Tap its name to see how to do it and your history.")
                 .appFont(.subheadline)
-            ForEach(groups) { muscle in
-                let matches = ExerciseLibrary.exercises(for: muscle).filter { $0.matches(search) }
+            ForEach(shownGroups) { group in
+                let matches = ExerciseLibrary.exercises(in: group).filter { $0.matches(search) }
                 if !matches.isEmpty {
-                    Section(muscle.title) {
+                    Section(group.title) {
                         ForEach(matches) { exercise in
                             row(for: exercise)
                         }
@@ -44,9 +44,9 @@ struct ExercisePickerView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Picker("Muscle group", selection: $muscleFilter) {
-                        Text("All muscles").tag(Muscle?.none)
-                        ForEach(muscles) { muscle in
-                            Text(muscle.title).tag(Optional(muscle))
+                        Text("All muscle groups").tag(MuscleGroup?.none)
+                        ForEach(muscleGroups) { group in
+                            Text(group.title).tag(Optional(group))
                         }
                     }
                 } label: {
@@ -86,7 +86,9 @@ struct ExercisePickerView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(exercise.name)
-                        Text(exercise.equipmentSummary)
+                        Text(exercise.muscleGroup == .legs
+                             ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
+                             : exercise.equipmentSummary)
                             .appFont(.caption)
                     }
                     Spacer(minLength: 0)

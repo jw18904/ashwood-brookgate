@@ -32,10 +32,10 @@ struct ExerciseLibraryView: View {
                         }
                     }
                     Section("All exercises") {
-                        ForEach(Muscle.majorGroups) { muscle in
-                            NavigationLink(value: muscle) {
-                                LabeledContent(muscle.title,
-                                               value: "\(ExerciseLibrary.exercises(for: muscle).count)")
+                        ForEach(MuscleGroup.allCases) { group in
+                            NavigationLink(value: group) {
+                                LabeledContent(group.title,
+                                               value: "\(ExerciseLibrary.exercises(in: group).count)")
                             }
                         }
                     }
@@ -57,8 +57,8 @@ struct ExerciseLibraryView: View {
             .themedList()
             .searchable(text: $search, prompt: "Search name, muscle or equipment")
             .navigationTitle("Exercises")
-            .navigationDestination(for: Muscle.self) { muscle in
-                MuscleExercisesView(muscle: muscle)
+            .navigationDestination(for: MuscleGroup.self) { group in
+                MuscleExercisesView(group: group)
             }
             .navigationDestination(for: LibraryExercise.self) { exercise in
                 ExerciseDetailView(exercise: exercise)
@@ -71,17 +71,17 @@ struct ExerciseLibraryView: View {
 }
 
 struct MuscleExercisesView: View {
-    let muscle: Muscle
+    let group: MuscleGroup
 
     var body: some View {
-        List(ExerciseLibrary.exercises(for: muscle)) { exercise in
+        List(ExerciseLibrary.exercises(in: group)) { exercise in
             NavigationLink(value: exercise) {
-                LibraryExerciseRow(exercise: exercise, showsMuscle: false)
+                LibraryExerciseRow(exercise: exercise, showsMuscle: group == .legs)
             }
             .listRowBackground(Theme.panel)
         }
         .themedList()
-        .navigationTitle(muscle.title)
+        .navigationTitle(group.title)
     }
 }
 

@@ -4,7 +4,7 @@ import SwiftUI
 enum HomeRoute: Hashable {
     case pushPullLegs
     case chooseMuscles
-    case pickExercises([Muscle])
+    case pickExercises([MuscleGroup])
     case setup(WorkoutDraft)
     case active(WorkoutSession)
     case progress(String)
@@ -71,11 +71,11 @@ struct HomeView: View {
                 case .pushPullLegs:
                     PushPullLegsView()
                 case .chooseMuscles:
-                    MuscleSelectView { muscles in
-                        path.append(.pickExercises(muscles))
+                    MuscleSelectView { groups in
+                        path.append(.pickExercises(groups))
                     }
-                case .pickExercises(let muscles):
-                    ExercisePickerView(muscles: muscles) { selected in
+                case .pickExercises(let groups):
+                    ExercisePickerView(muscleGroups: groups) { selected in
                         path.append(.setup(WorkoutDraft(name: "Custom workout",
                                                         items: selected.map(PlanItem.init(exercise:)))))
                     }

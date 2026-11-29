@@ -6,17 +6,35 @@ enum Muscle: String, Codable, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
-    /// The groups the library is organised by (each has 20 exercises).
-    static let majorGroups: [Muscle] = [
-        .chest, .back, .shoulders, .biceps, .triceps, .quads, .hamstrings, .glutes, .calves, .core
-    ]
-
     var title: String {
         switch self {
+        case .core: return "Abs"
         case .lowerBack: return "Lower Back"
         default: return rawValue.capitalized
         }
     }
+
+    /// The muscle group this muscle belongs to (nil for forearms, which aren't in a group).
+    var group: MuscleGroup? {
+        switch self {
+        case .shoulders: return .shoulders
+        case .chest: return .chest
+        case .core: return .abs
+        case .quads, .hamstrings, .glutes, .calves, .adductors: return .legs
+        case .biceps: return .biceps
+        case .triceps: return .triceps
+        case .back, .traps, .lowerBack: return .back
+        case .forearms: return nil
+        }
+    }
+}
+
+/// The groups used to choose and browse exercises.
+enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Hashable {
+    case shoulders, chest, abs, legs, biceps, triceps, back
+
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
 }
 
 enum Equipment: String, Codable, CaseIterable, Identifiable, Hashable {
@@ -43,6 +61,8 @@ enum Equipment: String, Codable, CaseIterable, Identifiable, Hashable {
 struct LibraryExercise: Codable, Identifiable, Hashable {
     let id: String
     let name: String
+    /// The group this exercise is listed under (from its primary muscle).
+    let muscleGroup: MuscleGroup
     let primaryMuscle: Muscle
     let secondaryMuscles: [Muscle]
     let equipment: [Equipment]
@@ -56,6 +76,7 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return true }
         return name.localizedCaseInsensitiveContains(q)
+            || muscleGroup.title.localizedCaseInsensitiveContains(q)
             || primaryMuscle.title.localizedCaseInsensitiveContains(q)
             || secondaryMuscles.contains { $0.title.localizedCaseInsensitiveContains(q) }
             || equipment.contains { $0.title.localizedCaseInsensitiveContains(q) }
@@ -75,8 +96,8 @@ enum ExerciseLibrary {
 
     static func exercise(named name: String) -> LibraryExercise? { byName[name] }
 
-    static func exercises(for muscle: Muscle) -> [LibraryExercise] {
-        all.filter { $0.primaryMuscle == muscle }
+    static func exercises(in group: MuscleGroup) -> [LibraryExercise] {
+        all.filter { $0.muscleGroup == group }
     }
 
     private static func load() -> [LibraryExercise] {

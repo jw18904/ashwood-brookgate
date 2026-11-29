@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Step 1 of "Create my own workout": choose muscle groups on the body map (or the list below it).
 struct MuscleSelectView: View {
-    let onNext: ([Muscle]) -> Void
+    let onNext: ([MuscleGroup]) -> Void
 
-    @State private var selected: Set<Muscle> = []
+    @State private var selected: Set<MuscleGroup> = []
 
     var body: some View {
         ScrollView {
@@ -12,19 +12,25 @@ struct MuscleSelectView: View {
                 Text("Tap the muscles you want to train")
                     .appFont(.subheadline)
 
+                // Tapping any part of a group (e.g. the traps) selects the whole group (Back).
                 MuscleMapView(
-                    highlight: { selected.contains($0) ? .primary : .none },
-                    onTap: toggle
+                    highlight: { muscle in
+                        muscle.group.map(selected.contains) == true ? .primary : .none
+                    },
+                    onTap: { muscle in
+                        if let group = muscle.group { toggle(group) }
+                    }
                 )
+                .accessibilityHidden(true)
                 .frame(maxWidth: 340)
 
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
-                    ForEach(Muscle.majorGroups) { muscle in
-                        let isOn = selected.contains(muscle)
+                    ForEach(MuscleGroup.allCases) { group in
+                        let isOn = selected.contains(group)
                         Button {
-                            toggle(muscle)
+                            toggle(group)
                         } label: {
-                            Text(muscle.title)
+                            Text(group.title)
                                 .appFont(.body)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
@@ -43,7 +49,7 @@ struct MuscleSelectView: View {
         .sensoryFeedback(.selection, trigger: selected)
         .safeAreaInset(edge: .bottom) {
             Button {
-                onNext(Muscle.majorGroups.filter(selected.contains))
+                onNext(MuscleGroup.allCases.filter(selected.contains))
             } label: {
                 BigButtonLabel(title: selected.isEmpty ? "Select muscle groups" : "Next")
             }
@@ -56,11 +62,11 @@ struct MuscleSelectView: View {
         .hidesTabBar()
     }
 
-    private func toggle(_ muscle: Muscle) {
-        if selected.contains(muscle) {
-            selected.remove(muscle)
+    private func toggle(_ group: MuscleGroup) {
+        if selected.contains(group) {
+            selected.remove(group)
         } else {
-            selected.insert(muscle)
+            selected.insert(group)
         }
     }
 }

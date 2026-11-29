@@ -14,6 +14,13 @@ MUSCLES = set(MAJOR) | {"forearms", "traps", "lowerBack", "adductors"}
 EQUIPMENT = {"barbell", "dumbbell", "kettlebell", "ezBar", "trapBar", "cable", "machine",
              "smithMachine", "bench", "plate", "landmine", "pullUpBar", "dipStation"}
 
+# The 7 groups used to choose and browse exercises. An exercise's group comes from its
+# primary muscle; forearms aren't in a group (and are never a primary muscle).
+GROUP_OF = {"shoulders": "shoulders", "chest": "chest", "core": "abs",
+            "quads": "legs", "hamstrings": "legs", "glutes": "legs", "calves": "legs", "adductors": "legs",
+            "biceps": "biceps", "triceps": "triceps",
+            "back": "back", "traps": "back", "lowerBack": "back"}
+
 LIBRARY = {
     "chest": [
         ("Barbell Bench Press", ["barbell", "bench"], ["triceps", "shoulders"],
@@ -457,6 +464,7 @@ def main() -> None:
             out.append({
                 "id": ident,
                 "name": name,
+                "muscleGroup": GROUP_OF[muscle],
                 "primaryMuscle": muscle,
                 "secondaryMuscles": secondary,
                 "equipment": equipment,
