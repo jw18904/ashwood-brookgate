@@ -1,0 +1,202 @@
+import SwiftUI
+
+/// Everything from the welcome flow, editable: name, training days, goal and cool-down,
+/// plus the rest timer and a way to see the welcome flow again.
+struct SettingsView: View {
+    @EnvironmentObject private var restTimer: RestTimer
+
+    @AppStorage(UserProfile.firstNameKey) private var firstName = ""
+    @AppStorage(UserProfile.daysPerWeekKey) private var daysPerWeek = 3
+    @AppStorage(UserProfile.trainingDaysKey) private var trainingDaysText = ""
+    @AppStorage(UserProfile.goalKey) private var goalRaw = ""
+    @AppStorage(UserProfile.cooldownEnabledKey) private var cooldownEnabled = false
+    @AppStorage(UserProfile.cooldownKey) private var cooldownIDs = ""
+    @AppStorage(UserProfile.completedKey) private var completedWelcome = true
+
+    @State private var confirmingReplay = false
+    @FocusState private var nameFocused: Bool
+
+    private var days: Set<Int> {
+        Set(trainingDaysText.split(separator: ",").compactMap { Int($0) })
+    }
+
+    private var cooldown: [LibraryExercise] {
+        cooldownIDs.split(separator: ",").compactMap { StretchLibrary.stretch(id: String($0)) }
+    }
+
+    var body: some View {
+        List {
+            Group {
+                Section("You") {
+                    HStack {
+                        Text("First name")
+                        Spacer()
+                        TextField("", text: $firstName, prompt: Text("Your name").foregroundStyle(.white.opacity(0.5)))
+                            .multilineTextAlignment(.trailing)
+                            .textContentType(.givenName)
+                            .textInputAutocapitalization(.words)
+                            .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .focused($nameFocused)
+                    }
+                }
+
+                Section {
+                    HStack(spacing: 6) {
+                        ForEach(UserProfile.weekdayOrder, id: \.self) { weekday in
+                            let isOn = days.contains(weekday)
+                            Button {
+                                toggle(weekday)
+                            } label: {
+                                Text(Calendar.current.veryShortWeekdaySymbols[weekday - 1])
+                                    .font(.custom(AppFont.main, size: 16, relativeTo: .body))
+                                    .foregroundStyle(isOn ? .white : .black)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 40)
+                                    .background(Circle().fill(isOn ? Color.black : Color.white.opacity(0.45)))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Calendar.current.weekdaySymbols[weekday - 1])
+                            .accessibilityAddTraits(isOn ? .isSelected : [])
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text("Training days")
+                } footer: {
+                    Text(days.isEmpty ? "Pick the days you plan to train."
+                         : days.count == 1 ? "Once a week." : "\(days.count) days a week.")
+                        .appFont(.footnote)
+                }
+
+                Section {
+                    ForEach(TrainingGoal.allCases) { goal in
+                        Button {
+                            withAnimation(.snappy) { goalRaw = goal.rawValue }
+                        } label: {
+                            HStack(alignment: .top) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(goal.title)
+                                    Text(goal.detail)
+                                        .appFont(.subheadline)
+                                }
+                                Spacer()
+                                Image(systemName: goalRaw == goal.rawValue ? "checkmark.circle.fill" : "circle")
+                                    .font(.title3)
+                                    .foregroundStyle(goalRaw == goal.rawValue ? Color.black : Color.white.opacity(0.6))
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(goalRaw == goal.rawValue ? .isSelected : [])
+                    }
+                } header: {
+                    Text("Goal")
+                }
+
+                Section {
+                    Toggle("Cool-down after workouts", isOn: Binding(
+                        get: { cooldownEnabled },
+                        set: { on in
+                            withAnimation(.snappy) {
+                                cooldownEnabled = on
+                                if on && cooldown.isEmpty { shuffleCooldown() }
+                            }
+                        }))
+                        .tint(.black)
+                    if cooldownEnabled {
+                        ForEach(cooldown) { stretch in
+                            NavigationLink(value: HomeRoute.progress(stretch.name)) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(stretch.name)
+                                        Text(StretchLibrary.groups(of: stretch)
+                                                .sorted { $0.rawValue < $1.rawValue }
+                                                .map(\.title).joined(separator: " · "))
+                                            .appFont(.caption)
+                                    }
+                                    Spacer()
+                                    Text(StretchLibrary.isPerSide(stretch) ? "30s a side" : "30s")
+                                        .appFont(.subheadline)
+                                }
+                            }
+                        }
+                        Button {
+                            withAnimation(.snappy) { shuffleCooldown() }
+                        } label: {
+                            Label("Shuffle stretches", systemImage: "shuffle")
+                        }
+                        .tint(.white)
+                    }
+                } header: {
+                    Text("Cool-down")
+                } footer: {
+                    Text(cooldownEnabled
+                         ? "Five static stretches added to the end of every workout you start, covering every muscle group. Tap one for how to do it."
+                         : "Turn on to add five stretches to the end of every workout.")
+                        .appFont(.footnote)
+                }
+
+                Section {
+                    Picker("Rest between sets", selection: $restTimer.durationSeconds) {
+                        ForEach(RestTimer.durationOptions, id: \.self) { seconds in
+                            Text(RestTimer.label(for: seconds)).tag(seconds)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(.white)
+                } header: {
+                    Text("Rest timer")
+                }
+
+                Section {
+                    Button("Show the welcome screens again") {
+                        withoutAnimation { confirmingReplay = true }
+                    }
+                    .tint(.white)
+                } footer: {
+                    Text("Your workouts, routines and history are kept.")
+                        .appFont(.footnote)
+                }
+            }
+            .listRowBackground(Theme.panel)
+        }
+        .themedList()
+        .navigationTitle("Settings")
+        .scrollDismissesKeyboard(.interactively)
+        .onChange(of: nameFocused) { _, focused in
+            if !focused { firstName = firstName.trimmingCharacters(in: .whitespaces) }
+        }
+        .sensoryFeedback(.selection, trigger: trainingDaysText)
+        .sensoryFeedback(.selection, trigger: goalRaw)
+        .fullScreenCover(isPresented: $confirmingReplay) {
+            ConfirmPopup(
+                title: "See the welcome again?",
+                message: "You'll go through the first-time questions again. Your answers will replace the ones here.",
+                confirmTitle: "Show me",
+                confirmIsDestructive: false,
+                cancelTitle: "Cancel",
+                onConfirm: {
+                    withoutAnimation { confirmingReplay = false }
+                    withAnimation(.easeInOut(duration: 0.4)) { completedWelcome = false }
+                },
+                onResume: { withoutAnimation { confirmingReplay = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
+        }
+        .hidesTabBar()
+    }
+
+    private func toggle(_ weekday: Int) {
+        var updated = days
+        if updated.contains(weekday) { updated.remove(weekday) } else { updated.insert(weekday) }
+        withAnimation(.snappy) {
+            trainingDaysText = UserProfile.encodeDays(updated)
+            daysPerWeek = max(updated.count, 1)
+        }
+    }
+
+    private func shuffleCooldown() {
+        cooldownIDs = StretchLibrary.randomCooldown().map(\.id).joined(separator: ",")
+    }
+}
