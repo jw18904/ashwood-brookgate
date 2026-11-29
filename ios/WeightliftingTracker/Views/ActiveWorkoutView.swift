@@ -109,7 +109,7 @@ struct ActiveWorkoutView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Finish") {
                     if loggedCount < plannedCount {
-                        showFinishPopup(true)
+                        withoutAnimation { confirmingFinish = true }
                     } else {
                         finish()
                     }
@@ -127,7 +127,7 @@ struct ActiveWorkoutView: View {
                     }
                     .pickerStyle(.menu)
                     Button("Discard workout", systemImage: "trash", role: .destructive) {
-                        confirmingDiscard = true
+                        withoutAnimation { confirmingDiscard = true }
                     }
                 } label: {
                     Label("More", systemImage: "ellipsis")
@@ -136,24 +136,33 @@ struct ActiveWorkoutView: View {
             }
         }
         .fullScreenCover(isPresented: $confirmingFinish) {
-            FinishWorkoutPopup(
+            ConfirmPopup(
+                title: "Finish workout?",
                 message: finishMessage,
-                onFinish: {
-                    showFinishPopup(false)
+                confirmTitle: "Finish",
+                onConfirm: {
+                    withoutAnimation { confirmingFinish = false }
                     finish()
                 },
-                onResume: { showFinishPopup(false) }
+                onResume: { withoutAnimation { confirmingFinish = false } }
             )
             .presentationBackground(.ultraThinMaterial)
         }
-        .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-            Button("Discard workout", role: .destructive) {
-                restTimer.skip()
-                store.delete(session)
-                onFinish()
-            }
-        } message: {
-            Text("This deletes the workout and every set logged in it.")
+        .fullScreenCover(isPresented: $confirmingDiscard) {
+            ConfirmPopup(
+                title: "Discard workout?",
+                message: "This deletes the workout and every set logged in it.",
+                confirmTitle: "Discard",
+                onConfirm: {
+                    withoutAnimation { confirmingDiscard = false }
+                    restTimer.skip()
+                    holdTimer.cancel()
+                    store.delete(session)
+                    onFinish()
+                },
+                onResume: { withoutAnimation { confirmingDiscard = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
         .sheet(item: $editing) { draft in
             LogSetSheet(
@@ -468,11 +477,11 @@ struct ActiveWorkoutView: View {
         return "You've only logged \(loggedCount) of \(plannedCount) sets."
     }
 
-    /// Shows or hides the finish pop-up without the sheet's slide, so it appears in place over a blur.
-    private func showFinishPopup(_ show: Bool) {
+    /// Shows or hides a pop-up without the sheet's slide, so it appears in place over a blur.
+    private func withoutAnimation(_ change: () -> Void) {
         var transaction = Transaction()
         transaction.disablesAnimations = true
-        withTransaction(transaction) { confirmingFinish = show }
+        withTransaction(transaction, change)
     }
 
     private func finish() {
@@ -517,10 +526,13 @@ private struct GlowOutline: View {
     }
 }
 
-/// "Finish workout?" over the blurred workout: Resume (solid black) or Finish (red).
-private struct FinishWorkoutPopup: View {
+/// A question over the blurred workout ("Finish workout?", "Discard workout?"):
+/// the red action on the left, Resume in solid black on the right.
+private struct ConfirmPopup: View {
+    let title: String
     let message: String
-    let onFinish: () -> Void
+    let confirmTitle: String
+    let onConfirm: () -> Void
     let onResume: () -> Void
 
     @State private var shown = false
@@ -532,7 +544,7 @@ private struct FinishWorkoutPopup: View {
                 .onTapGesture(perform: onResume)
 
             VStack(spacing: 10) {
-                Text("Finish workout?")
+                Text(title)
                     .font(.custom(AppFont.main, size: 28, relativeTo: .title))
                     .foregroundStyle(.black)
                 Text(message)
@@ -542,8 +554,8 @@ private struct FinishWorkoutPopup: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 10) {
-                    Button(action: onFinish) {
-                        Text("Finish")
+                    Button(action: onConfirm) {
+                        Text(confirmTitle)
                             .font(.appFont(.headline))
                             .foregroundStyle(.red)
                             .frame(maxWidth: .infinity)
