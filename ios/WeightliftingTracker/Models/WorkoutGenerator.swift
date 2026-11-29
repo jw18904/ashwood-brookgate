@@ -146,7 +146,7 @@ enum WorkoutGenerator {
                 let light = exercise.equipment.allSatisfy { $0 == .resistanceBand }
                 items.append(PlanItem(exerciseName: exercise.name, sets: setsPerExercise,
                                       reps: light ? 12 : 10,
-                                      weightKg: store.lastPerformance(of: exercise.name).compactMap(\.weightKg).max()))
+                                      weightKg: store.lastWeight(of: exercise.name)))
             }
         }
         return WorkoutDraft(name: "\(split.title) workout", items: items)

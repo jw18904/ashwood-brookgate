@@ -110,7 +110,11 @@ final class WorkoutLogStore: ObservableObject {
 
     func addExercises(_ exercises: [LibraryExercise], to session: WorkoutSession) {
         let existing = Set(session.plan.map(\.exerciseName))
-        session.plan += exercises.filter { !existing.contains($0.name) }.map(PlanItem.init(exercise:))
+        session.plan += exercises.filter { !existing.contains($0.name) }.map { exercise in
+            var item = PlanItem(exercise: exercise)
+            item.weightKg = lastWeight(of: exercise.name, excluding: session)
+            return item
+        }
         saveAndReload()
     }
 
@@ -200,6 +204,12 @@ final class WorkoutLogStore: ObservableObject {
         return logs.filter {
             $0.exerciseName == exerciseName && $0.session == nil && calendar.isDate($0.date, inSameDayAs: latest.date)
         }
+    }
+
+    /// The heaviest weight used for an exercise in the most recent previous session
+    /// (nil if it's never been done, or only with bodyweight).
+    func lastWeight(of exerciseName: String, excluding session: WorkoutSession? = nil) -> Double? {
+        lastPerformance(of: exerciseName, excluding: session).compactMap(\.weightKg).filter { $0 > 0 }.max()
     }
 
     /// "Last time (12 Nov): 3 × 10 at 40kg", or nil if never done.

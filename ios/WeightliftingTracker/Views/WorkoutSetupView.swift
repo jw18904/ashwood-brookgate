@@ -16,6 +16,7 @@ struct WorkoutSetupView: View {
     @State private var showingActiveAlert = false
     @State private var routineName = ""
     @State private var justSaved = false
+    @State private var prefilled = false
 
     init(draft: WorkoutDraft, onStart: @escaping (WorkoutSession) -> Void) {
         self.draft = draft
@@ -71,7 +72,7 @@ struct WorkoutSetupView: View {
                 }
                 .tint(.white)
             } footer: {
-                Text("Leave the weight at 0 for bodyweight. Swipe left on an exercise to remove it.")
+                Text("Weights are filled in from your last session. Leave the weight at 0 for bodyweight. Swipe left on an exercise to remove it.")
                     .appFont(.footnote)
             }
                     }
@@ -118,8 +119,11 @@ struct WorkoutSetupView: View {
             NavigationStack {
                 ExercisePickerView(buttonTitle: "Add") { selected in
                     let existing = Set(items.map(\.exerciseName))
-                    items += selected.filter { !existing.contains($0.name) }
-                        .map { SetupItem(plan: PlanItem(exercise: $0)) }
+                    items += selected.filter { !existing.contains($0.name) }.map { exercise in
+                        var plan = PlanItem(exercise: exercise)
+                        plan.weightKg = store.lastWeight(of: exercise.name)
+                        return SetupItem(plan: plan)
+                    }
                     showingPicker = false
                 }
                 .toolbar {
@@ -145,7 +149,19 @@ struct WorkoutSetupView: View {
             .padding()
             .background(Theme.background)
         }
+        .onAppear(perform: prefillFromLastSession)
         .hidesTabBar()
+    }
+
+    /// Uses the weight from the last session for each exercise (once, so edits aren't overwritten).
+    private func prefillFromLastSession() {
+        guard !prefilled else { return }
+        prefilled = true
+        for index in items.indices {
+            if let kg = store.lastWeight(of: items[index].exerciseName) {
+                items[index].weightText = SetFormat.editable(kg)
+            }
+        }
     }
 
     private func start() {

@@ -25,7 +25,8 @@ struct HomeView: View {
                             .appFont(.largeTitle)
                             .accessibilityAddTraits(.isHeader)
                         Text(HomeSummary.text(store: store))
-                            .appFont(.title3)
+                            .font(.custom(AppFont.small, size: 25, relativeTo: .title3))
+                            .foregroundStyle(Theme.smallText)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 12)
