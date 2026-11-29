@@ -109,7 +109,7 @@ struct HomeView: View {
                         path.removeAll()
                     }
                 case .progress(let name):
-                    ExerciseProgressView(exerciseName: name)
+                    ExerciseProgressView(exerciseName: name, chartFirst: true)
                 }
             }
         }

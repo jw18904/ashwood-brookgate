@@ -105,6 +105,8 @@ struct LibraryExerciseRow: View {
 /// equipment, and your records, chart and history.
 struct ExerciseDetailView: View {
     let exercise: LibraryExercise
+    /// Opened from a workout's chart button: progress chart and records come first.
+    var chartFirst = false
 
     private func highlight(_ muscle: Muscle) -> MuscleHighlight {
         if muscle == exercise.primaryMuscle { return .primary }
@@ -117,6 +119,13 @@ struct ExerciseDetailView: View {
 
     var body: some View {
         List {
+            if chartFirst {
+                Group {
+                    ExerciseHistorySections(exerciseName: exercise.name, chartFirst: true)
+                }
+                .listRowBackground(Theme.panel)
+            }
+
             Section {
                 VStack(spacing: 16) {
                     Text(exercise.name)
@@ -146,7 +155,9 @@ struct ExerciseDetailView: View {
                     Text("Works with: " + exercise.kits.map(\.title).joined(separator: ", "))
                         .appFont(.subheadline)
                 }
-                ExerciseHistorySections(exerciseName: exercise.name)
+                if !chartFirst {
+                    ExerciseHistorySections(exerciseName: exercise.name)
+                }
             }
             .listRowBackground(Theme.panel)
         }

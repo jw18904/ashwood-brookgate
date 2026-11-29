@@ -10,14 +10,16 @@ struct ExerciseProgressRoute: Hashable {
 /// names outside the library) just its records, chart and history.
 struct ExerciseProgressView: View {
     let exerciseName: String
+    /// Opened from a workout: put the progress chart at the top of the page.
+    var chartFirst = false
 
     var body: some View {
         if let exercise = ExerciseLibrary.exercise(named: exerciseName) {
-            ExerciseDetailView(exercise: exercise)
+            ExerciseDetailView(exercise: exercise, chartFirst: chartFirst)
         } else {
             List {
                 Group {
-                    ExerciseHistorySections(exerciseName: exerciseName)
+                    ExerciseHistorySections(exerciseName: exerciseName, chartFirst: chartFirst)
                 }
                 .listRowBackground(Theme.panel)
             }
@@ -32,6 +34,8 @@ struct ExerciseHistorySections: View {
     @EnvironmentObject private var store: WorkoutLogStore
 
     let exerciseName: String
+    /// Show the progress chart before the personal records.
+    var chartFirst = false
 
     private var isTimed: Bool { ExerciseLibrary.exercise(named: exerciseName)?.isTimed ?? false }
 
@@ -56,39 +60,12 @@ struct ExerciseHistorySections: View {
                     .appFont(.subheadline)
             }
         } else {
-            Section("Personal records") {
-                if let heaviest = records.heaviest, let weight = heaviest.weightKg {
-                    recordRow("Heaviest weight",
-                              value: "\(SetFormat.kg(weight)) × \(heaviest.reps)",
-                              date: heaviest.date)
-                }
-                if let best = records.bestOneRepMax, let e1rm = best.estimatedOneRepMax {
-                    recordRow("Best est. 1-rep max",
-                              value: SetFormat.kg((e1rm * 2).rounded() / 2),
-                              date: best.date)
-                }
-                if let most = records.mostReps {
-                    recordRow(isTimed ? "Longest hold" : "Most reps in a set", value: most.setSummary, date: most.date)
-                }
-                LabeledContent("Sets logged", value: "\(records.totalSets)")
-            }
-
-            Section {
-                Picker("Chart", selection: Binding(get: { shownMetric }, set: { metric = $0 })) {
-                    ForEach(hasWeight ? Metric.allCases : [.reps]) { Text($0 == .reps && isTimed ? "Longest hold" : $0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-
-                chart(points: points, metric: shownMetric)
-                    .frame(height: 220)
-                    .padding(.vertical, 8)
-            } header: {
-                Text("Progress")
-            } footer: {
-                if shownMetric == .oneRepMax {
-                    Text("Estimated from your best set each day (Epley formula): the most you could likely lift for a single rep.")
-                        .appFont(.footnote)
-                }
+            if chartFirst {
+                chartSection(points: points, hasWeight: hasWeight, shownMetric: shownMetric)
+                recordsSection(records)
+            } else {
+                recordsSection(records)
+                chartSection(points: points, hasWeight: hasWeight, shownMetric: shownMetric)
             }
 
             Section("History") {
@@ -99,6 +76,47 @@ struct ExerciseHistorySections: View {
                             .appFont(.caption)
                     }
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func recordsSection(_ records: ExerciseRecords) -> some View {
+        Section("Personal records") {
+            if let heaviest = records.heaviest, let weight = heaviest.weightKg {
+                recordRow("Heaviest weight",
+                          value: "\(SetFormat.kg(weight)) × \(heaviest.reps)",
+                          date: heaviest.date)
+            }
+            if let best = records.bestOneRepMax, let e1rm = best.estimatedOneRepMax {
+                recordRow("Best est. 1-rep max",
+                          value: SetFormat.kg((e1rm * 2).rounded() / 2),
+                          date: best.date)
+            }
+            if let most = records.mostReps {
+                recordRow(isTimed ? "Longest hold" : "Most reps in a set", value: most.setSummary, date: most.date)
+            }
+            LabeledContent("Sets logged", value: "\(records.totalSets)")
+        }
+    }
+
+    @ViewBuilder
+    private func chartSection(points: [ProgressPoint], hasWeight: Bool, shownMetric: Metric) -> some View {
+        Section {
+            Picker("Chart", selection: Binding(get: { shownMetric }, set: { metric = $0 })) {
+                ForEach(hasWeight ? Metric.allCases : [.reps]) { Text($0 == .reps && isTimed ? "Longest hold" : $0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+
+            chart(points: points, metric: shownMetric)
+                .frame(height: 220)
+                .padding(.vertical, 8)
+        } header: {
+            Text("Progress")
+        } footer: {
+            if shownMetric == .oneRepMax {
+                Text("Estimated from your best set each day (Epley formula): the most you could likely lift for a single rep.")
+                    .appFont(.footnote)
             }
         }
     }
