@@ -76,10 +76,13 @@ struct CurrentExerciseCard: View {
         .onChange(of: logs.count) { loadValues() }
         .sensoryFeedback(.success, trigger: logs.count)
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { weightFocused = false }
-                    .tint(.black)
+            // Only for the weight field; the reps/seconds keypad brings its own Done.
+            if weightFocused {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { weightFocused = false }
+                        .tint(.black)
+                }
             }
         }
     }
