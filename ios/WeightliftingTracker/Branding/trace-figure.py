@@ -30,7 +30,7 @@ norm = [{"hole": p["hole"], "pts": [[round((x - x0) * scale, 1), round((y - y0) 
 data = {"width": round(w * scale, 1), "height": round(h * scale, 1), "polys": norm}
 json.dump(data, open(f"{out_dir}/milo_figure.json", "w"), separators=(",", ":"))
 
-# Preview: 1024 icon, figure 72% of the height, on #1DD3E3.
+# Preview: 1024 icon, figure 72% of the height, on #EE8F46.
 def render(size, frac, bg):
     ss = 4
     S = size * ss
@@ -43,7 +43,7 @@ def render(size, frac, bg):
         pts = [(ox + x * k, oy + y * k) for x, y in p["pts"]]
         d.polygon(pts, fill=bg if p["hole"] else (0, 0, 0))
     return im.resize((size, size), Image.LANCZOS)
-render(1024, 0.72, (29, 211, 227)).save(f"{out_dir}/preview_icon.png")
+render(1024, 0.72, (238, 143, 70)).save(f"{out_dir}/preview_icon.png")
 # Side-by-side check against the original crop.
 orig = Image.open(src).convert("RGB").crop((int(x0) - 40, int(y0) - 40, int(x1) + 40, int(y1) + 40))
 orig.save(f"{out_dir}/original_crop.png")

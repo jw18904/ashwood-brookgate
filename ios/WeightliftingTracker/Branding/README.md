@@ -5,7 +5,7 @@ it grew into a bull: the original progressive-overload story.
 
 ## Logo
 
-The logo is a geometric black figure of Milo carrying the bull, on the app's turquoise (#1DD3E3).
+The logo is a geometric black figure of Milo carrying the bull, on the app's orange (#EE8F46).
 It was traced from the source artwork into vector polygons so it stays sharp at any size:
 
 - `milo_figure.json`: the traced figure (15 polygons, coordinates in a box 1000 units tall).
@@ -14,7 +14,7 @@ It was traced from the source artwork into vector polygons so it stays sharp at 
 
 ```bash
 swiftc -O render-figure.swift -o render-figure
-./render-figure milo_figure.json 1024 0.72 1DD3E3 AppIcon.png        # app icon
+./render-figure milo_figure.json 1024 0.72 EE8F46 AppIcon.png        # app icon
 ./render-figure milo_figure.json 200 0.9 clear LaunchLogo.png        # launch screen, 1x
 ./render-figure milo_figure.json 400 0.9 clear LaunchLogo@2x.png
 ./render-figure milo_figure.json 600 0.9 clear LaunchLogo@3x.png
@@ -28,7 +28,7 @@ Arguments: figure file, canvas size in px, figure height as a fraction of the ca
 In `Assets.xcassets`:
 - `AppIcon.appiconset`: single 1024×1024 universal iOS icon (`AppIcon.png`), opaque.
 - `LaunchLogo.imageset`: the three transparent launch PNGs at 1x/2x/3x.
-- `LaunchBackground.colorset`: sRGB #1DD3E3 (red 0.114, green 0.827, blue 0.890).
+- `LaunchBackground.colorset`: sRGB #EE8F46 (red 0.933, green 0.561, blue 0.275).
 
 Target build settings:
 - `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`

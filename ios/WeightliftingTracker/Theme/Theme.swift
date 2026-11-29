@@ -5,8 +5,8 @@ import UIKit
 
 /// The app's colours.
 enum Theme {
-    /// Turquoise #1DD3E3, behind every screen.
-    static let background = Color(red: 29 / 255, green: 211 / 255, blue: 227 / 255)
+    /// Orange #EE8F46, behind every screen.
+    static let background = Color(red: 238 / 255, green: 143 / 255, blue: 70 / 255)
     /// Slightly darker panels for list rows and cards.
     static let panel = Color.black.opacity(0.10)
     /// Jost (main text and headings).
@@ -34,7 +34,7 @@ extension View {
         font(.appFont(style)).foregroundStyle(AppFont.color(for: style))
     }
 
-    /// Turquoise background for a List or Form.
+    /// Orange background for a List or Form.
     func themedList() -> some View {
         scrollContentBackground(.hidden).background(Theme.background)
     }
