@@ -13,32 +13,52 @@ enum HomeRoute: Hashable {
 struct HomeView: View {
     @EnvironmentObject private var store: WorkoutLogStore
     @State private var path: [HomeRoute] = []
+    /// The user's first name, kept on this device.
+    @AppStorage("userFirstName") private var firstName = ""
+    @State private var nameDraft = ""
+    @State private var editingName = false
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 24) {
+                    if firstName.isEmpty {
+                        NameCard(name: $nameDraft) { saveName() }
+                    } else {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Button {
+                                nameDraft = firstName
+                                editingName = true
+                            } label: {
+                                Text("Welcome, \(firstName)")
+                                    .appFont(.largeTitle)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Change your name")
+
+                            Text(HomeSummary.text(store: store))
+                                .appFont(.title3)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 12)
+                    }
+
                     if let active = store.activeSession {
                         ResumeWorkoutCard(session: active) {
                             path.append(.active(active))
                         }
                     }
 
-                    Text("What are you training today?")
-                        .appFont(.title2)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, store.activeSession == nil ? 28 : 0)
-
                     VStack(spacing: 16) {
                         NavigationLink(value: HomeRoute.pushPullLegs) {
-                            BigButtonLabel(title: "Push / Pull / Legs")
+                            BigButtonLabel(title: "Push / Pull / Legs", color: .black)
                         }
                         NavigationLink(value: HomeRoute.chooseMuscles) {
-                            BigButtonLabel(title: "Create my own workout")
+                            BigButtonLabel(title: "Create my own workout", color: .black)
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.red)
+                    .buttonStyle(SolidWhiteButtonStyle())
 
                     if !store.customRoutines.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
@@ -65,7 +85,16 @@ struct HomeView: View {
                 .padding()
             }
             .background(Theme.background)
-            .navigationTitle("Workout")
+            .navigationTitle("Home")
+            #if os(iOS)
+            .toolbar(.hidden, for: .navigationBar)
+            #endif
+            .alert("Your first name", isPresented: $editingName) {
+                TextField("First name", text: $nameDraft)
+                    .textContentType(.givenName)
+                Button("Save") { saveName() }
+                Button("Cancel", role: .cancel) {}
+            }
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
                 case .pushPullLegs:
@@ -94,6 +123,54 @@ struct HomeView: View {
             }
         }
     }
+
+    private func saveName() {
+        let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !name.isEmpty { firstName = name }
+    }
+}
+
+/// Asks for the user's first name the first time the app opens.
+struct NameCard: View {
+    @Binding var name: String
+    let onSave: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Welcome to Milo")
+                .appFont(.largeTitle)
+            Text("What's your first name?")
+                .appFont(.title3)
+            TextField("First name", text: $name)
+                .textContentType(.givenName)
+                .submitLabel(.done)
+                .onSubmit(onSave)
+                .appFont(.body)
+                .foregroundStyle(.black)
+                .padding()
+                .background(.white, in: RoundedRectangle(cornerRadius: 14))
+            Button(action: onSave) {
+                BigButtonLabel(title: "Continue", color: .black)
+            }
+            .buttonStyle(SolidWhiteButtonStyle())
+            .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 12)
+    }
+}
+
+/// A solid white, capsule-shaped button (used on the home screen).
+struct SolidWhiteButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(.white, in: Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.5)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
 }
 
 struct ResumeWorkoutCard: View {
@@ -113,14 +190,18 @@ struct ResumeWorkoutCard: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Button("Resume", action: onResume)
-                .appFont(.headline)
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
+            Button(action: onResume) {
+                Text("Resume")
+                    .font(.appFont(.headline))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+            }
+            .buttonStyle(SolidWhiteButtonStyle())
         }
         .padding()
-        .background(.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.red.opacity(0.4)))
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.6)))
     }
 }
 
@@ -159,13 +240,15 @@ extension View {
     }
 }
 
-/// Full-width label used for the big red buttons.
+/// Full-width label used for the big buttons. `color` overrides the usual white text.
 struct BigButtonLabel: View {
     let title: String
+    var color: Color? = nil
 
     var body: some View {
         Text(title)
-            .appFont(.headline)
+            .font(.appFont(.headline))
+            .foregroundStyle(color ?? AppFont.color(for: .headline))
             .frame(maxWidth: .infinity)
             .padding()
     }
