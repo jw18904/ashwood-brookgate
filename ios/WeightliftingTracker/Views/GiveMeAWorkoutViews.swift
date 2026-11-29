@@ -48,7 +48,7 @@ private struct SplitCard: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(Color.red, in: Capsule())
+                        .background(Color.black, in: Capsule())
                 }
             }
             Text("\(Readiness.percent(readiness)) ready")
@@ -61,7 +61,7 @@ private struct SplitCard: View {
         .foregroundStyle(.black)
         .padding()
         .background(.white, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(isRecommended ? Color.red : .clear, lineWidth: 3))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(isRecommended ? Color.black : .clear, lineWidth: 3))
         .contentShape(RoundedRectangle(cornerRadius: 20))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(split.title), \(Readiness.percent(readiness)) ready\(isRecommended ? ", recommended" : "")")
@@ -116,7 +116,7 @@ struct EquipmentChoiceView: View {
                             .foregroundStyle(isOn ? Color.white : .black)
                             .frame(maxWidth: .infinity, minHeight: 120)
                             .padding(.vertical, 12)
-                            .background(isOn ? Color.red : .white, in: RoundedRectangle(cornerRadius: 20))
+                            .background(isOn ? Color.black : .white, in: RoundedRectangle(cornerRadius: 20))
                             .contentShape(RoundedRectangle(cornerRadius: 20))
                         }
                         .buttonStyle(.plain)
@@ -193,7 +193,7 @@ struct DurationChoiceView: View {
                                 .foregroundStyle(isOn ? Color.white : .black)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 18)
-                                .background(isOn ? Color.red : .white, in: RoundedRectangle(cornerRadius: 16))
+                                .background(isOn ? Color.black : .white, in: RoundedRectangle(cornerRadius: 16))
                                 .contentShape(RoundedRectangle(cornerRadius: 16))
                         }
                         .buttonStyle(.plain)

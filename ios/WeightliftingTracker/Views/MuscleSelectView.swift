@@ -32,9 +32,10 @@ struct MuscleSelectView: View {
                         } label: {
                             Text(group.title)
                                 .appFont(.body)
+                                .foregroundStyle(isOn ? Color.black : Theme.mainText)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
-                                .background(isOn ? Color.red : Theme.panel, in: Capsule())
+                                .background(isOn ? Color.white : Theme.panel, in: Capsule())
                                 .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
@@ -51,10 +52,9 @@ struct MuscleSelectView: View {
             Button {
                 onNext(MuscleGroup.allCases.filter(selected.contains))
             } label: {
-                BigButtonLabel(title: selected.isEmpty ? "Select muscle groups" : "Next")
+                BigButtonLabel(title: selected.isEmpty ? "Select muscle groups" : "Next", color: .black)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.red)
+            .buttonStyle(SolidWhiteButtonStyle())
             .disabled(selected.isEmpty)
             .padding()
             .background(Theme.background)

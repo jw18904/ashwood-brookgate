@@ -601,12 +601,11 @@ struct RestTimerBar: View {
                     .appFont(.title3)
                     .monospacedDigit()
                 Spacer()
-                Button("+15s") { restTimer.add(seconds: 15) }
-                    .buttonStyle(.borderedProminent)
-                Button("Skip") { restTimer.skip() }
-                    .buttonStyle(.borderedProminent)
+                Button { restTimer.add(seconds: 15) } label: { TimerBarButtonLabel(title: "+15s") }
+                    .buttonStyle(SolidWhiteButtonStyle())
+                Button { restTimer.skip() } label: { TimerBarButtonLabel(title: "Skip") }
+                    .buttonStyle(SolidWhiteButtonStyle())
             }
-            .tint(.red)
             .padding()
             .background(Theme.background)
         }
@@ -637,5 +636,18 @@ struct PRBadge: View {
             .environmentObject(store)
             .environmentObject(RestTimer())
             .environmentObject(HoldTimer())
+    }
+}
+
+/// Black text for the small white buttons in the rest timer bar.
+struct TimerBarButtonLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.appFont(.headline))
+            .foregroundStyle(.black)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
     }
 }

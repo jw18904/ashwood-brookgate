@@ -63,10 +63,9 @@ struct ExercisePickerView: View {
             } label: {
                 BigButtonLabel(title: selectedIDs.isEmpty
                                ? "Select exercises"
-                               : "\(buttonTitle) (\(selectedIDs.count) selected)")
+                               : "\(buttonTitle) (\(selectedIDs.count) selected)", color: .black)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.red)
+            .buttonStyle(SolidWhiteButtonStyle())
             .disabled(selectedIDs.isEmpty)
             .padding()
             .background(Theme.background)
@@ -107,7 +106,7 @@ struct ExercisePickerView: View {
             } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(isSelected ? Color.red : Theme.mainText)
+                    .foregroundStyle(isSelected ? Color.black : Theme.mainText)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

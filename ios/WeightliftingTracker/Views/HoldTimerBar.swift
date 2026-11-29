@@ -19,11 +19,13 @@ struct HoldTimerBar: View {
                     } label: {
                         Text("Cancel")
                             .font(.appFont(.headline))
-                            .foregroundStyle(.black)
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
+                            .overlay(Capsule().stroke(.white, lineWidth: 1.5))
+                            .contentShape(Capsule())
                     }
-                    .buttonStyle(SolidWhiteButtonStyle())
+                    .buttonStyle(.plain)
                     .accessibilityHint("Abandons this set without logging it")
 
                     Button {
@@ -31,13 +33,11 @@ struct HoldTimerBar: View {
                     } label: {
                         Text("Stop & log")
                             .font(.appFont(.headline))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .background(Color.red, in: Capsule())
-                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SolidWhiteButtonStyle())
                     .accessibilityHint("Ends the set now and logs the time held")
                 }
             }
