@@ -109,7 +109,7 @@ struct ActiveWorkoutView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Finish") {
                     if loggedCount < plannedCount {
-                        confirmingFinish = true
+                        showFinishPopup(true)
                     } else {
                         finish()
                     }
@@ -135,11 +135,16 @@ struct ActiveWorkoutView: View {
                 .tint(.white)
             }
         }
-        .confirmationDialog("Finish workout?", isPresented: $confirmingFinish, titleVisibility: .visible) {
-            Button("Finish workout") { finish() }
-            Button("Keep going", role: .cancel) {}
-        } message: {
-            Text("You've logged \(loggedCount) of \(plannedCount) sets. Unlogged sets won't be saved.")
+        .fullScreenCover(isPresented: $confirmingFinish) {
+            FinishWorkoutPopup(
+                message: finishMessage,
+                onFinish: {
+                    showFinishPopup(false)
+                    finish()
+                },
+                onResume: { showFinishPopup(false) }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
         .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
             Button("Discard workout", role: .destructive) {
@@ -452,6 +457,24 @@ struct ActiveWorkoutView: View {
         }
     }
 
+    /// "You've only logged 2 of 4 exercises." (or sets, once every exercise has been started).
+    private var finishMessage: String {
+        let started = session.plan.filter { !session.sets(for: $0.exerciseName).isEmpty }.count
+        let total = session.plan.count
+        if started == 0 { return "You haven't logged any exercises yet." }
+        if started < total {
+            return "You've only logged \(started) of \(total) \(total == 1 ? "exercise" : "exercises")."
+        }
+        return "You've only logged \(loggedCount) of \(plannedCount) sets."
+    }
+
+    /// Shows or hides the finish pop-up without the sheet's slide, so it appears in place over a blur.
+    private func showFinishPopup(_ show: Bool) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { confirmingFinish = show }
+    }
+
     private func finish() {
         restTimer.skip()
         store.finish(session)
@@ -491,6 +514,81 @@ private struct GlowOutline: View {
                 outline.shadow(color: .white.opacity(bright ? 0.9 : 0.25), radius: bright ? 12 : 3)
             } animation: { _ in .easeInOut(duration: 1.6) }
             .allowsHitTesting(false)
+    }
+}
+
+/// "Finish workout?" over the blurred workout: Resume (solid black) or Finish (red).
+private struct FinishWorkoutPopup: View {
+    let message: String
+    let onFinish: () -> Void
+    let onResume: () -> Void
+
+    @State private var shown = false
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(shown ? 0.2 : 0)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onResume)
+
+            VStack(spacing: 10) {
+                Text("Finish workout?")
+                    .font(.custom(AppFont.main, size: 28, relativeTo: .title))
+                    .foregroundStyle(.black)
+                Text(message)
+                    .font(.custom(AppFont.small, size: 21, relativeTo: .body))
+                    .foregroundStyle(.black.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 10) {
+                    Button(action: onFinish) {
+                        Text("Finish")
+                            .font(.appFont(.headline))
+                            .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Capsule().fill(Color.red.opacity(0.1)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PopupButtonStyle())
+
+                    Button(action: onResume) {
+                        Text("Resume")
+                            .font(.appFont(.headline))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Capsule().fill(.black))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PopupButtonStyle())
+                }
+                .padding(.top, 12)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 28)
+            .padding(.bottom, 22)
+            .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(.white))
+            .shadow(color: .black.opacity(0.25), radius: 30, y: 12)
+            .padding(.horizontal, 28)
+            .scaleEffect(shown ? 1 : 0.85)
+            .opacity(shown ? 1 : 0)
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) { shown = true }
+        }
+        .sensoryFeedback(.warning, trigger: shown)
+    }
+}
+
+/// Shrinks slightly while pressed.
+private struct PopupButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
