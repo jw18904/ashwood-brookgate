@@ -77,7 +77,7 @@ struct SetupTile<Content: View>: View {
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 8)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.16)))
     }
 }

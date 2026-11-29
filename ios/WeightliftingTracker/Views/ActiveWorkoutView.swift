@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The workout itself. Everything is saved as you go, so you can leave and resume later.
 ///
-/// The exercise being done now is a large card with a glowing outline and the next set
-/// ready to log; finished exercises fold up with black text and a tick, and upcoming ones
+/// The exercise being done now is a large card with a glowing outline where each set is
+/// adjusted and logged in place (CurrentExerciseCard); finished exercises fold up with black text and a tick, and upcoming ones
 /// shrink and blur slightly. Finishing an exercise springs the next one into focus.
 struct ActiveWorkoutView: View {
     @EnvironmentObject private var store: WorkoutLogStore
@@ -13,7 +13,6 @@ struct ActiveWorkoutView: View {
     let session: WorkoutSession
     let onFinish: () -> Void
 
-    @State private var editing: SetDraft?
     @State private var showingPicker = false
     @State private var confirmingDiscard = false
     @State private var confirmingFinish = false
@@ -44,7 +43,7 @@ struct ActiveWorkoutView: View {
                     ForEach(session.plan) { item in
                         Group {
                             if item.exerciseName == currentName {
-                                currentCard(item)
+                                CurrentExerciseCard(session: session, item: item) { chosenName = nil }
                                     .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
                                                             removal: .opacity))
                             } else if isDone(item) {
@@ -164,23 +163,6 @@ struct ActiveWorkoutView: View {
             )
             .presentationBackground(.ultraThinMaterial)
         }
-        .sheet(item: $editing) { draft in
-            LogSetSheet(
-                draft: draft,
-                onSave: { reps, weightKg in
-                    if let existing = draft.existing {
-                        store.update(existing, reps: reps, weightKg: weightKg)
-                    } else {
-                        store.logSet(in: session, exerciseName: draft.exerciseName,
-                                     setNumber: draft.setNumber, reps: reps, weightKg: weightKg)
-                        restTimer.start()
-                    }
-                },
-                onDelete: draft.existing.map { log in { store.delete(log) } }
-            )
-            .presentationDetents([.height(draft.existing == nil ? 290 : 330)])
-            .presentationBackground(Theme.background)
-        }
         .sheet(isPresented: $showingPicker) {
             NavigationStack {
                 ExercisePickerView(buttonTitle: "Add") { selected in
@@ -214,65 +196,6 @@ struct ActiveWorkoutView: View {
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
-    }
-
-    /// The exercise being done now: big, outlined with a soft pulsing glow, every set listed.
-    private func currentCard(_ item: PlanItem) -> some View {
-        let next = nextSetNumber(for: item)
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                NowBadge()
-                Spacer()
-                NavigationLink(value: HomeRoute.progress(item.exerciseName)) {
-                    Image(systemName: "chart.line.uptrend.xyaxis")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(.white.opacity(0.2)))
-                }
-                .accessibilityLabel("\(item.exerciseName) progress")
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.exerciseName)
-                    .font(.custom(AppFont.main, size: 28, relativeTo: .title))
-                    .foregroundStyle(Theme.mainText)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let exercise = ExerciseLibrary.exercise(named: item.exerciseName) {
-                    Text("\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)")
-                        .appFont(.subheadline)
-                }
-            }
-
-            VStack(spacing: 8) {
-                ForEach(1...rowCount(for: item), id: \.self) { setNumber in
-                    setRow(item: item, setNumber: setNumber, isNext: setNumber == next)
-                }
-            }
-
-            HStack(alignment: .center) {
-                Button {
-                    store.addSet(to: session, exerciseName: item.exerciseName)
-                } label: {
-                    Label("Add set", systemImage: "plus")
-                        .font(.appFont(.subheadline))
-                        .foregroundStyle(Theme.smallText)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(.white.opacity(0.25)))
-                }
-                .buttonStyle(.plain)
-                Spacer()
-                if let lastTime = store.lastTimeText(for: item.exerciseName, excluding: session) {
-                    Text(lastTime)
-                        .appFont(.caption)
-                        .multilineTextAlignment(.trailing)
-                }
-            }
-        }
-        .padding(18)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(.white.opacity(0.14)))
-        .overlay(GlowOutline(cornerRadius: 28))
     }
 
     /// A finished exercise, folded up: black text, a tick and what was done. Tap to edit its sets.
@@ -350,122 +273,6 @@ struct ActiveWorkoutView: View {
         return (1...rowCount(for: item)).allSatisfy(logged.contains)
     }
 
-    private func nextSetNumber(for item: PlanItem) -> Int? {
-        let logged = Set(session.sets(for: item.exerciseName).map(\.setNumber))
-        return (1...rowCount(for: item)).first { !logged.contains($0) }
-    }
-
-    @ViewBuilder
-    private func setRow(item: PlanItem, setNumber: Int, isNext: Bool) -> some View {
-        let logged = session.sets(for: item.exerciseName)
-        if let log = logged.first(where: { $0.setNumber == setNumber }) {
-            Button {
-                editing = SetDraft(exerciseName: item.exerciseName, setNumber: setNumber,
-                                   reps: log.reps, weightKg: log.weightKg, existing: log)
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .black))
-                        .foregroundStyle(.white)
-                        .frame(width: 26, height: 26)
-                        .background(Circle().fill(.black))
-                    Text("Set \(setNumber)")
-                        .font(.custom(AppFont.main, size: 17, relativeTo: .body))
-                        .foregroundStyle(.black)
-                    Text(log.setSummary)
-                        .appFont(.subheadline)
-                    Spacer()
-                    if store.isPersonalRecord(log) {
-                        PRBadge()
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .transition(.scale(scale: 0.9).combined(with: .opacity))
-            .accessibilityHint("Edit this set")
-        } else {
-            // Prefill from the previous set done in this workout, otherwise from the plan.
-            let previous = logged.last(where: { $0.setNumber < setNumber })
-            let reps = previous?.reps ?? item.reps
-            let weightKg = previous?.weightKg ?? item.weightKg
-            HStack(spacing: 12) {
-                Text("\(setNumber)")
-                    .font(.custom(AppFont.main, size: 13, relativeTo: .caption))
-                    .foregroundStyle(isNext ? .black : .white)
-                    .frame(width: 26, height: 26)
-                    .background(Circle().fill(isNext ? .white : .white.opacity(0.2)))
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(isNext ? "Up now" : "Set \(setNumber)")
-                        .font(.custom(AppFont.main, size: isNext ? 19 : 17, relativeTo: .body))
-                        .foregroundStyle(Theme.mainText)
-                    Text(SetFormat.summary(reps: reps, weightKg: weightKg, timed: item.isTimed))
-                        .appFont(.subheadline)
-                }
-                Spacer()
-                if item.isTimed {
-                    if let hold = holdTimer.current, hold.exerciseName == item.exerciseName,
-                       hold.setNumber == setNumber {
-                        Label("Holding", systemImage: "timer")
-                            .font(.appFont(.headline))
-                            .foregroundStyle(Theme.mainText)
-                            .symbolEffect(.pulse)
-                    } else {
-                        setButton("Start", prominent: isNext) {
-                            startHold(item: item, setNumber: setNumber, seconds: reps, weightKg: weightKg)
-                        }
-                        .disabled(holdTimer.current != nil)
-                        .accessibilityHint("Starts a countdown; a bell rings when time's up")
-                    }
-                } else {
-                    setButton("Log", prominent: isNext) {
-                        editing = SetDraft(exerciseName: item.exerciseName, setNumber: setNumber,
-                                           reps: reps, weightKg: weightKg, existing: nil)
-                    }
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, isNext ? 12 : 8)
-            .background {
-                if isNext {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.22))
-                }
-            }
-            .opacity(isNext ? 1 : 0.6)
-        }
-    }
-
-    /// Solid white "Log"/"Start" for the next set; a quieter outline for sets further on.
-    private func setButton(_ title: String, prominent: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.appFont(.headline))
-                .foregroundStyle(prominent ? .black : .white)
-                .padding(.horizontal, prominent ? 22 : 16)
-                .padding(.vertical, prominent ? 10 : 7)
-                .background {
-                    if prominent {
-                        Capsule().fill(.white)
-                    } else {
-                        Capsule().stroke(.white, lineWidth: 1.5)
-                    }
-                }
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Runs the countdown for a timed set, then logs it and starts the rest timer.
-    private func startHold(item: PlanItem, setNumber: Int, seconds: Int, weightKg: Double?) {
-        restTimer.skip()
-        holdTimer.start(exerciseName: item.exerciseName, setNumber: setNumber, seconds: seconds) { held in
-            store.logSet(in: session, exerciseName: item.exerciseName, setNumber: setNumber,
-                         reps: held, weightKg: weightKg)
-            restTimer.start()
-        }
-    }
-
     /// "You've only logged 2 of 4 exercises." (or sets, once every exercise has been started).
     private var finishMessage: String {
         let started = session.plan.filter { !session.sets(for: $0.exerciseName).isEmpty }.count
@@ -492,7 +299,7 @@ struct ActiveWorkoutView: View {
 }
 
 /// "NOW" with a softly pulsing dot, on the exercise being done.
-private struct NowBadge: View {
+struct NowBadge: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle()
@@ -513,7 +320,7 @@ private struct NowBadge: View {
 }
 
 /// A white outline that slowly breathes, glowing brighter and softer.
-private struct GlowOutline: View {
+struct GlowOutline: View {
     let cornerRadius: CGFloat
 
     var body: some View {
@@ -601,98 +408,6 @@ private struct PopupButtonStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
-/// A set being logged or edited.
-struct SetDraft: Identifiable {
-    let id = UUID()
-    let exerciseName: String
-    let setNumber: Int
-    var reps: Int
-    var weightKg: Double?
-    let existing: ExerciseLog?
-}
-
-/// Enter the reps and weight actually done.
-struct LogSetSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    let draft: SetDraft
-    let onSave: (Int, Double?) -> Void
-    let onDelete: (() -> Void)?
-
-    @State private var reps: Int
-    @State private var weightText: String
-
-    init(draft: SetDraft, onSave: @escaping (Int, Double?) -> Void, onDelete: (() -> Void)?) {
-        self.draft = draft
-        self.onSave = onSave
-        self.onDelete = onDelete
-        _reps = State(initialValue: draft.reps)
-        _weightText = State(initialValue: SetFormat.editable(draft.weightKg))
-    }
-
-    @FocusState private var weightFocused: Bool
-
-    private var isTimed: Bool { ExerciseLibrary.exercise(named: draft.exerciseName)?.isTimed ?? false }
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 12) {
-                Text(draft.exerciseName)
-                    .font(.custom(AppFont.main, size: 21, relativeTo: .title3))
-                    .foregroundStyle(Theme.mainText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                HStack(spacing: 10) {
-                    SetupTile(label: isTimed ? "Seconds" : "Reps") {
-                        NumberStepper(value: $reps, range: isTimed ? 5...600 : 1...100, step: isTimed ? 5 : 1)
-                    }
-                    SetupTile(label: "Weight") {
-                        WeightStepper(text: $weightText, focus: $weightFocused, compact: true)
-                    }
-                }
-
-                Button {
-                    onSave(reps, SetFormat.parseKg(weightText))
-                    dismiss()
-                } label: {
-                    BigButtonLabel(title: draft.existing == nil ? "Log set" : "Save", color: .black)
-                }
-                .buttonStyle(SolidWhiteButtonStyle())
-                .padding(.top, 4)
-
-                if let onDelete {
-                    Button("Delete set", role: .destructive) {
-                        onDelete()
-                        dismiss()
-                    }
-                    .font(.appFont(.subheadline))
-                    .foregroundStyle(.black)
-                }
-            }
-            .padding(.horizontal, 16)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .background(Theme.background)
-            .navigationTitle("Set \(draft.setNumber)")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .tint(.white)
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { weightFocused = false }
-                        .tint(.black)
-                }
-            }
-        }
     }
 }
 
