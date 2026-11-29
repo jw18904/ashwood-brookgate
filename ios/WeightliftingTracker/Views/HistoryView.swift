@@ -116,7 +116,7 @@ struct MonthCalendarView: View {
         } label: {
             VStack(spacing: 3) {
                 Text("\(calendar.component(.day, from: day))")
-                    .font(isToday ? .appFontItalic(.body) : .appFont(.body))
+                    .font(.appFont(.body))
                     .foregroundStyle(isSelected ? Color.white : (isToday ? Color.red : Color.primary))
                 Circle()
                     .fill(hasLog ? (isSelected ? Color.white : Color.red) : Color.clear)

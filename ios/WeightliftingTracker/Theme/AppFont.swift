@@ -3,46 +3,54 @@ import SwiftUI
 import UIKit
 #endif
 
-/// The app's typeface: Instrument Serif (SIL Open Font License, bundled in Fonts/).
-/// It has a single weight (Regular, plus Italic), so hierarchy comes from size, not boldness.
-/// It's a condensed display face, so sizes run a little larger than the iOS defaults.
+/// The app's two typefaces (both SIL Open Font License, bundled in Fonts/):
+/// - Jost ExtraBold Italic for titles, headings, buttons and body text.
+/// - Instrument Serif Italic for smaller text: captions, details and footnotes.
 enum AppFont {
-    static let postScriptName = "InstrumentSerif-Regular"
-    static let italicPostScriptName = "InstrumentSerif-Italic"
+    static let main = "Jost-ExtraBoldItalic"
+    static let small = "InstrumentSerif-Italic"
+
+    /// Which typeface a text style uses.
+    static func name(for style: Font.TextStyle) -> String {
+        switch style {
+        case .subheadline, .footnote, .caption, .caption2: return small
+        default: return main
+        }
+    }
 
     /// Point size for each text style at the default Dynamic Type setting.
+    /// Instrument Serif is condensed, so the small styles run a little larger than iOS defaults.
     static func size(for style: Font.TextStyle) -> CGFloat {
         switch style {
-        case .largeTitle: return 40
-        case .title: return 32
-        case .title2: return 27
-        case .title3: return 23
-        case .headline: return 21
-        case .body: return 19
-        case .callout: return 18
+        case .largeTitle: return 34
+        case .title: return 28
+        case .title2: return 22
+        case .title3: return 20
+        case .headline, .body: return 17
+        case .callout: return 16
         case .subheadline: return 17
         case .footnote: return 15
         case .caption: return 14
         case .caption2: return 13
-        default: return 19
+        default: return 17
         }
     }
 
     #if canImport(UIKit)
-    /// A UIKit font at `size`, scaled for Dynamic Type.
-    static func uiFont(size: CGFloat, textStyle: UIFont.TextStyle) -> UIFont {
-        let font = UIFont(name: postScriptName, size: size) ?? .systemFont(ofSize: size)
+    /// A UIKit font scaled for Dynamic Type.
+    static func uiFont(_ name: String, size: CGFloat, textStyle: UIFont.TextStyle) -> UIFont {
+        let font = UIFont(name: name, size: size) ?? .systemFont(ofSize: size)
         return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font)
     }
 
-    /// Applies the typeface to UIKit-drawn text SwiftUI can't style directly:
+    /// Applies the typefaces to UIKit-drawn text SwiftUI can't style directly:
     /// navigation bar titles, tab bar labels and segmented controls.
     static func applyToSystemBars() {
         let nav = UINavigationBar.appearance()
-        nav.largeTitleTextAttributes = [.font: uiFont(size: 40, textStyle: .largeTitle)]
-        nav.titleTextAttributes = [.font: uiFont(size: 21, textStyle: .headline)]
+        nav.largeTitleTextAttributes = [.font: uiFont(main, size: 34, textStyle: .largeTitle)]
+        nav.titleTextAttributes = [.font: uiFont(main, size: 17, textStyle: .headline)]
 
-        let tabFont = uiFont(size: 12, textStyle: .caption2)
+        let tabFont = uiFont(small, size: 13, textStyle: .caption2)
         let tabItem = UITabBarItem.appearance()
         tabItem.setTitleTextAttributes([.font: tabFont], for: .normal)
         tabItem.setTitleTextAttributes([.font: tabFont], for: .selected)
@@ -58,7 +66,7 @@ enum AppFont {
         UITabBar.appearance().standardAppearance = tabAppearance
         UITabBar.appearance().scrollEdgeAppearance = tabAppearance
 
-        let segmentedFont = uiFont(size: 15, textStyle: .footnote)
+        let segmentedFont = uiFont(small, size: 15, textStyle: .footnote)
         let segmented = UISegmentedControl.appearance()
         segmented.setTitleTextAttributes([.font: segmentedFont], for: .normal)
         segmented.setTitleTextAttributes([.font: segmentedFont], for: .selected)
@@ -67,13 +75,9 @@ enum AppFont {
 }
 
 extension Font {
-    /// Instrument Serif at the size of `style`, scaling with Dynamic Type.
+    /// The app font for `style`: Jost ExtraBold Italic for main text and headings,
+    /// Instrument Serif Italic for small text. Scales with Dynamic Type.
     static func appFont(_ style: Font.TextStyle) -> Font {
-        .custom(AppFont.postScriptName, size: AppFont.size(for: style), relativeTo: style)
-    }
-
-    /// Instrument Serif Italic, for emphasis (the font has no bold).
-    static func appFontItalic(_ style: Font.TextStyle) -> Font {
-        .custom(AppFont.italicPostScriptName, size: AppFont.size(for: style), relativeTo: style)
+        .custom(AppFont.name(for: style), size: AppFont.size(for: style), relativeTo: style)
     }
 }

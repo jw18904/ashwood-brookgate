@@ -4,7 +4,7 @@
 <dict>
 	<key>UIAppFonts</key>
 	<array>
-		<string>InstrumentSerif-Regular.ttf</string>
+		<string>Jost-ExtraBoldItalic.ttf</string>
 		<string>InstrumentSerif-Italic.ttf</string>
 	</array>
 	<key>UILaunchScreen</key>

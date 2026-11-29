@@ -51,6 +51,7 @@ struct SessionDetailView: View {
                 }
             } footer: {
                 Text("Volume is reps × weight added up across every set.")
+                    .font(.appFont(.footnote))
             }
 
             ForEach(session.loggedExerciseNames, id: \.self) { name in

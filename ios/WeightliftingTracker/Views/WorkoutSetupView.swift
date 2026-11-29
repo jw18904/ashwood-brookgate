@@ -56,6 +56,7 @@ struct WorkoutSetupView: View {
                 } footer: {
                     if let lastTime = store.lastTimeText(for: item.exerciseName) {
                         Text(lastTime)
+                            .font(.appFont(.footnote))
                     }
                 }
             }
@@ -70,6 +71,7 @@ struct WorkoutSetupView: View {
                 .tint(.red)
             } footer: {
                 Text("Leave the weight at 0 for bodyweight. Swipe left on an exercise to remove it.")
+                    .font(.appFont(.footnote))
             }
         }
         .navigationTitle(routine?.name ?? "Sets & weights")

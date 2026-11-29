@@ -27,6 +27,7 @@ struct ExerciseLibraryView: View {
                             Text("Your progress")
                         } footer: {
                             Text("Exercises you've logged, most recent first.")
+                                .font(.appFont(.footnote))
                         }
                     }
                     Section("All exercises") {

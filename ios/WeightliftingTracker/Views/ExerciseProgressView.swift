@@ -66,6 +66,7 @@ struct ExerciseProgressView: View {
                 } footer: {
                     if shownMetric == .oneRepMax {
                         Text("Estimated from your best set each day (Epley formula): the most you could likely lift for a single rep.")
+                            .font(.appFont(.footnote))
                     }
                 }
 

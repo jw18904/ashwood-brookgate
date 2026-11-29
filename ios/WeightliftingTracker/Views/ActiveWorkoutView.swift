@@ -62,6 +62,7 @@ struct ActiveWorkoutView: View {
                 } footer: {
                     if let lastTime = store.lastTimeText(for: item.exerciseName, excluding: session) {
                         Text(lastTime)
+                            .font(.appFont(.footnote))
                     }
                 }
             }
