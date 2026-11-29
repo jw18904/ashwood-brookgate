@@ -1,4 +1,5 @@
 import Combine
+import CoreData
 import Foundation
 import SwiftData
 
@@ -35,11 +36,17 @@ final class WorkoutLogStore: ObservableObject {
     /// Key the app used before the SwiftData database existed.
     private let legacyStorageKey = "workout_log_entries"
 
+    /// The on-device database. When the app has the iCloud (CloudKit) capability, SwiftData syncs it
+    /// to the user's private iCloud database automatically; without it (or when signed out of
+    /// iCloud) everything simply stays on the device.
     static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        let config = ModelConfiguration(isStoredInMemoryOnly: inMemory)
+        let config = ModelConfiguration(isStoredInMemoryOnly: inMemory,
+                                        cloudKitDatabase: inMemory ? .none : .automatic)
         return try ModelContainer(for: ExerciseLog.self, WorkoutSession.self, Routine.self,
                                   configurations: config)
     }
+
+    private var remoteChanges: AnyCancellable?
 
     init(container: ModelContainer) {
         self.container = container
@@ -47,6 +54,14 @@ final class WorkoutLogStore: ObservableObject {
         migrateLegacyLogsIfNeeded()
         seedPushPullLegsIfNeeded()
         reload()
+
+        // Workouts synced in from the user's other devices: refresh what's on screen.
+        remoteChanges = NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)
+            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.removeDuplicatePushPullLegs()
+                self?.reload()
+            }
     }
 
     /// In-memory store for SwiftUI previews.
@@ -269,6 +284,20 @@ final class WorkoutLogStore: ObservableObject {
             bests[log.exerciseName] = best
         }
         personalRecordIDs = ids
+    }
+
+    /// Each device creates the built-in Push, Pull and Legs routines on first launch, so after
+    /// syncing with another device there can be two of each. Keep the oldest of each name.
+    private func removeDuplicatePushPullLegs() {
+        let builtIn = ((try? context.fetch(FetchDescriptor<Routine>())) ?? []).filter(\.isPushPullLegs)
+        var seen = Set<String>()
+        var removed = false
+        for routine in builtIn.sorted(by: { $0.createdAt < $1.createdAt }) {
+            if seen.insert(routine.name).inserted { continue }
+            context.delete(routine)
+            removed = true
+        }
+        if removed { try? context.save() }
     }
 
     /// Creates the Push, Pull and Legs routines on first launch, from the original
