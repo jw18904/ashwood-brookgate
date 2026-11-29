@@ -312,7 +312,13 @@ final class WorkoutLogStore: ObservableObject {
 
     /// Creates the Push, Pull and Legs routines on first launch, from the original
     /// hard-coded workouts (mapped to their exercise-library equivalents).
+    /// Only ever once, so routines the user deletes stay deleted.
     private func seedPushPullLegsIfNeeded() {
+        let defaults = UserDefaults.standard
+        let seededKey = "didSeedPushPullLegsRoutines"
+        guard !defaults.bool(forKey: seededKey) else { return }
+        defaults.set(true, forKey: seededKey)
+
         let existing = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
         guard !existing.contains(where: \.isPushPullLegs) else { return }
         let seeds: [(String, [PlanItem])] = [
