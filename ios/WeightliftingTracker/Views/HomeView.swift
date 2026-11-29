@@ -13,36 +13,20 @@ enum HomeRoute: Hashable {
 struct HomeView: View {
     @EnvironmentObject private var store: WorkoutLogStore
     @State private var path: [HomeRoute] = []
-    /// The user's first name, kept on this device.
-    @AppStorage("userFirstName") private var firstName = ""
-    @State private var nameDraft = ""
-    @State private var editingName = false
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 24) {
-                    if firstName.isEmpty {
-                        NameCard(name: $nameDraft) { saveName() }
-                    } else {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Button {
-                                nameDraft = firstName
-                                editingName = true
-                            } label: {
-                                Text("Welcome, \(firstName)")
-                                    .appFont(.largeTitle)
-                                    .multilineTextAlignment(.leading)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityHint("Change your name")
-
-                            Text(HomeSummary.text(store: store))
-                                .appFont(.title3)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 12)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(store.logs.isEmpty ? "Welcome to Milo" : "Welcome back")
+                            .appFont(.largeTitle)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(HomeSummary.text(store: store))
+                            .appFont(.title3)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 12)
 
                     if let active = store.activeSession {
                         ResumeWorkoutCard(session: active) {
@@ -89,12 +73,6 @@ struct HomeView: View {
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif
-            .alert("Your first name", isPresented: $editingName) {
-                TextField("First name", text: $nameDraft)
-                    .textContentType(.givenName)
-                Button("Save") { saveName() }
-                Button("Cancel", role: .cancel) {}
-            }
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
                 case .pushPullLegs:
@@ -122,41 +100,6 @@ struct HomeView: View {
                 }
             }
         }
-    }
-
-    private func saveName() {
-        let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !name.isEmpty { firstName = name }
-    }
-}
-
-/// Asks for the user's first name the first time the app opens.
-struct NameCard: View {
-    @Binding var name: String
-    let onSave: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Welcome to Milo")
-                .appFont(.largeTitle)
-            Text("What's your first name?")
-                .appFont(.title3)
-            TextField("First name", text: $name)
-                .textContentType(.givenName)
-                .submitLabel(.done)
-                .onSubmit(onSave)
-                .appFont(.body)
-                .foregroundStyle(.black)
-                .padding()
-                .background(.white, in: RoundedRectangle(cornerRadius: 14))
-            Button(action: onSave) {
-                BigButtonLabel(title: "Continue", color: .black)
-            }
-            .buttonStyle(SolidWhiteButtonStyle())
-            .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 12)
     }
 }
 
