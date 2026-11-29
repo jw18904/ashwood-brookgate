@@ -333,12 +333,14 @@ struct GlowOutline: View {
     }
 }
 
-/// A question over the blurred workout ("Finish workout?", "Discard workout?"):
-/// the red action on the left, Resume in solid black on the right.
-private struct ConfirmPopup: View {
+/// A question over a blurred screen ("Finish workout?", "Discard workout?", "Workout in progress"):
+/// the red action on the left, the safe choice in solid black on the right.
+/// Present it with .fullScreenCover and .presentationBackground(.ultraThinMaterial).
+struct ConfirmPopup: View {
     let title: String
     let message: String
     let confirmTitle: String
+    var cancelTitle = "Resume"
     let onConfirm: () -> Void
     let onResume: () -> Void
 
@@ -373,7 +375,7 @@ private struct ConfirmPopup: View {
                     .buttonStyle(PopupButtonStyle())
 
                     Button(action: onResume) {
-                        Text("Resume")
+                        Text(cancelTitle)
                             .font(.appFont(.headline))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
@@ -402,7 +404,7 @@ private struct ConfirmPopup: View {
 }
 
 /// Shrinks slightly while pressed.
-private struct PopupButtonStyle: ButtonStyle {
+struct PopupButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.96 : 1)

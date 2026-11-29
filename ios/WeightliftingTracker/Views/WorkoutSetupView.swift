@@ -100,14 +100,20 @@ struct WorkoutSetupView: View {
         } message: {
             Text("Saved routines appear on the home screen so you can start them again with one tap.")
         }
-        .alert("Workout in progress", isPresented: $showingActiveAlert) {
-            Button("Discard it and start this one", role: .destructive) {
-                if let active = store.activeSession { store.delete(active) }
-                start()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("You already have a workout in progress. Starting this one will discard it and any sets logged in it.")
+        .fullScreenCover(isPresented: $showingActiveAlert) {
+            ConfirmPopup(
+                title: "Workout in progress",
+                message: "You already have a workout going. Starting this one will discard it and any sets logged in it.",
+                confirmTitle: "Start new",
+                cancelTitle: "Cancel",
+                onConfirm: {
+                    withoutAnimation { showingActiveAlert = false }
+                    if let active = store.activeSession { store.delete(active) }
+                    start()
+                },
+                onResume: { withoutAnimation { showingActiveAlert = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
         .sheet(isPresented: $showingPicker) {
             NavigationStack {
@@ -130,7 +136,7 @@ struct WorkoutSetupView: View {
         .safeAreaInset(edge: .bottom) {
             Button {
                 if store.activeSession != nil {
-                    showingActiveAlert = true
+                    withoutAnimation { showingActiveAlert = true }
                 } else {
                     start()
                 }
@@ -155,6 +161,13 @@ struct WorkoutSetupView: View {
                 items[index].weightText = SetFormat.editable(kg)
             }
         }
+    }
+
+    /// Shows or hides the pop-up in place over a blur, without the sheet's slide.
+    private func withoutAnimation(_ change: () -> Void) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction, change)
     }
 
     private func start() {
