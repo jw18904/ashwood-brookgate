@@ -151,7 +151,7 @@ struct ActiveWorkoutView: View {
                 },
                 onDelete: draft.existing.map { log in { store.delete(log) } }
             )
-            .presentationDetents([.height(320)])
+            .presentationDetents([.height(draft.existing == nil ? 290 : 330)])
             .presentationBackground(Theme.background)
         }
         .sheet(isPresented: $showingPicker) {
@@ -287,56 +287,50 @@ struct LogSetSheet: View {
         _weightText = State(initialValue: SetFormat.editable(draft.weightKg))
     }
 
+    @FocusState private var weightFocused: Bool
+
+    private var isTimed: Bool { ExerciseLibrary.exercise(named: draft.exerciseName)?.isTimed ?? false }
+
     var body: some View {
         NavigationStack {
-            Form {
-                Group {
-                Section {
-                    if ExerciseLibrary.exercise(named: draft.exerciseName)?.isTimed == true {
-                        Stepper(value: $reps, in: 5...600, step: 5) {
-                            LabeledContent("Seconds", value: "\(reps)")
-                        }
-                    } else {
-                        Stepper(value: $reps, in: 1...100) {
-                            LabeledContent("Reps", value: "\(reps)")
-                        }
+            VStack(spacing: 12) {
+                Text(draft.exerciseName)
+                    .font(.custom(AppFont.main, size: 21, relativeTo: .title3))
+                    .foregroundStyle(Theme.mainText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                HStack(spacing: 10) {
+                    SetupTile(label: isTimed ? "Seconds" : "Reps") {
+                        NumberStepper(value: $reps, range: isTimed ? 5...600 : 1...100, step: isTimed ? 5 : 1)
                     }
-                    HStack(spacing: 12) {
-                        Text("Weight")
-                        Spacer()
-                        Button { adjustWeight(by: -2.5) } label: { Image(systemName: "minus.circle.fill") }
-                            .accessibilityLabel("2.5 kilograms less")
-                        TextField("0", text: $weightText)
-                            .multilineTextAlignment(.center)
-                            .frame(width: 70)
-                            #if os(iOS)
-                            .keyboardType(.decimalPad)
-                            #endif
-                        Button { adjustWeight(by: 2.5) } label: { Image(systemName: "plus.circle.fill") }
-                            .accessibilityLabel("2.5 kilograms more")
-                        Text("kg").foregroundStyle(.secondary)
+                    SetupTile(label: "Weight") {
+                        WeightStepper(text: $weightText, focus: $weightFocused, compact: true)
                     }
-                    .buttonStyle(.borderless)
-                    .imageScale(.large)
-                    .tint(.white)
-                } header: {
-                    Text(draft.exerciseName)
-                        .appFont(.headline)
-                        .foregroundStyle(.primary)
-                        .textCase(nil)
                 }
+
+                Button {
+                    onSave(reps, SetFormat.parseKg(weightText))
+                    dismiss()
+                } label: {
+                    BigButtonLabel(title: draft.existing == nil ? "Log set" : "Save", color: .black)
+                }
+                .buttonStyle(SolidWhiteButtonStyle())
+                .padding(.top, 4)
 
                 if let onDelete {
                     Button("Delete set", role: .destructive) {
                         onDelete()
                         dismiss()
                     }
+                    .font(.appFont(.subheadline))
+                    .foregroundStyle(.black)
                 }
-                            }
-                .listRowBackground(Theme.panel)
             }
-            .appFont(.body)
-            .themedList()
+            .padding(.horizontal, 16)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background(Theme.background)
             .navigationTitle("Set \(draft.setNumber)")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -344,21 +338,15 @@ struct LogSetSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .tint(.white)
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(draft.existing == nil ? "Log set" : "Save") {
-                        onSave(reps, SetFormat.parseKg(weightText))
-                        dismiss()
-                    }
-                    .tint(.white)
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { weightFocused = false }
+                        .tint(.black)
                 }
             }
         }
-    }
-
-    private func adjustWeight(by delta: Double) {
-        let current = SetFormat.parseKg(weightText) ?? 0
-        weightText = SetFormat.editable(max(0, current + delta))
     }
 }
 

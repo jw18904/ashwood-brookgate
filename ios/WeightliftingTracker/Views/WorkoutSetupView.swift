@@ -135,10 +135,9 @@ struct WorkoutSetupView: View {
                     start()
                 }
             } label: {
-                BigButtonLabel(title: "Start workout")
+                BigButtonLabel(title: "Start workout", color: .black)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.red)
+            .buttonStyle(SolidWhiteButtonStyle())
             .disabled(items.isEmpty)
             .padding()
             .background(Theme.background)

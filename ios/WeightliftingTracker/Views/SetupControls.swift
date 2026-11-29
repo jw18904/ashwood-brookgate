@@ -119,6 +119,10 @@ struct NumberStepper: View {
 struct WeightStepper: View {
     @Binding var text: String
     var focus: FocusState<Bool>.Binding
+    /// For half-width tiles: shows "BW" rather than "Bodyweight" when empty.
+    var compact = false
+
+    private var placeholder: String { compact ? "BW" : "Bodyweight" }
 
     static let step = 2.5
 
@@ -129,15 +133,15 @@ struct WeightStepper: View {
             StepButton(systemImage: "minus", enabled: kg > 0) {
                 change(by: -Self.step)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: compact ? 1 : 4) {
                 // An invisible copy of the text sizes the field, so "kg" sits right after the number.
-                Text(text.isEmpty ? "Bodyweight" : text)
-                    .font(.custom(AppFont.main, size: 30, relativeTo: .title))
+                Text(text.isEmpty ? placeholder : text)
+                    .font(.custom(AppFont.main, size: compact ? 24 : 30, relativeTo: .title))
                     .monospacedDigit()
                     .hidden()
                     .overlay {
-                        TextField("", text: $text, prompt: Text("Bodyweight").foregroundStyle(.white.opacity(0.55)))
-                            .font(.custom(AppFont.main, size: 30, relativeTo: .title))
+                        TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(.white.opacity(0.55)))
+                            .font(.custom(AppFont.main, size: compact ? 24 : 30, relativeTo: .title))
                             .foregroundStyle(Theme.mainText)
                             .multilineTextAlignment(.center)
                             .monospacedDigit()
