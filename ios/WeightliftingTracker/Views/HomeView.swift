@@ -15,6 +15,9 @@ enum HomeRoute: Hashable {
 struct HomeView: View {
     @EnvironmentObject private var store: WorkoutLogStore
     @State private var path: [HomeRoute] = []
+    /// The routine being held down to delete.
+    @State private var routineToDelete: Routine?
+    @State private var pressedRoutine: Routine?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -52,15 +55,23 @@ struct HomeView: View {
                             Text("My routines")
                                 .appFont(.title3)
                             ForEach(store.routines) { routine in
-                                NavigationLink(value: HomeRoute.setup(WorkoutDraft(routine: routine))) {
-                                    RoutineCard(routine: routine)
-                                }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    Button("Delete routine", systemImage: "trash", role: .destructive) {
-                                        store.delete(routine)
+                                RoutineCard(routine: routine)
+                                    .contentShape(RoundedRectangle(cornerRadius: 16))
+                                    .scaleEffect(pressedRoutine == routine ? 0.97 : 1)
+                                    .opacity(pressedRoutine == routine ? 0.8 : 1)
+                                    .animation(.easeOut(duration: 0.15), value: pressedRoutine)
+                                    .onTapGesture {
+                                        path.append(.setup(WorkoutDraft(routine: routine)))
                                     }
-                                }
+                                    .onLongPressGesture(minimumDuration: 0.45) {
+                                        withoutAnimation { routineToDelete = routine }
+                                    } onPressingChanged: { pressing in
+                                        pressedRoutine = pressing ? routine : nil
+                                    }
+                                    .accessibilityAddTraits(.isButton)
+                                    .accessibilityAction(named: "Delete routine") {
+                                        withoutAnimation { routineToDelete = routine }
+                                    }
                             }
                             Text("Touch and hold a routine to delete it.")
                                 .appFont(.caption)
@@ -72,6 +83,21 @@ struct HomeView: View {
                 .padding()
             }
             .background(Theme.background)
+            .sensoryFeedback(.impact(weight: .medium), trigger: routineToDelete)
+            .fullScreenCover(item: $routineToDelete) { routine in
+                ConfirmPopup(
+                    title: "Delete routine?",
+                    message: "\u{201C}\(routine.name)\u{201D} will be removed from your routines. Workouts you've done with it stay in your history.",
+                    confirmTitle: "Delete",
+                    cancelTitle: "Keep",
+                    onConfirm: {
+                        withoutAnimation { routineToDelete = nil }
+                        store.delete(routine)
+                    },
+                    onResume: { withoutAnimation { routineToDelete = nil } }
+                )
+                .presentationBackground(.ultraThinMaterial)
+            }
             .navigationTitle("Home")
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)

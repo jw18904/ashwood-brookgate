@@ -357,10 +357,10 @@ struct PRBadge: View {
     var body: some View {
         Label("PR", systemImage: "trophy.fill")
             .appFont(.caption)
-            .foregroundStyle(.orange)
+            .foregroundStyle(.black)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(.orange.opacity(0.15), in: Capsule())
+            .background(.white.opacity(0.45), in: Capsule())
             .accessibilityLabel("Personal record")
     }
 }
