@@ -6,8 +6,29 @@ struct ExerciseProgressRoute: Hashable {
     let exerciseName: String
 }
 
-/// Personal records, a progress chart and recent history for one exercise.
+/// An exercise's landing page when it's in the library; otherwise (older entries with
+/// names outside the library) just its records, chart and history.
 struct ExerciseProgressView: View {
+    let exerciseName: String
+
+    var body: some View {
+        if let exercise = ExerciseLibrary.exercise(named: exerciseName) {
+            ExerciseDetailView(exercise: exercise)
+        } else {
+            List {
+                Group {
+                    ExerciseHistorySections(exerciseName: exerciseName)
+                }
+                .listRowBackground(Theme.panel)
+            }
+            .themedList()
+            .navigationTitle(exerciseName)
+        }
+    }
+}
+
+/// Personal records, a progress chart and every session's sets for one exercise, as List sections.
+struct ExerciseHistorySections: View {
     @EnvironmentObject private var store: WorkoutLogStore
 
     let exerciseName: String
@@ -27,61 +48,57 @@ struct ExerciseProgressView: View {
         let hasWeight = points.contains { $0.topWeight != nil }
         let shownMetric = metric ?? (hasWeight ? .topWeight : .reps)
 
-        List {
-            Group {
-            if points.isEmpty {
-                ContentUnavailableView(
-                    "No sets logged yet",
-                    systemImage: "chart.line.uptrend.xyaxis",
-                    description: Text("Log \(exerciseName) in a workout and your progress will appear here.")
-                )
-            } else {
-                Section("Personal records") {
-                    if let heaviest = records.heaviest, let weight = heaviest.weightKg {
-                        recordRow("Heaviest weight",
-                                  value: "\(SetFormat.kg(weight)) × \(heaviest.reps)",
-                                  date: heaviest.date)
-                    }
-                    if let best = records.bestOneRepMax, let e1rm = best.estimatedOneRepMax {
-                        recordRow("Best est. 1-rep max",
-                                  value: SetFormat.kg((e1rm * 2).rounded() / 2),
-                                  date: best.date)
-                    }
-                    if let most = records.mostReps {
-                        recordRow("Most reps in a set", value: most.setSummary, date: most.date)
-                    }
-                    LabeledContent("Sets logged", value: "\(records.totalSets)")
+        if points.isEmpty {
+            Section("Your history") {
+                Text("No sets logged yet. Log this exercise in a workout and your records, chart and history will appear here.")
+                    .appFont(.subheadline)
+            }
+        } else {
+            Section("Personal records") {
+                if let heaviest = records.heaviest, let weight = heaviest.weightKg {
+                    recordRow("Heaviest weight",
+                              value: "\(SetFormat.kg(weight)) × \(heaviest.reps)",
+                              date: heaviest.date)
                 }
-
-                Section {
-                    Picker("Chart", selection: Binding(get: { shownMetric }, set: { metric = $0 })) {
-                        ForEach(hasWeight ? Metric.allCases : [.reps]) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-
-                    chart(points: points, metric: shownMetric)
-                        .frame(height: 220)
-                        .padding(.vertical, 8)
-                } header: {
-                    Text("Progress")
-                } footer: {
-                    if shownMetric == .oneRepMax {
-                        Text("Estimated from your best set each day (Epley formula): the most you could likely lift for a single rep.")
-                            .appFont(.footnote)
-                    }
+                if let best = records.bestOneRepMax, let e1rm = best.estimatedOneRepMax {
+                    recordRow("Best est. 1-rep max",
+                              value: SetFormat.kg((e1rm * 2).rounded() / 2),
+                              date: best.date)
                 }
+                if let most = records.mostReps {
+                    recordRow("Most reps in a set", value: most.setSummary, date: most.date)
+                }
+                LabeledContent("Sets logged", value: "\(records.totalSets)")
+            }
 
-                Section("Recent") {
-                    ForEach(points.reversed().prefix(10)) { point in
-                        LabeledContent(point.day.formatted(.dateTime.day().month().year()), value: point.summary)
+            Section {
+                Picker("Chart", selection: Binding(get: { shownMetric }, set: { metric = $0 })) {
+                    ForEach(hasWeight ? Metric.allCases : [.reps]) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+
+                chart(points: points, metric: shownMetric)
+                    .frame(height: 220)
+                    .padding(.vertical, 8)
+            } header: {
+                Text("Progress")
+            } footer: {
+                if shownMetric == .oneRepMax {
+                    Text("Estimated from your best set each day (Epley formula): the most you could likely lift for a single rep.")
+                        .appFont(.footnote)
+                }
+            }
+
+            Section("History") {
+                ForEach(points.reversed()) { point in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(point.day.formatted(.dateTime.weekday(.abbreviated).day().month().year()))
+                        Text(point.summary)
+                            .appFont(.caption)
                     }
                 }
             }
-                    }
-            .listRowBackground(Theme.panel)
         }
-        .themedList()
-        .navigationTitle(exerciseName)
     }
 
     private func recordRow(_ title: String, value: String, date: Date) -> some View {
@@ -90,7 +107,6 @@ struct ExerciseProgressView: View {
                 Text(value)
                 Text(date.formatted(.dateTime.day().month().year()))
                     .appFont(.caption)
-                    .foregroundStyle(.secondary)
             }
         } label: {
             Label {

@@ -101,39 +101,70 @@ struct LibraryExerciseRow: View {
     }
 }
 
+/// An exercise's landing page: name, muscle map, muscles worked, instructions,
+/// equipment, and your records, chart and history.
 struct ExerciseDetailView: View {
     let exercise: LibraryExercise
 
+    private func highlight(_ muscle: Muscle) -> MuscleHighlight {
+        if muscle == exercise.primaryMuscle { return .primary }
+        return exercise.secondaryMuscles.contains(muscle) ? .secondary : .none
+    }
+
+    private var secondaryText: String {
+        exercise.secondaryMuscles.isEmpty ? "None" : exercise.secondaryMuscles.map(\.title).joined(separator: ", ")
+    }
+
     var body: some View {
         List {
+            Section {
+                VStack(spacing: 16) {
+                    Text(exercise.name)
+                        .appFont(.largeTitle)
+                        .multilineTextAlignment(.center)
+                    MuscleMapView(highlight: highlight)
+                        .frame(maxWidth: 300)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Muscle map. Primary: \(exercise.primaryMuscle.title). Secondary: \(secondaryText).")
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+            }
+            .listRowBackground(Color.clear)
+
             Group {
-            Section("How to do it") {
-                Text(exercise.instructions)
-            }
-            Section("Your progress") {
-                NavigationLink(value: ExerciseProgressRoute(exerciseName: exercise.name)) {
-                    Label("Records & progress chart", systemImage: "chart.line.uptrend.xyaxis")
+                Section("Muscles worked") {
+                    muscleRow(color: MuscleMapStyle.primary, title: "Primary", value: exercise.primaryMuscle.title)
+                    muscleRow(color: MuscleMapStyle.secondary, title: "Secondary", value: secondaryText)
                 }
-                .tint(.white)
-            }
-            Section("Primary muscle") {
-                Text(exercise.primaryMuscle.title)
-            }
-            Section("Secondary muscles") {
-                if exercise.secondaryMuscles.isEmpty {
-                    Text("None").foregroundStyle(.secondary)
-                } else {
-                    Text(exercise.secondaryMuscles.map(\.title).joined(separator: ", "))
+                Section("How to do it") {
+                    Text(exercise.instructions)
                 }
+                Section("Equipment") {
+                    Text(exercise.equipment.map(\.title).joined(separator: ", "))
+                }
+                ExerciseHistorySections(exerciseName: exercise.name)
             }
-            Section("Equipment") {
-                Text(exercise.equipment.map(\.title).joined(separator: ", "))
-            }
-                    }
             .listRowBackground(Theme.panel)
         }
         .themedList()
         .navigationTitle(exercise.name)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+
+    private func muscleRow(color: Color, title: String, value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Circle()
+                .fill(color)
+                .frame(width: 12, height: 12)
+                .accessibilityHidden(true)
+            Text(title)
+            Spacer()
+            Text(value)
+                .multilineTextAlignment(.trailing)
+        }
     }
 }
 

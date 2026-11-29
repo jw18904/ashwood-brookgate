@@ -3,7 +3,8 @@ import SwiftUI
 /// Screens reachable from the Workout tab.
 enum HomeRoute: Hashable {
     case pushPullLegs
-    case pickExercises
+    case chooseMuscles
+    case pickExercises([Muscle])
     case setup(WorkoutDraft)
     case active(WorkoutSession)
     case progress(String)
@@ -32,7 +33,7 @@ struct HomeView: View {
                         NavigationLink(value: HomeRoute.pushPullLegs) {
                             BigButtonLabel(title: "Push / Pull / Legs")
                         }
-                        NavigationLink(value: HomeRoute.pickExercises) {
+                        NavigationLink(value: HomeRoute.chooseMuscles) {
                             BigButtonLabel(title: "Create my own workout")
                         }
                     }
@@ -69,8 +70,12 @@ struct HomeView: View {
                 switch route {
                 case .pushPullLegs:
                     PushPullLegsView()
-                case .pickExercises:
-                    ExercisePickerView { selected in
+                case .chooseMuscles:
+                    MuscleSelectView { muscles in
+                        path.append(.pickExercises(muscles))
+                    }
+                case .pickExercises(let muscles):
+                    ExercisePickerView(muscles: muscles) { selected in
                         path.append(.setup(WorkoutDraft(name: "Custom workout",
                                                         items: selected.map(PlanItem.init(exercise:)))))
                     }
