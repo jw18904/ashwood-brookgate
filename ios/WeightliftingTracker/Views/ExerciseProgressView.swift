@@ -33,6 +33,8 @@ struct ExerciseHistorySections: View {
 
     let exerciseName: String
 
+    private var isTimed: Bool { ExerciseLibrary.exercise(named: exerciseName)?.isTimed ?? false }
+
     enum Metric: String, CaseIterable, Identifiable {
         case topWeight = "Top weight"
         case oneRepMax = "Est. 1-rep max"
@@ -66,14 +68,14 @@ struct ExerciseHistorySections: View {
                               date: best.date)
                 }
                 if let most = records.mostReps {
-                    recordRow("Most reps in a set", value: most.setSummary, date: most.date)
+                    recordRow(isTimed ? "Longest hold" : "Most reps in a set", value: most.setSummary, date: most.date)
                 }
                 LabeledContent("Sets logged", value: "\(records.totalSets)")
             }
 
             Section {
                 Picker("Chart", selection: Binding(get: { shownMetric }, set: { metric = $0 })) {
-                    ForEach(hasWeight ? Metric.allCases : [.reps]) { Text($0.rawValue).tag($0) }
+                    ForEach(hasWeight ? Metric.allCases : [.reps]) { Text($0 == .reps && isTimed ? "Longest hold" : $0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
 
@@ -134,7 +136,7 @@ struct ExerciseHistorySections: View {
             PointMark(x: .value("Date", day, unit: .day), y: .value(metric.rawValue, value))
         }
         .foregroundStyle(.red)
-        .chartYAxisLabel(metric == .reps ? "reps" : "kg")
+        .chartYAxisLabel(metric == .reps ? (isTimed ? "sec" : "reps") : "kg")
         .chartYScale(domain: .automatic(includesZero: false))
     }
 }

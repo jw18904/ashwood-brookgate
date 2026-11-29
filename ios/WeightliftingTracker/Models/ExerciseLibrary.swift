@@ -70,7 +70,11 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
     let equipment: [Equipment]
     /// The equipment setups this exercise can be done with on their own ("works with").
     let kits: [EquipmentKit]
+    /// For exercises done for time (planks, wall sits, carries): the default seconds per set.
+    let durationSeconds: Int?
     let instructions: String
+
+    var isTimed: Bool { durationSeconds != nil }
 
     /// "Barbell · Bench", or "Bodyweight" when no equipment is needed.
     var equipmentSummary: String {

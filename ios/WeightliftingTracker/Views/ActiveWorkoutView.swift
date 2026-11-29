@@ -4,6 +4,7 @@ import SwiftUI
 struct ActiveWorkoutView: View {
     @EnvironmentObject private var store: WorkoutLogStore
     @EnvironmentObject private var restTimer: RestTimer
+    @EnvironmentObject private var holdTimer: HoldTimer
 
     let session: WorkoutSession
     let onFinish: () -> Void
@@ -83,11 +84,14 @@ struct ActiveWorkoutView: View {
         .navigationTitle(session.name)
         .hidesTabBar()
         .safeAreaInset(edge: .bottom) {
-            if restTimer.isRunning {
+            if holdTimer.current != nil {
+                HoldTimerBar()
+            } else if restTimer.isRunning {
                 RestTimerBar()
             }
         }
         .sensoryFeedback(.success, trigger: restTimer.finishedCount)
+        .sensoryFeedback(.success, trigger: holdTimer.finishedCount)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Finish") {
@@ -208,14 +212,42 @@ struct ActiveWorkoutView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Log") {
-                    editing = SetDraft(exerciseName: item.exerciseName, setNumber: setNumber,
-                                       reps: previous?.reps ?? item.reps,
-                                       weightKg: previous?.weightKg ?? item.weightKg, existing: nil)
+                if item.isTimed {
+                    if let hold = holdTimer.current, hold.exerciseName == item.exerciseName,
+                       hold.setNumber == setNumber {
+                        Label("Holding", systemImage: "timer")
+                            .appFont(.subheadline)
+                    } else {
+                        Button("Start") {
+                            startHold(item: item, setNumber: setNumber,
+                                      seconds: previous?.reps ?? item.reps,
+                                      weightKg: previous?.weightKg ?? item.weightKg)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .disabled(holdTimer.current != nil)
+                        .accessibilityHint("Starts a countdown; a bell rings when time's up")
+                    }
+                } else {
+                    Button("Log") {
+                        editing = SetDraft(exerciseName: item.exerciseName, setNumber: setNumber,
+                                           reps: previous?.reps ?? item.reps,
+                                           weightKg: previous?.weightKg ?? item.weightKg, existing: nil)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
             }
+        }
+    }
+
+    /// Runs the countdown for a timed set, then logs it and starts the rest timer.
+    private func startHold(item: PlanItem, setNumber: Int, seconds: Int, weightKg: Double?) {
+        restTimer.skip()
+        holdTimer.start(exerciseName: item.exerciseName, setNumber: setNumber, seconds: seconds) { held in
+            store.logSet(in: session, exerciseName: item.exerciseName, setNumber: setNumber,
+                         reps: held, weightKg: weightKg)
+            restTimer.start()
         }
     }
 
@@ -260,8 +292,14 @@ struct LogSetSheet: View {
             Form {
                 Group {
                 Section {
-                    Stepper(value: $reps, in: 1...100) {
-                        LabeledContent("Reps", value: "\(reps)")
+                    if ExerciseLibrary.exercise(named: draft.exerciseName)?.isTimed == true {
+                        Stepper(value: $reps, in: 5...600, step: 5) {
+                            LabeledContent("Seconds", value: "\(reps)")
+                        }
+                    } else {
+                        Stepper(value: $reps, in: 1...100) {
+                            LabeledContent("Reps", value: "\(reps)")
+                        }
                     }
                     HStack(spacing: 12) {
                         Text("Weight")
@@ -374,5 +412,6 @@ struct PRBadge: View {
         ActiveWorkoutView(session: session) {}
             .environmentObject(store)
             .environmentObject(RestTimer())
+            .environmentObject(HoldTimer())
     }
 }

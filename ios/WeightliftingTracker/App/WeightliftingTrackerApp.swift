@@ -7,6 +7,7 @@ struct WeightliftingTrackerApp: App {
     private let container: ModelContainer
     @StateObject private var logStore: WorkoutLogStore
     @StateObject private var restTimer = RestTimer()
+    @StateObject private var holdTimer = HoldTimer()
 
     init() {
         let container: ModelContainer
@@ -28,6 +29,7 @@ struct WeightliftingTrackerApp: App {
             RootTabView()
                 .environmentObject(logStore)
                 .environmentObject(restTimer)
+                .environmentObject(holdTimer)
         }
     }
 }

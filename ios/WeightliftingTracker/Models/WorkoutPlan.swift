@@ -9,13 +9,16 @@ struct PlanItem: Codable, Hashable, Identifiable {
     /// nil means bodyweight / no added weight.
     var weightKg: Double?
 
-    var setSummary: String { SetFormat.summary(reps: reps, weightKg: weightKg) }
+    /// Timed exercises (planks, carries) store seconds in `reps`.
+    var isTimed: Bool { ExerciseLibrary.exercise(named: exerciseName)?.isTimed ?? false }
+
+    var setSummary: String { SetFormat.summary(reps: reps, weightKg: weightKg, timed: isTimed) }
 }
 
 extension PlanItem {
     /// A new item with sensible defaults (3 sets of 10, no weight).
     init(exercise: LibraryExercise) {
-        self.init(exerciseName: exercise.name, sets: 3, reps: 10, weightKg: nil)
+        self.init(exerciseName: exercise.name, sets: 3, reps: exercise.durationSeconds ?? 10, weightKg: nil)
     }
 }
 
@@ -46,16 +49,18 @@ enum SetFormat {
         kg.formatted(.number.precision(.fractionLength(0...2))) + "kg"
     }
 
-    /// "10 reps × 40kg" or "10 reps".
-    static func summary(reps: Int, weightKg: Double?) -> String {
-        guard let weightKg, weightKg > 0 else { return "\(reps) reps" }
-        return "\(reps) reps × \(kg(weightKg))"
+    /// "10 reps × 40kg" or "10 reps"; for timed sets "45 sec" or "45 sec × 10kg".
+    static func summary(reps: Int, weightKg: Double?, timed: Bool = false) -> String {
+        let amount = timed ? "\(reps) sec" : "\(reps) reps"
+        guard let weightKg, weightKg > 0 else { return amount }
+        return "\(amount) × \(kg(weightKg))"
     }
 
-    /// "10×40kg" or "10".
-    static func short(reps: Int, weightKg: Double?) -> String {
-        guard let weightKg, weightKg > 0 else { return "\(reps)" }
-        return "\(reps)×\(kg(weightKg))"
+    /// "10×40kg" or "10"; for timed sets "45s" or "45s×10kg".
+    static func short(reps: Int, weightKg: Double?, timed: Bool = false) -> String {
+        let amount = timed ? "\(reps)s" : "\(reps)"
+        guard let weightKg, weightKg > 0 else { return amount }
+        return "\(amount)×\(kg(weightKg))"
     }
 
     /// Epley estimate of the most you could lift for one rep.
@@ -86,14 +91,16 @@ extension Array where Element == ExerciseLog {
     /// "3 × 10 at 40kg" when every set matches, otherwise "10×40kg, 8×42.5kg".
     var setsSummary: String {
         guard let first else { return "" }
+        let timed = first.isTimed
         if allSatisfy({ $0.reps == first.reps && $0.weightKg == first.weightKg }) {
             let weight = first.weightKg.map { $0 > 0 ? " at \(SetFormat.kg($0))" : "" } ?? ""
-            return "\(count) × \(first.reps)\(weight)"
+            return "\(count) × \(first.reps)\(timed ? "s" : "")\(weight)"
         }
-        return map { SetFormat.short(reps: $0.reps, weightKg: $0.weightKg) }.joined(separator: ", ")
+        return map { SetFormat.short(reps: $0.reps, weightKg: $0.weightKg, timed: timed) }.joined(separator: ", ")
     }
 
+    /// Reps × weight across every set (timed sets, measured in seconds, aren't counted).
     var volumeKg: Double {
-        reduce(0) { $0 + Double($1.reps) * ($1.weightKg ?? 0) }
+        reduce(0) { $0 + ($1.isTimed ? 0 : Double($1.reps) * ($1.weightKg ?? 0)) }
     }
 }

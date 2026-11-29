@@ -145,7 +145,7 @@ enum WorkoutGenerator {
             for exercise in (pools[group] ?? []).prefix(allocation[group] ?? 0) {
                 let light = exercise.equipment.allSatisfy { $0 == .resistanceBand }
                 items.append(PlanItem(exerciseName: exercise.name, sets: setsPerExercise,
-                                      reps: light ? 12 : 10,
+                                      reps: exercise.durationSeconds ?? (light ? 12 : 10),
                                       weightKg: store.lastWeight(of: exercise.name)))
             }
         }

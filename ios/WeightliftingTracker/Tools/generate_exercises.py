@@ -515,7 +515,7 @@ EXTRA = {
         ("Jump Squat", [], ["glutes", "calves"],
          "Squat down, then jump up explosively. Land softly and go straight into the next squat."),
         ("Wall Sit", [], ["glutes"],
-         "Lean your back against a wall and slide down until your knees are at 90°. Hold for 30 to 60 seconds per rep."),
+         "Lean your back against a wall and slide down until your knees are at 90°. Hold for the set time."),
         ("Step-Up", [], ["glutes"],
          "Step onto a sturdy step or low chair with one foot and drive up to stand on it. Step down with control and switch legs."),
         ("Resistance Band Squat", ["resistanceBand"], ["glutes"],
@@ -553,7 +553,7 @@ EXTRA = {
     ],
     "core": [
         ("Plank", [], ["shoulders"],
-         "Hold a straight line from head to heels on your forearms and toes, with your stomach braced. Hold for 30 to 60 seconds per rep."),
+         "Hold a straight line from head to heels on your forearms and toes, with your stomach braced. Hold for the set time."),
         ("Crunch", [], [],
          "Lie on your back with knees bent. Curl your shoulders off the floor towards your knees, then lower slowly."),
         ("Bicycle Crunch", [], [],
@@ -678,6 +678,14 @@ def kits_for(equipment):
     return [kit for kit in KIT_ORDER if set(equipment) <= KIT_COVERS[kit]]
 
 
+# Exercises done for time rather than reps, with the default seconds per set.
+TIMED = {
+    "Plank": 45, "Weighted Plank": 45, "Side Plank": 30, "Wall Sit": 45, "Superman Hold": 30,
+    "Weighted Hollow Body Hold": 30, "Copenhagen Plank": 30,
+    "Farmer's Walk on Toes": 45, "Suitcase Carry": 45, "Sled Push": 30,
+}
+
+
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -703,8 +711,10 @@ def main() -> None:
                 "secondaryMuscles": secondary,
                 "equipment": equipment,
                 "kits": kits_for(equipment),
+                "durationSeconds": TIMED.get(name),
                 "instructions": instructions,
             })
+    assert set(TIMED) <= {e["name"] for e in out}, "TIMED names a missing exercise"
     with open(sys.argv[1], "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2, ensure_ascii=False)
         f.write("\n")

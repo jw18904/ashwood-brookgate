@@ -1,0 +1,49 @@
+import SwiftUI
+
+/// The countdown shown at the bottom of the workout while a timed set is running.
+struct HoldTimerBar: View {
+    @EnvironmentObject private var holdTimer: HoldTimer
+
+    var body: some View {
+        if let hold = holdTimer.current {
+            VStack(spacing: 10) {
+                Text("\(hold.exerciseName) · Set \(hold.setNumber)")
+                    .appFont(.subheadline)
+                Text(timerInterval: Date()...max(hold.endDate, Date()), countsDown: true)
+                    .font(.custom(AppFont.main, size: 56, relativeTo: .largeTitle))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.mainText)
+                HStack(spacing: 12) {
+                    Button {
+                        holdTimer.cancel()
+                    } label: {
+                        Text("Cancel")
+                            .font(.appFont(.headline))
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(SolidWhiteButtonStyle())
+                    .accessibilityHint("Abandons this set without logging it")
+
+                    Button {
+                        holdTimer.stopEarly()
+                    } label: {
+                        Text("Stop & log")
+                            .font(.appFont(.headline))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Color.red, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Ends the set now and logs the time held")
+                }
+            }
+            .padding()
+            .frame(maxWidth: .infinity)
+            .background(Theme.background)
+        }
+    }
+}

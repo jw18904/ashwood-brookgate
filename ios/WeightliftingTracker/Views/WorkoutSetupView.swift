@@ -35,8 +35,14 @@ struct WorkoutSetupView: View {
                     Stepper(value: $item.sets, in: 1...10) {
                         LabeledContent("Sets", value: "\(item.sets)")
                     }
-                    Stepper(value: $item.reps, in: 1...50) {
-                        LabeledContent("Reps per set", value: "\(item.reps)")
+                    if ExerciseLibrary.exercise(named: item.exerciseName)?.isTimed == true {
+                        Stepper(value: $item.reps, in: 5...600, step: 5) {
+                            LabeledContent("Seconds per set", value: "\(item.reps)")
+                        }
+                    } else {
+                        Stepper(value: $item.reps, in: 1...50) {
+                            LabeledContent("Reps per set", value: "\(item.reps)")
+                        }
                     }
                     HStack {
                         Text("Weight")

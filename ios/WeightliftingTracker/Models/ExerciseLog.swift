@@ -34,14 +34,19 @@ final class ExerciseLog {
         session?.name ?? WorkoutType(rawValue: workoutTypeRaw)?.title ?? "Custom workout"
     }
 
+    /// Timed exercises (planks, carries) store seconds in `reps`.
+    var isTimed: Bool { ExerciseLibrary.exercise(named: exerciseName)?.isTimed ?? false }
+
     var displayText: String {
-        Exercise(name: exerciseName, reps: reps, weightKg: weightKg).displayText
+        isTimed ? "\(exerciseName) · \(setSummary)"
+            : Exercise(name: exerciseName, reps: reps, weightKg: weightKg).displayText
     }
 
-    var setSummary: String { SetFormat.summary(reps: reps, weightKg: weightKg) }
+    var setSummary: String { SetFormat.summary(reps: reps, weightKg: weightKg, timed: isTimed) }
 
+    /// Not meaningful for timed sets, which are compared by time held instead.
     var estimatedOneRepMax: Double? {
-        guard let weightKg, weightKg > 0 else { return nil }
+        guard !isTimed, let weightKg, weightKg > 0 else { return nil }
         return SetFormat.estimatedOneRepMax(reps: reps, weightKg: weightKg)
     }
 }

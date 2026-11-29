@@ -86,6 +86,7 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        // The hold timer rings its bell in the app itself, so don't double up.
+        notification.request.identifier == "milo.hold-timer" ? [] : [.banner, .sound]
     }
 }
