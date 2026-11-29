@@ -105,8 +105,8 @@ struct LibraryExerciseRow: View {
 /// equipment, and your records, chart and history.
 struct ExerciseDetailView: View {
     let exercise: LibraryExercise
-    /// Opened from a workout's chart button: progress chart and records come first.
-    var chartFirst = false
+    /// Progress chart and records first (the default everywhere); false puts the muscle map first.
+    var chartFirst = true
 
     private func highlight(_ muscle: Muscle) -> MuscleHighlight {
         if muscle == exercise.primaryMuscle { return .primary }

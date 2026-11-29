@@ -10,8 +10,8 @@ struct ExerciseProgressRoute: Hashable {
 /// names outside the library) just its records, chart and history.
 struct ExerciseProgressView: View {
     let exerciseName: String
-    /// Opened from a workout: put the progress chart at the top of the page.
-    var chartFirst = false
+    /// Put the progress chart at the top of the page.
+    var chartFirst = true
 
     var body: some View {
         if let exercise = ExerciseLibrary.exercise(named: exerciseName) {
