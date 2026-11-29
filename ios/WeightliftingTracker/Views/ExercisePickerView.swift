@@ -28,7 +28,7 @@ struct ExercisePickerView: View {
             }
         }
         .searchable(text: $search, prompt: "Search exercises")
-        .font(.caslon(.body))
+        .font(.appFont(.body))
         .navigationTitle("Choose exercises")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -77,7 +77,7 @@ struct ExercisePickerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(exercise.name)
                     Text(exercise.equipmentSummary)
-                        .font(.caslon(.caption))
+                        .font(.appFont(.caption))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()

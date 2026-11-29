@@ -4,8 +4,8 @@
 <dict>
 	<key>UIAppFonts</key>
 	<array>
-		<string>LibreCaslonText.ttf</string>
-		<string>LibreCaslonText-Italic.ttf</string>
+		<string>InstrumentSerif-Regular.ttf</string>
+		<string>InstrumentSerif-Italic.ttf</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>

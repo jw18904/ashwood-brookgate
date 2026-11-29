@@ -8,22 +8,22 @@ struct SessionSummaryRow: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(session.name)
-                    .font(.caslon(.headline))
+                    .font(.appFont(.headline))
                 if session.isActive {
                     Text("In progress")
-                        .font(.caslon(.caption))
+                        .font(.appFont(.caption))
                         .foregroundStyle(.red)
                 }
                 Spacer()
                 Text(session.startedAt, style: .time)
-                    .font(.caslon(.caption))
+                    .font(.appFont(.caption))
                     .foregroundStyle(.secondary)
             }
             Text(session.statsSummary)
-                .font(.caslon(.caption))
+                .font(.appFont(.caption))
                 .foregroundStyle(.secondary)
             Text(session.loggedExerciseNames.joined(separator: " · "))
-                .font(.caslon(.caption))
+                .font(.appFont(.caption))
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
         }
@@ -72,7 +72,7 @@ struct SessionDetailView: View {
                     }
                 } header: {
                     Text(name)
-                        .font(.caslon(.headline))
+                        .font(.appFont(.headline))
                         .foregroundStyle(.primary)
                         .textCase(nil)
                 }

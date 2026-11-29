@@ -29,7 +29,7 @@ struct ActiveWorkoutView: View {
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
-                    .font(.caslon(.subheadline))
+                    .font(.appFont(.subheadline))
                 }
                 .tint(.red)
             }
@@ -43,13 +43,13 @@ struct ActiveWorkoutView: View {
                         store.addSet(to: session, exerciseName: item.exerciseName)
                     } label: {
                         Label("Add set", systemImage: "plus")
-                            .font(.caslon(.subheadline))
+                            .font(.appFont(.subheadline))
                     }
                     .tint(.red)
                 } header: {
                     HStack {
                         Text(item.exerciseName)
-                            .font(.caslon(.headline))
+                            .font(.appFont(.headline))
                             .foregroundStyle(.primary)
                             .textCase(nil)
                         Spacer()
@@ -176,7 +176,7 @@ struct ActiveWorkoutView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Set \(setNumber)")
                         Text(log.setSummary)
-                            .font(.caslon(.caption))
+                            .font(.appFont(.caption))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -198,7 +198,7 @@ struct ActiveWorkoutView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Set \(setNumber)")
                     Text(item.setSummary)
-                        .font(.caslon(.caption))
+                        .font(.appFont(.caption))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -276,7 +276,7 @@ struct LogSetSheet: View {
                     .tint(.red)
                 } header: {
                     Text(draft.exerciseName)
-                        .font(.caslon(.headline))
+                        .font(.appFont(.headline))
                         .foregroundStyle(.primary)
                         .textCase(nil)
                 }
@@ -288,7 +288,7 @@ struct LogSetSheet: View {
                     }
                 }
             }
-            .font(.caslon(.body))
+            .font(.appFont(.body))
             .navigationTitle("Set \(draft.setNumber)")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -324,9 +324,9 @@ struct RestTimerBar: View {
                 Image(systemName: "timer")
                     .foregroundStyle(.red)
                 Text("Rest")
-                    .font(.caslon(.headline))
+                    .font(.appFont(.headline))
                 Text(timerInterval: Date()...end, countsDown: true)
-                    .font(.caslon(.title3))
+                    .font(.appFont(.title3))
                     .monospacedDigit()
                 Spacer()
                 Button("+15s") { restTimer.add(seconds: 15) }
@@ -345,7 +345,7 @@ struct RestTimerBar: View {
 struct PRBadge: View {
     var body: some View {
         Label("PR", systemImage: "trophy.fill")
-            .font(.caslon(.caption).weight(.semibold))
+            .font(.appFont(.caption))
             .foregroundStyle(.orange)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)

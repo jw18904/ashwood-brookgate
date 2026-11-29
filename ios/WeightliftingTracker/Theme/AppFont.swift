@@ -3,36 +3,35 @@ import SwiftUI
 import UIKit
 #endif
 
-/// The app's typeface: Libre Caslon Text (SIL Open Font License, bundled in Fonts/),
-/// a free Caslon revival chosen to match the Big Caslon logo.
+/// The app's typeface: Instrument Serif (SIL Open Font License, bundled in Fonts/).
+/// It has a single weight (Regular, plus Italic), so hierarchy comes from size, not boldness.
+/// It's a condensed display face, so sizes run a little larger than the iOS defaults.
 enum AppFont {
-    static let postScriptName = "LibreCaslonText-Regular"
+    static let postScriptName = "InstrumentSerif-Regular"
+    static let italicPostScriptName = "InstrumentSerif-Italic"
 
-    /// Default point size for each text style (Dynamic Type "Large").
+    /// Point size for each text style at the default Dynamic Type setting.
     static func size(for style: Font.TextStyle) -> CGFloat {
         switch style {
-        case .largeTitle: return 34
-        case .title: return 28
-        case .title2: return 22
-        case .title3: return 20
-        case .headline, .body: return 17
-        case .callout: return 16
-        case .subheadline: return 15
-        case .footnote: return 13
-        case .caption: return 12
-        case .caption2: return 11
-        default: return 17
+        case .largeTitle: return 40
+        case .title: return 32
+        case .title2: return 27
+        case .title3: return 23
+        case .headline: return 21
+        case .body: return 19
+        case .callout: return 18
+        case .subheadline: return 17
+        case .footnote: return 15
+        case .caption: return 14
+        case .caption2: return 13
+        default: return 19
         }
     }
 
     #if canImport(UIKit)
-    /// A UIKit font at a given weight (400 regular … 700 bold), scaled for Dynamic Type.
-    static func uiFont(size: CGFloat, weight: CGFloat, textStyle: UIFont.TextStyle) -> UIFont {
-        let wghtAxis = 0x7767_6874 // 'wght'
-        let descriptor = UIFontDescriptor(name: postScriptName, size: size).addingAttributes([
-            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wghtAxis: weight]
-        ])
-        let font = UIFont(descriptor: descriptor, size: size)
+    /// A UIKit font at `size`, scaled for Dynamic Type.
+    static func uiFont(size: CGFloat, textStyle: UIFont.TextStyle) -> UIFont {
+        let font = UIFont(name: postScriptName, size: size) ?? .systemFont(ofSize: size)
         return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font)
     }
 
@@ -40,10 +39,10 @@ enum AppFont {
     /// navigation bar titles, tab bar labels and segmented controls.
     static func applyToSystemBars() {
         let nav = UINavigationBar.appearance()
-        nav.largeTitleTextAttributes = [.font: uiFont(size: 34, weight: 700, textStyle: .largeTitle)]
-        nav.titleTextAttributes = [.font: uiFont(size: 17, weight: 600, textStyle: .headline)]
+        nav.largeTitleTextAttributes = [.font: uiFont(size: 40, textStyle: .largeTitle)]
+        nav.titleTextAttributes = [.font: uiFont(size: 21, textStyle: .headline)]
 
-        let tabFont = uiFont(size: 10, weight: 500, textStyle: .caption2)
+        let tabFont = uiFont(size: 12, textStyle: .caption2)
         let tabItem = UITabBarItem.appearance()
         tabItem.setTitleTextAttributes([.font: tabFont], for: .normal)
         tabItem.setTitleTextAttributes([.font: tabFont], for: .selected)
@@ -59,17 +58,22 @@ enum AppFont {
         UITabBar.appearance().standardAppearance = tabAppearance
         UITabBar.appearance().scrollEdgeAppearance = tabAppearance
 
+        let segmentedFont = uiFont(size: 15, textStyle: .footnote)
         let segmented = UISegmentedControl.appearance()
-        segmented.setTitleTextAttributes([.font: uiFont(size: 13, weight: 400, textStyle: .footnote)], for: .normal)
-        segmented.setTitleTextAttributes([.font: uiFont(size: 13, weight: 600, textStyle: .footnote)], for: .selected)
+        segmented.setTitleTextAttributes([.font: segmentedFont], for: .normal)
+        segmented.setTitleTextAttributes([.font: segmentedFont], for: .selected)
     }
     #endif
 }
 
 extension Font {
-    /// Libre Caslon Text at the size of `style`, scaling with Dynamic Type.
-    static func caslon(_ style: Font.TextStyle) -> Font {
-        let font = Font.custom(AppFont.postScriptName, size: AppFont.size(for: style), relativeTo: style)
-        return style == .headline ? font.weight(.semibold) : font
+    /// Instrument Serif at the size of `style`, scaling with Dynamic Type.
+    static func appFont(_ style: Font.TextStyle) -> Font {
+        .custom(AppFont.postScriptName, size: AppFont.size(for: style), relativeTo: style)
+    }
+
+    /// Instrument Serif Italic, for emphasis (the font has no bold).
+    static func appFontItalic(_ style: Font.TextStyle) -> Font {
+        .custom(AppFont.italicPostScriptName, size: AppFont.size(for: style), relativeTo: style)
     }
 }

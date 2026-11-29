@@ -84,7 +84,7 @@ struct ExerciseProgressView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(value)
                 Text(date.formatted(.dateTime.day().month().year()))
-                    .font(.caslon(.caption))
+                    .font(.appFont(.caption))
                     .foregroundStyle(.secondary)
             }
         } label: {

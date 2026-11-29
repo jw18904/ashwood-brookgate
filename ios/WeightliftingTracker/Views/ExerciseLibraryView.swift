@@ -17,7 +17,7 @@ struct ExerciseLibraryView: View {
                                         Text(name)
                                         if let lastTime = store.lastTimeText(for: name) {
                                             Text(lastTime)
-                                                .font(.caslon(.caption))
+                                                .font(.appFont(.caption))
                                                 .foregroundStyle(.secondary)
                                         }
                                     }
@@ -88,7 +88,7 @@ struct LibraryExerciseRow: View {
             Text(showsMuscle
                  ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
                  : exercise.equipmentSummary)
-                .font(.caslon(.caption))
+                .font(.appFont(.caption))
                 .foregroundStyle(.secondary)
         }
     }

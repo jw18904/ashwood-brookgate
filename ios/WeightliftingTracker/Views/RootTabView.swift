@@ -13,7 +13,7 @@ struct RootTabView: View {
                 ExerciseLibraryView()
             }
         }
-        .font(.caslon(.body))
+        .font(.appFont(.body))
     }
 }
 

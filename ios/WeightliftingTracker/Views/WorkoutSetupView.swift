@@ -50,7 +50,7 @@ struct WorkoutSetupView: View {
                     }
                 } header: {
                     Text(item.exerciseName)
-                        .font(.caslon(.headline))
+                        .font(.appFont(.headline))
                         .foregroundStyle(.primary)
                         .textCase(nil)
                 } footer: {
