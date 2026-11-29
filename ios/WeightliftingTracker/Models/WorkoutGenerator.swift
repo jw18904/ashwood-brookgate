@@ -78,8 +78,8 @@ enum Readiness {
 }
 
 /// What the user has to train with.
-enum EquipmentKit: String, CaseIterable, Identifiable, Hashable {
-    case barbell, dumbbells, bands, nothing
+enum EquipmentKit: String, Codable, CaseIterable, Identifiable, Hashable {
+    case barbell, dumbbells, bands, nothing, fullGym
 
     var id: String { rawValue }
 
@@ -89,16 +89,19 @@ enum EquipmentKit: String, CaseIterable, Identifiable, Hashable {
         case .dumbbells: return "Dumbbells"
         case .bands: return "Resistance bands"
         case .nothing: return "Nothing"
+        case .fullGym: return "Full gym"
         }
     }
 
     /// Library equipment this covers (a bench is assumed alongside a barbell or dumbbells).
+    /// Must match KIT_COVERS in Tools/generate_exercises.py.
     var covers: Set<Equipment> {
         switch self {
         case .barbell: return [.barbell, .ezBar, .plate, .bench]
         case .dumbbells: return [.dumbbell, .bench]
         case .bands: return [.resistanceBand]
         case .nothing: return []
+        case .fullGym: return Set(Equipment.allCases)
         }
     }
 }

@@ -123,7 +123,7 @@ struct EquipmentChoiceView: View {
                         .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                 }
-                Text("Bodyweight exercises are always included. A bench is assumed if you have a barbell or dumbbells.")
+                Text("Bodyweight exercises are always included. A bench is assumed if you have a barbell or dumbbells. Full gym includes machines, cables, kettlebells and everything else.")
                     .appFont(.footnote)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -152,12 +152,13 @@ struct EquipmentChoiceView: View {
         .hidesTabBar()
     }
 
-    /// "Nothing" can't be combined with the others.
+    /// "Nothing" and "Full gym" can't be combined with the others.
     private func toggle(_ kit: EquipmentKit) {
-        if kit == .nothing {
-            selected = selected.contains(.nothing) ? [] : [.nothing]
+        if kit == .nothing || kit == .fullGym {
+            selected = selected.contains(kit) ? [] : [kit]
         } else {
             selected.remove(.nothing)
+            selected.remove(.fullGym)
             if selected.contains(kit) { selected.remove(kit) } else { selected.insert(kit) }
         }
     }
@@ -243,6 +244,10 @@ struct EquipmentIcon: View {
                     .resizable()
                     .scaledToFit()
                     .fontWeight(.bold)
+            } else if kit == .fullGym {
+                Image(systemName: "figure.strengthtraining.traditional")
+                    .resizable()
+                    .scaledToFit()
             } else {
                 Canvas { context, size in
                     for path in paths(in: size) {
@@ -281,7 +286,7 @@ struct EquipmentIcon: View {
             let loop = Path(roundedRect: CGRect(x: w * 0.08, y: h * 0.22, width: w * 0.84, height: h * 0.56),
                             cornerRadius: h * 0.28)
             return [loop.strokedPath(StrokeStyle(lineWidth: h * 0.14))]
-        case .nothing:
+        case .nothing, .fullGym:
             return []
         }
     }

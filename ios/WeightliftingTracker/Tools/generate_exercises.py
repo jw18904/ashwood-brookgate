@@ -13,7 +13,7 @@ MAJOR = ["chest", "back", "shoulders", "biceps", "triceps",
 MUSCLES = set(MAJOR) | {"forearms", "traps", "lowerBack", "adductors"}
 EQUIPMENT = {"barbell", "dumbbell", "kettlebell", "ezBar", "trapBar", "cable", "machine",
              "smithMachine", "bench", "plate", "landmine", "pullUpBar", "dipStation",
-             "resistanceBand"}
+             "resistanceBand", "sled", "abWheel"}
 
 # The 7 groups used to choose and browse exercises. An exercise's group comes from its
 # primary muscle; forearms aren't in a group (and are never a primary muscle).
@@ -104,7 +104,7 @@ LIBRARY = {
          "With a handle on a mid-height pulley, pull it to your hip with one arm while keeping your torso square, then extend fully."),
         ("Kettlebell Gorilla Row", ["kettlebell"], ["biceps", "core"],
          "Stand in a wide hinge over two kettlebells. Row one to your hip while pressing into the other, then alternate sides."),
-        ("Weighted Back Extension", ["plate"], ["glutes", "hamstrings"],
+        ("Weighted Back Extension", ["machine", "plate"], ["glutes", "hamstrings"],
          "On a 45° back extension bench, hold a plate to your chest. Lower your torso by bending at the hips, then rise until your body is in a straight line."),
     ],
     "shoulders": [
@@ -260,8 +260,8 @@ LIBRARY = {
          "With your back on the pad and shoulders under the yokes, squat down as deep as is comfortable, then drive back up."),
         ("Belt Squat", ["machine"], ["glutes"],
          "Attach the belt around your hips. Squat down keeping your torso upright, then stand back up — no load on your spine."),
-        ("Heels-Elevated Goblet Squat", ["dumbbell", "plate"], ["glutes"],
-         "Stand with your heels on small plates, holding a dumbbell at your chest. Squat deep with your knees travelling forward, then stand."),
+        ("Heels-Elevated Goblet Squat", ["dumbbell"], ["glutes"],
+         "Stand with your heels on small plates or a wedge, holding a dumbbell at your chest. Squat deep with your knees travelling forward, then stand."),
         ("Weighted Sissy Squat", ["plate"], [],
          "Hold a plate to your chest and rise onto your toes. Lean back as you bend your knees forward and down, then return to standing. Hold a support with one hand if needed."),
         ("Zercher Squat", ["barbell"], ["glutes", "core", "biceps"],
@@ -340,8 +340,8 @@ LIBRARY = {
          "Stand side-on to a low pulley with the strap on your outer ankle. Lift your leg out to the side, then return. Switch legs."),
         ("Sumo Deadlift", ["barbell"], ["hamstrings", "quads", "adductors", "back"],
          "Take a wide stance with toes turned out and grip the bar inside your knees. Push the floor apart and stand up, locking out with your glutes."),
-        ("Deficit Reverse Lunge", ["dumbbell", "plate"], ["quads", "hamstrings"],
-         "Stand on a low plate holding dumbbells. Step back off it into a deep lunge, then drive through your front heel to return."),
+        ("Deficit Reverse Lunge", ["dumbbell"], ["quads", "hamstrings"],
+         "Stand on a low step or plate holding dumbbells. Step back off it into a deep lunge, then drive through your front heel to return."),
         ("Curtsy Lunge", ["dumbbell"], ["quads", "adductors"],
          "Holding dumbbells, step one leg diagonally behind the other and lower into a lunge, then return. Alternate sides."),
         ("Smith Machine Hip Thrust", ["smithMachine", "bench"], ["hamstrings"],
@@ -350,7 +350,7 @@ LIBRARY = {
          "Stand wide with a kettlebell between your feet. Hinge down, grip it, and stand up by squeezing your glutes."),
         ("Weighted Frog Pump", ["dumbbell"], [],
          "Lie on your back with the soles of your feet together and knees out. Hold a dumbbell on your hips and bridge up, squeezing your glutes."),
-        ("Glute-Focused Back Extension", ["plate"], ["hamstrings", "lowerBack"],
+        ("Glute-Focused Back Extension", ["machine", "plate"], ["hamstrings", "lowerBack"],
          "On a 45° back extension bench, turn your feet out and round your upper back slightly. Hold a plate and raise your torso by squeezing your glutes."),
         ("B-Stance Romanian Deadlift", ["dumbbell"], ["hamstrings"],
          "Stagger your stance with your back toes lightly on the floor. Holding dumbbells, hinge over your front leg, then stand. Switch sides."),
@@ -370,7 +370,7 @@ LIBRARY = {
          "With the Smith bar on your upper back and the balls of your feet on a plate, lower your heels then rise onto your toes."),
         ("Barbell Standing Calf Raise", ["barbell", "plate"], [],
          "With the bar on your upper back and the balls of your feet on a plate, rise onto your toes, pause, then lower."),
-        ("Single-Leg Dumbbell Calf Raise", ["dumbbell", "plate"], [],
+        ("Single-Leg Dumbbell Calf Raise", ["dumbbell"], [],
          "Hold a dumbbell and stand on one foot on a raised edge. Lower your heel to a deep stretch, then rise up. Switch sides."),
         ("Donkey Calf Raise", ["machine"], [],
          "Bend forward at the hips in the donkey calf machine with the pad on your lower back. Lower your heels, then rise onto your toes."),
@@ -398,8 +398,8 @@ LIBRARY = {
          "With the Smith bar on your back, stand on one foot on a plate. Lower your heel, then rise up. Switch sides."),
         ("Single-Leg Leg Press Calf Raise", ["machine"], [],
          "On the leg press with one leg straight, press the platform with the ball of your foot, then let your heel stretch back. Switch legs."),
-        ("Dumbbell Standing Calf Raise", ["dumbbell", "plate"], [],
-         "Hold dumbbells at your sides with the balls of both feet on a plate. Rise onto your toes, pause, then lower slowly."),
+        ("Dumbbell Standing Calf Raise", ["dumbbell"], [],
+         "Hold dumbbells at your sides with the balls of both feet on a step or plate. Rise onto your toes, pause, then lower slowly."),
     ],
     "core": [
         ("Cable Crunch", ["cable"], [],
@@ -572,6 +572,112 @@ EXTRA = {
 }
 
 
+# Typical gym staples not covered above. Keys are primary muscles; besides the 10 major muscles,
+# traps and lower back (in the Back group) and adductors (in Legs) can be primary here.
+GYM_EXTRA = {
+    "chest": [
+        ("Cable Chest Press", ["cable"], ["triceps", "shoulders"],
+         "Stand between two pulleys set at chest height, holding a handle in each hand. Press the handles forward until your arms are straight, then return slowly."),
+        ("Cable Fly (Mid Height)", ["cable"], ["shoulders"],
+         "Set both pulleys at shoulder height. With a slight bend in your elbows, bring the handles together in front of your chest in a wide arc, then return slowly."),
+        ("Incline Machine Chest Press", ["machine"], ["shoulders", "triceps"],
+         "Sit with the handles level with your upper chest. Press them up and forward until your arms are almost straight, then return slowly."),
+        ("Assisted Chest Dip", ["machine"], ["triceps", "shoulders"],
+         "Kneel on the pad of the assisted dip machine, lean slightly forward and lower until your shoulders are just below your elbows, then press back up. More counterweight makes it easier."),
+    ],
+    "back": [
+        ("Assisted Pull-Up", ["machine"], ["biceps"],
+         "Kneel or stand on the assisted pull-up platform and grip the bar slightly wider than your shoulders. Pull your chin over the bar, then lower slowly. More counterweight makes it easier."),
+        ("Wide-Grip Seated Cable Row", ["cable"], ["biceps", "shoulders"],
+         "Sit at the row station with a wide bar. Pull it to your lower chest with your elbows flared, squeezing your upper back, then extend your arms."),
+        ("Machine High Row", ["machine"], ["biceps", "traps"],
+         "Sit facing the pad and grip the handles above you. Pull down and back towards your chest, squeezing your shoulder blades, then return."),
+    ],
+    "traps": [
+        ("Barbell Shrug", ["barbell"], ["forearms"],
+         "Hold the bar at arm's length in front of your thighs. Shrug your shoulders straight up towards your ears, pause, then lower."),
+        ("Dumbbell Shrug", ["dumbbell"], ["forearms"],
+         "Hold dumbbells at your sides. Shrug your shoulders straight up, pause, then lower slowly."),
+        ("Cable Shrug", ["cable"], ["forearms"],
+         "Hold a bar from a low pulley at arm's length. Shrug your shoulders up towards your ears, pause, then lower."),
+    ],
+    "lowerBack": [
+        ("Back Extension", ["machine"], ["glutes", "hamstrings"],
+         "Set up on the back extension bench with your hips on the pad. Lower your torso by bending at the hips, then rise until your body is in a straight line."),
+    ],
+    "shoulders": [
+        ("Cable Rear Delt Fly", ["cable"], ["back", "traps"],
+         "Stand between two high pulleys and cross the cables, holding the left handle in your right hand and the right in your left. Pull your arms out and back to shoulder height, then return."),
+        ("Cable Y-Raise", ["cable"], ["traps"],
+         "Facing two low pulleys, hold the opposite handles with your arms crossed. Raise your arms up and out into a Y shape overhead, then lower slowly."),
+    ],
+    "biceps": [
+        ("Machine Biceps Curl", ["machine"], ["forearms"],
+         "Sit with your upper arms on the pad and grip the handles. Curl up towards your shoulders, then lower slowly."),
+        ("Cable Preacher Curl", ["cable", "bench"], ["forearms"],
+         "Place a preacher bench in front of a low pulley. With your upper arms on the pad, curl the bar up, then lower slowly."),
+    ],
+    "triceps": [
+        ("Assisted Triceps Dip", ["machine"], ["chest", "shoulders"],
+         "On the assisted dip machine, keep your torso upright and lower until your elbows reach 90°, then press back up."),
+        ("V-Bar Pushdown", ["cable"], [],
+         "Hold a V-bar on a high pulley with your elbows at your sides. Push down until your arms are straight, then let it rise slowly."),
+    ],
+    "quads": [
+        ("Sled Push", ["sled"], ["glutes", "calves"],
+         "Lean into the sled with your arms extended and push it forward with short, powerful steps, keeping your back flat."),
+        ("V-Squat Machine", ["machine"], ["glutes"],
+         "Stand on the platform with your shoulders under the pads. Squat down until your thighs are parallel, then press back up."),
+        ("Smith Machine Split Squat", ["smithMachine"], ["glutes", "hamstrings"],
+         "With the Smith bar on your back, take a long staggered stance. Lower your back knee towards the floor, then drive up through your front foot. Switch legs."),
+    ],
+    "hamstrings": [
+        ("Cable Romanian Deadlift", ["cable"], ["glutes", "lowerBack"],
+         "Hold a bar from a low pulley at your thighs. Hinge back with soft knees until you feel a hamstring stretch, then drive your hips forward to stand."),
+        ("Kneeling Leg Curl Machine", ["machine"], [],
+         "Kneel on the machine with one ankle under the pad. Curl your heel towards your glutes, then lower slowly. Switch legs."),
+    ],
+    "glutes": [
+        ("Smith Machine Reverse Lunge", ["smithMachine"], ["quads", "hamstrings"],
+         "With the Smith bar on your back, step one foot back and lower your back knee towards the floor. Drive through your front heel to return. Switch legs."),
+    ],
+    "adductors": [
+        ("Hip Adduction Machine", ["machine"], [],
+         "Sit with the pads against your inner knees. Squeeze your legs together, pause, then let them open slowly."),
+        ("Cable Hip Adduction", ["cable"], [],
+         "Stand side-on to a low pulley with the strap on your near ankle. Sweep that leg across in front of the other, then return slowly. Switch legs."),
+        ("Copenhagen Plank", ["bench"], ["core"],
+         "Lie on your side with your top leg resting on a bench and your forearm on the floor. Lift your hips so your body is straight and hold. Switch sides."),
+    ],
+    "core": [
+        ("Ab Wheel Rollout", ["abWheel"], ["shoulders", "back"],
+         "Kneel holding an ab wheel under your shoulders. Roll it forward as far as you can with a flat back, then pull it back using your abs."),
+        ("Hanging Knee Raise", ["pullUpBar"], ["forearms"],
+         "Hang from a bar with straight arms. Bring your knees up towards your chest without swinging, then lower slowly."),
+        ("Captain's Chair Knee Raise", ["dipStation"], [],
+         "Support yourself on the captain's chair with your back against the pad. Raise your knees to your chest, then lower slowly."),
+        ("Decline Sit-Up", ["bench"], [],
+         "Hook your feet on a decline bench. Sit up until your torso is upright, then lower slowly."),
+    ],
+}
+
+# Equipment setups chosen in "Give me a workout", and the equipment each one covers (a bench is
+# assumed alongside a barbell or dumbbells). Must match EquipmentKit.covers in the app.
+KIT_ORDER = ["barbell", "dumbbells", "bands", "nothing", "fullGym"]
+KIT_COVERS = {
+    "barbell": {"barbell", "ezBar", "plate", "bench"},
+    "dumbbells": {"dumbbell", "bench"},
+    "bands": {"resistanceBand"},
+    "nothing": set(),
+    "fullGym": EQUIPMENT,
+}
+
+
+def kits_for(equipment):
+    """The equipment setups an exercise can be done with on their own."""
+    return [kit for kit in KIT_ORDER if set(equipment) <= KIT_COVERS[kit]]
+
+
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -579,10 +685,11 @@ def slug(name: str) -> str:
 def main() -> None:
     out = []
     seen = set()
-    for muscle in MAJOR:
-        entries = LIBRARY[muscle]
-        assert len(entries) == 20, f"{muscle} has {len(entries)} exercises, expected 20"
-        for name, equipment, secondary, instructions in entries + EXTRA.get(muscle, []):
+    for muscle in MAJOR + ["traps", "lowerBack", "adductors"]:
+        entries = LIBRARY.get(muscle, [])
+        if muscle in MAJOR:
+            assert len(entries) == 20, f"{muscle} has {len(entries)} exercises, expected 20"
+        for name, equipment, secondary, instructions in entries + EXTRA.get(muscle, []) + GYM_EXTRA.get(muscle, []):
             ident = slug(name)
             assert ident not in seen, f"duplicate exercise: {name}"
             seen.add(ident)
@@ -595,6 +702,7 @@ def main() -> None:
                 "primaryMuscle": muscle,
                 "secondaryMuscles": secondary,
                 "equipment": equipment,
+                "kits": kits_for(equipment),
                 "instructions": instructions,
             })
     with open(sys.argv[1], "w", encoding="utf-8") as f:

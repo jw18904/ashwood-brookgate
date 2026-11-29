@@ -39,7 +39,7 @@ enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Hashable {
 
 enum Equipment: String, Codable, CaseIterable, Identifiable, Hashable {
     case barbell, dumbbell, kettlebell, ezBar, trapBar, cable, machine
-    case smithMachine, bench, plate, landmine, pullUpBar, dipStation, resistanceBand
+    case smithMachine, bench, plate, landmine, pullUpBar, dipStation, resistanceBand, sled, abWheel
 
     var id: String { rawValue }
 
@@ -53,6 +53,7 @@ enum Equipment: String, Codable, CaseIterable, Identifiable, Hashable {
         case .cable: return "Cable Machine"
         case .plate: return "Weight Plate"
         case .resistanceBand: return "Resistance Band"
+        case .abWheel: return "Ab Wheel"
         default: return rawValue.capitalized
         }
     }
@@ -67,6 +68,8 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
     let primaryMuscle: Muscle
     let secondaryMuscles: [Muscle]
     let equipment: [Equipment]
+    /// The equipment setups this exercise can be done with on their own ("works with").
+    let kits: [EquipmentKit]
     let instructions: String
 
     /// "Barbell · Bench", or "Bodyweight" when no equipment is needed.

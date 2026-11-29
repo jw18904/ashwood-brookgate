@@ -12,6 +12,10 @@
       "barbell",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Lie on a flat bench with your eyes under the bar and grip slightly wider than shoulder width. Lower the bar to mid-chest with elbows about 45° from your body, then press back up to straight arms."
   },
   {
@@ -26,6 +30,10 @@
     "equipment": [
       "barbell",
       "bench"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Set the bench to 30–45°. Lower the bar to your upper chest under control, then press it up until your arms are straight."
   },
@@ -42,6 +50,10 @@
       "barbell",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Secure your legs on a decline bench. Lower the bar to your lower chest, then press it back up over your shoulders."
   },
   {
@@ -56,6 +68,10 @@
     "equipment": [
       "dumbbell",
       "bench"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Lie flat holding dumbbells beside your chest, palms facing forward. Press up until the dumbbells nearly meet above your chest, then lower slowly."
   },
@@ -72,6 +88,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "On a bench set to 30–45°, press the dumbbells up from your upper chest until your arms are straight, then lower them back to chest level."
   },
   {
@@ -87,6 +107,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Lie on a decline bench with dumbbells at your lower chest. Press them up and slightly together, then lower under control."
   },
   {
@@ -100,6 +124,10 @@
     "equipment": [
       "dumbbell",
       "bench"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Lie flat with dumbbells above your chest and a slight bend in your elbows. Open your arms in a wide arc until you feel a stretch across your chest, then squeeze them back together."
   },
@@ -115,6 +143,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "On a 30° incline, lower the dumbbells out to your sides in a wide arc with soft elbows, then bring them back together over your upper chest."
   },
   {
@@ -128,6 +160,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Stand between two high pulleys and lean forward slightly. Bring the handles down and together in front of your hips in an arc, keeping a slight bend in your elbows, then return slowly."
   },
   {
@@ -140,6 +175,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Set both pulleys low. Sweep the handles up and together to chin height in an arc, squeezing your upper chest, then lower them back down."
   },
@@ -155,6 +193,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Sit with the handles level with your mid-chest. Press them forward until your arms are almost straight, then let them return slowly."
   },
   {
@@ -167,6 +208,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit tall with your arms on the pads or handles at chest height. Bring them together in front of you, squeeze, then open back out under control."
   },
@@ -183,6 +227,9 @@
       "smithMachine",
       "bench"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Set a flat bench under the Smith bar so it lowers to your mid-chest. Unrack, lower the bar to your chest, then press it back up."
   },
   {
@@ -198,6 +245,9 @@
       "smithMachine",
       "bench"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Set an incline bench under the Smith bar so it meets your upper chest. Lower the bar to your upper chest and press it back up."
   },
   {
@@ -211,6 +261,9 @@
     ],
     "equipment": [
       "dipStation"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Hang a weight from a dip belt. Lean your torso forward, lower until your shoulders are just below your elbows, then press back up."
   },
@@ -227,6 +280,10 @@
     "equipment": [
       "plate"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "With a plate on your upper back (or a weight vest), keep your body in a straight line, lower your chest to the floor, then push back up."
   },
   {
@@ -242,6 +299,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Lie on a bench holding one dumbbell above your chest with both hands. Lower it behind your head with slightly bent arms until you feel a stretch, then pull it back over your chest."
   },
   {
@@ -255,6 +316,10 @@
     ],
     "equipment": [
       "plate"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Squeeze two plates together between your palms at chest height. Press them straight out in front of you while squeezing hard, then bring them back to your chest."
   },
@@ -271,6 +336,9 @@
       "barbell",
       "landmine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold the end of a landmine barbell at your chest with both hands. Press it up and forward until your arms are straight, then lower it back."
   },
   {
@@ -283,6 +351,10 @@
     ],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Lie on the floor with knees bent and dumbbells at your chest. Lower until your upper arms touch the floor, pause, then press back up."
   },
@@ -297,6 +369,13 @@
       "core"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Start in a high plank with hands slightly wider than your shoulders. Lower your chest to just above the floor keeping your body in a straight line, then push back up."
   },
   {
@@ -309,6 +388,13 @@
       "shoulders"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Place your hands on a sturdy raised surface such as a step or sofa arm. Keeping your body straight, lower your chest to the edge, then push back up. Easier than a floor push-up."
   },
   {
@@ -322,6 +408,13 @@
       "core"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Put your feet on a raised surface and your hands on the floor. Lower your chest towards the floor, then press back up. Works the upper chest harder."
   },
   {
@@ -336,6 +429,10 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Wrap the band around your upper back and hold an end in each hand at chest height. Press your hands straight forward until your arms are straight, then return slowly."
   },
   {
@@ -349,7 +446,78 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Anchor the band behind you at chest height. With arms out wide and soft elbows, bring your hands together in front of your chest, then open back out."
+  },
+  {
+    "id": "cable-chest-press",
+    "name": "Cable Chest Press",
+    "muscleGroup": "chest",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Stand between two pulleys set at chest height, holding a handle in each hand. Press the handles forward until your arms are straight, then return slowly."
+  },
+  {
+    "id": "cable-fly-mid-height",
+    "name": "Cable Fly (Mid Height)",
+    "muscleGroup": "chest",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Set both pulleys at shoulder height. With a slight bend in your elbows, bring the handles together in front of your chest in a wide arc, then return slowly."
+  },
+  {
+    "id": "incline-machine-chest-press",
+    "name": "Incline Machine Chest Press",
+    "muscleGroup": "chest",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Sit with the handles level with your upper chest. Press them up and forward until your arms are almost straight, then return slowly."
+  },
+  {
+    "id": "assisted-chest-dip",
+    "name": "Assisted Chest Dip",
+    "muscleGroup": "chest",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Kneel on the pad of the assisted dip machine, lean slightly forward and lower until your shoulders are just below your elbows, then press back up. More counterweight makes it easier."
   },
   {
     "id": "conventional-deadlift",
@@ -366,6 +534,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Stand with the bar over mid-foot and grip just outside your knees. Brace, keep your back flat, and stand up by pushing through the floor until your hips and knees lock out. Lower the bar under control."
   },
   {
@@ -381,6 +553,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Hinge forward to about 45° with a flat back. Pull the bar to your lower ribs, squeezing your shoulder blades together, then lower it."
   },
   {
@@ -394,6 +570,10 @@
     ],
     "equipment": [
       "barbell"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Hinge until your torso is close to parallel with the floor. Row the bar explosively from the floor to your lower chest, then return it to the floor on every rep."
   },
@@ -410,6 +590,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Support one knee and hand on a bench. Pull the dumbbell toward your hip, keeping your elbow close to your side, then lower it to a full stretch."
   },
   {
@@ -425,6 +609,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Lie chest-down on an incline bench with a dumbbell in each hand. Row them up toward your hips, squeeze your shoulder blades, then lower."
   },
   {
@@ -439,6 +627,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Sit tall with feet braced and a slight knee bend. Pull the handle to your stomach, squeezing your shoulder blades together, then let your arms extend forward."
   },
   {
@@ -452,6 +643,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Grip the bar wider than shoulder width and sit with thighs under the pads. Pull the bar down to your upper chest, leading with your elbows, then let it rise slowly."
   },
   {
@@ -464,6 +658,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Using a close-grip handle, pull down to your upper chest while keeping your chest up, then return to a full stretch overhead."
   },
@@ -479,6 +676,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Facing a high pulley, hold the bar with straight arms. Sweep it down to your thighs by moving only at the shoulders, then let it rise back up."
   },
   {
@@ -493,6 +693,9 @@
     "equipment": [
       "pullUpBar"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "With weight hanging from a dip belt, grip the bar slightly wider than your shoulders. Pull until your chin clears the bar, then lower to straight arms."
   },
   {
@@ -505,6 +708,9 @@
     ],
     "equipment": [
       "pullUpBar"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "With added weight on a belt, grip the bar palms-towards-you at shoulder width. Pull your chin over the bar, then lower all the way down."
   },
@@ -521,6 +727,9 @@
       "barbell",
       "landmine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Straddle a landmine bar and grip the handle close to the plates. With a flat back, row the weight to your chest, then lower."
   },
   {
@@ -533,6 +742,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit with your chest against the pad. Pull the handles back until your elbows pass your torso, squeeze, then return slowly."
   },
@@ -549,6 +761,9 @@
       "barbell",
       "landmine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Stand side-on to a landmine bar in a staggered stance. Grip the end of the bar with one hand and row it up past your hip, then lower."
   },
   {
@@ -564,6 +779,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Set the bar on rack pins around knee height. Grip it, brace, and stand up to a full lockout, then lower it back to the pins."
   },
   {
@@ -577,6 +796,9 @@
     ],
     "equipment": [
       "smithMachine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Set the Smith bar around waist height and hang underneath it with a straight body. Pull your chest to the bar, then lower. Add a plate on your stomach for more load."
   },
@@ -593,6 +815,10 @@
       "barbell",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Lie face-down on a raised flat bench with the bar hanging below. Row it up to the underside of the bench, then lower to a full stretch."
   },
   {
@@ -606,6 +832,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "With a handle on a mid-height pulley, pull it to your hip with one arm while keeping your torso square, then extend fully."
   },
@@ -621,6 +850,9 @@
     "equipment": [
       "kettlebell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Stand in a wide hinge over two kettlebells. Row one to your hip while pressing into the other, then alternate sides."
   },
   {
@@ -633,7 +865,11 @@
       "hamstrings"
     ],
     "equipment": [
+      "machine",
       "plate"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "On a 45° back extension bench, hold a plate to your chest. Lower your torso by bending at the hips, then rise until your body is in a straight line."
   },
@@ -647,6 +883,13 @@
       "core"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie under a sturdy table and grip its edge with hands shoulder-width apart. Keeping your body straight, pull your chest up to the table, then lower."
   },
   {
@@ -659,6 +902,13 @@
       "lowerBack"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie face down with your arms stretched forward. Lift your arms, chest and legs off the floor, hold for a few seconds, then lower."
   },
   {
@@ -671,6 +921,13 @@
       "traps"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie face down. Lift your arms in a Y shape, then a T, then a W, squeezing your shoulder blades each time. That's one rep."
   },
   {
@@ -684,6 +941,10 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Sit with your legs straight and loop the band around your feet. Pull the ends towards your stomach, squeezing your shoulder blades, then extend your arms."
   },
   {
@@ -696,6 +957,10 @@
     ],
     "equipment": [
       "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
     ],
     "instructions": "Anchor the band high above you. Kneel or sit and pull the ends down to your upper chest leading with your elbows, then let them rise slowly."
   },
@@ -711,7 +976,61 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Stand on the band and hinge forward with a flat back. Row the ends up to your lower ribs, then lower."
+  },
+  {
+    "id": "assisted-pull-up",
+    "name": "Assisted Pull-Up",
+    "muscleGroup": "back",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Kneel or stand on the assisted pull-up platform and grip the bar slightly wider than your shoulders. Pull your chin over the bar, then lower slowly. More counterweight makes it easier."
+  },
+  {
+    "id": "wide-grip-seated-cable-row",
+    "name": "Wide-Grip Seated Cable Row",
+    "muscleGroup": "back",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "shoulders"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Sit at the row station with a wide bar. Pull it to your lower chest with your elbows flared, squeezing your upper back, then extend your arms."
+  },
+  {
+    "id": "machine-high-row",
+    "name": "Machine High Row",
+    "muscleGroup": "back",
+    "primaryMuscle": "back",
+    "secondaryMuscles": [
+      "biceps",
+      "traps"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Sit facing the pad and grip the handles above you. Pull down and back towards your chest, squeezing your shoulder blades, then return."
   },
   {
     "id": "overhead-barbell-press",
@@ -724,6 +1043,10 @@
     ],
     "equipment": [
       "barbell"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Stand with the bar on your upper chest and hands just outside your shoulders. Press it straight overhead, moving your head back slightly to clear it, then lower to your chest."
   },
@@ -739,6 +1062,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Sit on an upright bench with dumbbells at shoulder height. Press them overhead until your arms are straight, then lower to ear level."
   },
   {
@@ -752,6 +1079,10 @@
     "equipment": [
       "dumbbell",
       "bench"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Start with dumbbells in front of your shoulders, palms facing you. Rotate your palms forward as you press overhead, then reverse the motion on the way down."
   },
@@ -768,6 +1099,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "With the bar on your upper chest, dip slightly at the knees and drive up through your legs to help press the bar overhead. Lower it back to your chest."
   },
   {
@@ -780,6 +1115,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit with the handles at shoulder height. Press them overhead until your arms are almost straight, then lower under control."
   },
@@ -795,6 +1133,9 @@
       "smithMachine",
       "bench"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Sit on an upright bench under the Smith bar. Lower the bar to chin height, then press it back up overhead."
   },
   {
@@ -807,6 +1148,10 @@
     ],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Stand with dumbbells at your sides. Raise them out to the side to shoulder height with a slight elbow bend, leading with your elbows, then lower slowly."
   },
@@ -821,6 +1166,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Stand side-on to a low pulley and hold the handle with your far hand. Raise your arm out to shoulder height, then lower under control."
   },
   {
@@ -833,6 +1181,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit with the pads against your outer arms. Raise your arms out to shoulder height, pause, then lower slowly."
   },
@@ -847,6 +1198,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hold dumbbells in front of your thighs. Raise them straight in front of you to shoulder height, then lower."
   },
   {
@@ -860,6 +1215,10 @@
     "equipment": [
       "plate"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Hold a plate at the sides with both hands. Raise it with straight arms to eye level, then lower it back to your thighs."
   },
   {
@@ -872,6 +1231,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Face away from a low pulley holding the handle between your legs. Raise it in front of you to shoulder height, then lower."
   },
@@ -887,6 +1249,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hinge forward with a flat back and dumbbells hanging below your chest. Raise them out to your sides with soft elbows, squeezing your rear shoulders, then lower."
   },
   {
@@ -900,6 +1266,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit facing the pec deck pad. Holding the handles at shoulder height, sweep your arms back until they're in line with your body, then return."
   },
@@ -915,6 +1284,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "With a rope on a high pulley, pull it toward your face, splitting the ends apart and bringing your hands beside your ears. Return slowly."
   },
   {
@@ -929,6 +1301,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Hold the bar in front of your thighs with a shoulder-width grip. Pull it up close to your body to chest height, elbows leading, then lower."
   },
   {
@@ -942,6 +1318,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Using a straight bar on a low pulley, pull it up your body to chest height with your elbows leading, then lower slowly."
   },
@@ -959,6 +1338,9 @@
       "barbell",
       "landmine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold the end of a landmine bar at your shoulder in one hand. Press it up and forward until your arm is straight, then lower it back."
   },
   {
@@ -972,6 +1354,10 @@
     ],
     "equipment": [
       "barbell"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Sit on the floor with legs straight and the bar on your upper chest. Press it overhead without leaning back, then lower to your chest."
   },
@@ -987,6 +1373,9 @@
     "equipment": [
       "kettlebell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold a kettlebell in the rack position at your shoulder. Press it straight overhead until your arm locks out, then lower it back to the rack."
   },
   {
@@ -999,6 +1388,13 @@
       "core"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "From a push-up position, walk your feet in and lift your hips so your body forms an upside-down V. Bend your elbows to lower the top of your head towards the floor, then press back up."
   },
   {
@@ -1011,6 +1407,13 @@
       "chest"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "From a high plank, push your hips up and back into an upside-down V, pressing your chest towards your thighs. Hold briefly, then return to the plank."
   },
   {
@@ -1024,6 +1427,10 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Stand on the middle of the band holding an end in each hand at shoulder height. Press your hands overhead until your arms are straight, then lower slowly."
   },
   {
@@ -1036,6 +1443,10 @@
     ],
     "equipment": [
       "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
     ],
     "instructions": "Stand on the band holding an end in each hand at your sides. Raise your arms out to shoulder height with a slight elbow bend, then lower slowly."
   },
@@ -1051,7 +1462,44 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Hold the band in front of you at shoulder height with straight arms. Pull your hands apart until the band touches your chest, squeezing your shoulder blades, then return."
+  },
+  {
+    "id": "cable-rear-delt-fly",
+    "name": "Cable Rear Delt Fly",
+    "muscleGroup": "shoulders",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "back",
+      "traps"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Stand between two high pulleys and cross the cables, holding the left handle in your right hand and the right in your left. Pull your arms out and back to shoulder height, then return."
+  },
+  {
+    "id": "cable-y-raise",
+    "name": "Cable Y-Raise",
+    "muscleGroup": "shoulders",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "traps"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Facing two low pulleys, hold the opposite handles with your arms crossed. Raise your arms up and out into a Y shape overhead, then lower slowly."
   },
   {
     "id": "barbell-curl",
@@ -1063,6 +1511,10 @@
     ],
     "equipment": [
       "barbell"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Stand holding the bar with an underhand, shoulder-width grip. Curl it up to your chest keeping your elbows by your sides, then lower slowly."
   },
@@ -1077,6 +1529,10 @@
     "equipment": [
       "ezBar"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Hold the angled grips of an EZ bar. Curl the bar to your chest without swinging, then lower to straight arms."
   },
   {
@@ -1090,6 +1546,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hold dumbbells at your sides, palms forward. Curl them up to shoulder height, then lower under control."
   },
   {
@@ -1102,6 +1562,10 @@
     ],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Hold dumbbells with palms facing each other. Curl them up keeping that neutral grip, then lower."
   },
@@ -1117,6 +1581,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Sit back on a 45–60° incline bench with arms hanging straight down. Curl the dumbbells up without moving your upper arms, then lower to a full stretch."
   },
   {
@@ -1130,6 +1598,10 @@
     "equipment": [
       "ezBar",
       "bench"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Rest the backs of your upper arms on a preacher pad. Curl the EZ bar up toward your shoulders, then lower until your arms are nearly straight."
   },
@@ -1145,6 +1617,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "With one arm on a preacher pad, curl the dumbbell up, squeeze, then lower slowly to almost straight."
   },
   {
@@ -1157,6 +1633,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit with your upper arms on the pad and grip the handles. Curl them up toward your shoulders, then lower under control."
   },
@@ -1172,6 +1651,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Sit on a bench and brace the back of your arm against your inner thigh. Curl the dumbbell to your shoulder, then lower slowly."
   },
   {
@@ -1184,6 +1667,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Hold a straight or EZ bar on a low pulley with an underhand grip. Curl it to your chest with your elbows fixed, then lower."
   },
@@ -1198,6 +1684,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Using a rope on a low pulley with palms facing in, curl the rope up toward your shoulders, then lower."
   },
   {
@@ -1210,6 +1699,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Face away from a low pulley and step forward so your arm is pulled slightly behind you. Curl the handle up while keeping your elbow back, then lower."
   },
@@ -1225,6 +1717,10 @@
       "ezBar",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Lie chest-down on an incline bench with your arms hanging straight. Curl the bar up toward your face, squeeze, then lower."
   },
   {
@@ -1235,6 +1731,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "barbell"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Curl the bar while dragging it up the front of your body, letting your elbows travel back, then lower it the same way."
   },
@@ -1249,6 +1749,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Hold the bar with an overhand grip. Curl it up to your chest with your elbows by your sides, then lower slowly."
   },
   {
@@ -1261,6 +1765,10 @@
     ],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Curl the dumbbells up with palms facing up, rotate your palms down at the top, then lower slowly with that overhand grip."
   },
@@ -1275,6 +1783,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "With a neutral grip, curl one dumbbell up and across your body toward the opposite shoulder, then lower and alternate."
   },
   {
@@ -1288,6 +1800,9 @@
     "equipment": [
       "kettlebell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold a kettlebell by the horns or handle with both hands. Curl it up to your chest, then lower under control."
   },
   {
@@ -1298,6 +1813,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand between two high pulleys with arms out at shoulder height. Curl both handles toward your ears, squeeze, then extend."
   },
@@ -1312,6 +1830,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hold one dumbbell vertically by its top end with both palms underneath. Curl it up to your chest, then lower slowly."
   },
   {
@@ -1324,6 +1846,10 @@
     ],
     "equipment": [
       "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
     ],
     "instructions": "Stand on the middle of the band holding an end in each hand, palms forward. Curl your hands up to your shoulders keeping your elbows by your sides, then lower slowly."
   },
@@ -1338,6 +1864,10 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Stand on the band holding the ends with palms facing in. Curl up to your shoulders, then lower slowly."
   },
   {
@@ -1349,6 +1879,13 @@
       "forearms"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Sit and loop a towel under one foot, holding the ends with both hands, palms up. Curl against the resistance of your leg and hold for 10 to 20 seconds per rep."
   },
   {
@@ -1361,7 +1898,47 @@
       "forearms"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Hold a doorframe with an underhand grip and lean back with straight arms. Pull yourself towards the frame by bending your elbows, then lower back."
+  },
+  {
+    "id": "machine-biceps-curl",
+    "name": "Machine Biceps Curl",
+    "muscleGroup": "biceps",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Sit with your upper arms on the pad and grip the handles. Curl up towards your shoulders, then lower slowly."
+  },
+  {
+    "id": "cable-preacher-curl",
+    "name": "Cable Preacher Curl",
+    "muscleGroup": "biceps",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "cable",
+      "bench"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Place a preacher bench in front of a low pulley. With your upper arms on the pad, curl the bar up, then lower slowly."
   },
   {
     "id": "close-grip-bench-press",
@@ -1376,6 +1953,10 @@
       "barbell",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Lie on a flat bench and grip the bar about shoulder width. Lower it to your lower chest keeping your elbows tucked, then press back up."
   },
   {
@@ -1387,6 +1968,10 @@
     "equipment": [
       "ezBar",
       "bench"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Lie on a bench holding the EZ bar above your chest. Bend only at the elbows to lower it toward your forehead, then extend your arms back up."
   },
@@ -1400,6 +1985,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Lie flat holding dumbbells above your chest, palms facing in. Lower them beside your head by bending your elbows, then extend."
   },
   {
@@ -1410,6 +1999,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Hold one dumbbell overhead with both hands. Lower it behind your head by bending your elbows, then press it back up."
   },
@@ -1422,6 +2015,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Face away from a pulley with a rope held behind your head. Extend your arms forward and up until straight, then return slowly."
   },
   {
@@ -1433,6 +2029,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold a rope on a high pulley with elbows at your sides. Push down and split the rope ends apart at the bottom, then let it rise back up."
   },
   {
@@ -1443,6 +2042,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Grip a straight bar on a high pulley overhand. Push it down until your arms are straight, keeping your elbows pinned, then return."
   },
@@ -1457,6 +2059,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold the bar on a high pulley with an underhand grip. Push it down to full extension with your elbows by your sides, then return."
   },
   {
@@ -1467,6 +2072,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "With a single handle on a high pulley, push it down until your arm is straight, then let it rise slowly. Repeat on both sides."
   },
@@ -1480,6 +2088,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hinge forward with one hand on a bench and your working upper arm by your side. Straighten your arm behind you, then lower."
   },
   {
@@ -1490,6 +2102,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Hinge forward holding a handle from a low pulley. Extend your arm straight back, squeeze, then return slowly."
   },
@@ -1506,6 +2121,10 @@
       "bench",
       "plate"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Sit on the edge of a bench, hands beside your hips, with a plate on your lap. Lower your body by bending your elbows, then press back up."
   },
   {
@@ -1519,6 +2138,9 @@
     ],
     "equipment": [
       "dipStation"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "With weight on a dip belt, keep your torso upright and lower until your elbows reach 90°, then press back up to straight arms."
   },
@@ -1534,6 +2156,10 @@
       "barbell",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Lie on a bench with a close grip. Lower the bar toward your chin by bending your elbows forward, then press it back up — a cross between a close-grip press and a skull crusher."
   },
   {
@@ -1548,6 +2174,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Lie flat with dumbbells above your chest, palms facing your feet. Bend your elbows outward to lower the dumbbells to your chest, then extend."
   },
   {
@@ -1558,6 +2188,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit with your upper arms on the pad and grip the handles. Extend your arms fully, then return slowly."
   },
@@ -1571,6 +2204,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit in the dip machine and grip the handles beside you. Press down until your arms are straight, then let them rise back up."
   },
@@ -1586,6 +2222,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Lie flat and press two dumbbells held together over your chest, palms facing in. Lower them to your chest and press back up."
   },
   {
@@ -1597,6 +2237,10 @@
     "equipment": [
       "ezBar",
       "bench"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Sit on an upright bench holding an EZ bar overhead. Lower it behind your head by bending your elbows, then extend back up."
   },
@@ -1613,6 +2257,9 @@
       "smithMachine",
       "bench"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Lie under the Smith bar with a shoulder-width grip. Lower it to your lower chest with elbows tucked, then press back up."
   },
   {
@@ -1625,6 +2272,13 @@
       "shoulders"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Sit on the edge of a sturdy chair with your hands beside your hips. Slide off and lower yourself by bending your elbows to about 90°, then press back up."
   },
   {
@@ -1637,6 +2291,13 @@
       "shoulders"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Make a diamond shape with your thumbs and index fingers under your chest. Lower your chest to your hands keeping your elbows close, then push back up."
   },
   {
@@ -1647,6 +2308,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
     ],
     "instructions": "Anchor the band high, for example over a door. Holding the ends with your elbows at your sides, push down until your arms are straight, then return slowly."
   },
@@ -1659,7 +2324,42 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Stand on one end of the band and hold the other behind your head with both hands. Straighten your arms overhead, then bend your elbows to lower behind your head."
+  },
+  {
+    "id": "assisted-triceps-dip",
+    "name": "Assisted Triceps Dip",
+    "muscleGroup": "triceps",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "On the assisted dip machine, keep your torso upright and lower until your elbows reach 90°, then press back up."
+  },
+  {
+    "id": "v-bar-pushdown",
+    "name": "V-Bar Pushdown",
+    "muscleGroup": "triceps",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Hold a V-bar on a high pulley with your elbows at your sides. Push down until your arms are straight, then let it rise slowly."
   },
   {
     "id": "barbell-back-squat",
@@ -1675,6 +2375,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "With the bar across your upper back, feet about shoulder width apart, brace and sit down between your hips until your thighs are at least parallel. Drive back up to standing."
   },
   {
@@ -1688,6 +2392,10 @@
     ],
     "equipment": [
       "barbell"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Rest the bar on the front of your shoulders with elbows high. Squat down keeping your torso upright, then stand back up."
   },
@@ -1703,6 +2411,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hold a dumbbell vertically against your chest. Squat down between your knees keeping your chest up, then stand."
   },
   {
@@ -1717,6 +2429,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Sit with feet shoulder width apart on the platform. Lower it until your knees reach about 90°, then press it back without locking your knees."
   },
   {
@@ -1730,6 +2445,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Stand on the platform with shoulders under the pads. Lower by bending your knees until your thighs are parallel, then press back up."
   },
   {
@@ -1740,6 +2458,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit with the pad on your lower shins. Straighten your legs fully, squeeze your quads, then lower slowly."
   },
@@ -1756,6 +2477,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Holding dumbbells, rest your back foot on a bench behind you. Lower your back knee toward the floor, then drive up through your front foot."
   },
   {
@@ -1770,6 +2495,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Holding dumbbells, step forward and lower until both knees are about 90°. Push off and step straight into the next lunge."
   },
   {
@@ -1783,6 +2512,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Holding dumbbells, step one foot back and lower your back knee toward the floor. Push through your front foot to return, then switch legs."
   },
   {
@@ -1795,6 +2528,9 @@
     ],
     "equipment": [
       "smithMachine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand under the Smith bar with feet slightly in front of you. Squat down to at least parallel, then press back up."
   },
@@ -1810,6 +2546,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Holding dumbbells, place one foot on a bench. Drive through that foot to stand on the bench, then step back down with control."
   },
   {
@@ -1822,6 +2562,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "With your back on the pad and shoulders under the yokes, squat down as deep as is comfortable, then drive back up."
   },
@@ -1836,6 +2579,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Attach the belt around your hips. Squat down keeping your torso upright, then stand back up — no load on your spine."
   },
   {
@@ -1847,10 +2593,13 @@
       "glutes"
     ],
     "equipment": [
-      "dumbbell",
-      "plate"
+      "dumbbell"
     ],
-    "instructions": "Stand with your heels on small plates, holding a dumbbell at your chest. Squat deep with your knees travelling forward, then stand."
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
+    "instructions": "Stand with your heels on small plates or a wedge, holding a dumbbell at your chest. Squat deep with your knees travelling forward, then stand."
   },
   {
     "id": "weighted-sissy-squat",
@@ -1860,6 +2609,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "plate"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Hold a plate to your chest and rise onto your toes. Lean back as you bend your knees forward and down, then return to standing. Hold a support with one hand if needed."
   },
@@ -1876,6 +2629,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Hold the bar in the crooks of your elbows against your body. Squat down keeping your torso upright, then stand back up."
   },
   {
@@ -1891,6 +2648,10 @@
       "barbell",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "With the bar on your back, sit back onto a box or bench at about parallel height, pause briefly, then drive up to standing."
   },
   {
@@ -1903,6 +2664,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Press the platform with one foot in the centre. Lower until your knee reaches about 90°, then press back up. Switch legs."
   },
@@ -1917,6 +2681,9 @@
     ],
     "equipment": [
       "kettlebell"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Hold two kettlebells in the rack position at your shoulders. Squat down keeping your chest tall, then stand."
   },
@@ -1933,6 +2700,9 @@
       "barbell",
       "landmine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold the end of a landmine bar at your chest with both hands. Squat down between your knees, then drive back up."
   },
   {
@@ -1945,6 +2715,13 @@
       "hamstrings"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Stand with feet shoulder-width apart. Sit down between your hips until your thighs are at least parallel, keeping your chest up, then stand back up."
   },
   {
@@ -1957,6 +2734,13 @@
       "hamstrings"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Step forward and lower until both knees are at about 90°. Push back to standing and alternate legs."
   },
   {
@@ -1969,6 +2753,13 @@
       "calves"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Squat down, then jump up explosively. Land softly and go straight into the next squat."
   },
   {
@@ -1980,6 +2771,13 @@
       "glutes"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lean your back against a wall and slide down until your knees are at 90°. Hold for 30 to 60 seconds per rep."
   },
   {
@@ -1991,6 +2789,13 @@
       "glutes"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Step onto a sturdy step or low chair with one foot and drive up to stand on it. Step down with control and switch legs."
   },
   {
@@ -2004,7 +2809,61 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Stand on the band with the ends held at your shoulders. Squat down to at least parallel, then drive back up against the band."
+  },
+  {
+    "id": "sled-push",
+    "name": "Sled Push",
+    "muscleGroup": "legs",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "calves"
+    ],
+    "equipment": [
+      "sled"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Lean into the sled with your arms extended and push it forward with short, powerful steps, keeping your back flat."
+  },
+  {
+    "id": "v-squat-machine",
+    "name": "V-Squat Machine",
+    "muscleGroup": "legs",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Stand on the platform with your shoulders under the pads. Squat down until your thighs are parallel, then press back up."
+  },
+  {
+    "id": "smith-machine-split-squat",
+    "name": "Smith Machine Split Squat",
+    "muscleGroup": "legs",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": [
+      "smithMachine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "With the Smith bar on your back, take a long staggered stance. Lower your back knee towards the floor, then drive up through your front foot. Switch legs."
   },
   {
     "id": "romanian-deadlift",
@@ -2018,6 +2877,10 @@
     ],
     "equipment": [
       "barbell"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Stand holding the bar at your hips with soft knees. Push your hips back and lower the bar down your thighs until you feel a strong hamstring stretch, then drive your hips forward to stand."
   },
@@ -2033,6 +2896,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Holding dumbbells in front of your thighs, hinge at the hips with a flat back until you feel a hamstring stretch, then stand back up."
   },
   {
@@ -2046,6 +2913,10 @@
     ],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Holding a dumbbell, balance on one leg and hinge forward while your free leg extends behind you. Return to standing and switch sides."
   },
@@ -2061,6 +2932,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "With nearly straight legs, hinge at the hips to lower the bar toward the floor, then stand back up by squeezing your hamstrings and glutes."
   },
   {
@@ -2075,6 +2950,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "With the bar across your upper back and soft knees, push your hips back and lower your torso toward parallel, then return to standing."
   },
   {
@@ -2088,6 +2967,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Lie face-down with the pad just above your heels. Curl your heels toward your glutes, then lower slowly."
   },
   {
@@ -2099,6 +2981,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Sit with the pad behind your lower legs and the thigh pad locked down. Curl your legs down and back, then return under control."
   },
   {
@@ -2109,6 +2994,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand at the machine with the pad behind one ankle. Curl your heel toward your glutes, then lower. Switch legs."
   },
@@ -2124,6 +3012,10 @@
     "equipment": [
       "plate"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Kneel with your ankles anchored, holding a plate to your chest. Lower your body forward as slowly as you can, then use your hamstrings (and hands if needed) to return."
   },
   {
@@ -2137,6 +3029,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "On a GHD machine, start upright with knees on the pad. Lower your body forward until horizontal, then curl yourself back up with your hamstrings."
   },
@@ -2153,6 +3048,9 @@
     "equipment": [
       "kettlebell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hinge and hike the kettlebell back between your legs, then snap your hips forward to swing it to chest height. Let it fall back and repeat."
   },
   {
@@ -2164,6 +3062,10 @@
     "equipment": [
       "dumbbell",
       "bench"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Lie face-down on a bench with a dumbbell held between your feet. Curl it toward your glutes, then lower slowly."
   },
@@ -2177,6 +3079,9 @@
     ],
     "equipment": [
       "trapBar"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand inside a trap bar holding the handles. Push your hips back to lower it to mid-shin with a flat back, then stand up."
   },
@@ -2193,6 +3098,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "With a very wide grip, hinge at the hips to lower the bar down your thighs until you feel a hamstring stretch, then stand up."
   },
   {
@@ -2203,6 +3112,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Attach an ankle strap to a low pulley. Facing the machine, curl your heel up toward your glutes, then lower. Switch legs."
   },
@@ -2217,6 +3129,9 @@
     "equipment": [
       "smithMachine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold the Smith bar at your hips. Hinge back with soft knees until you feel a hamstring stretch, then drive your hips forward."
   },
   {
@@ -2229,6 +3144,9 @@
     ],
     "equipment": [
       "kettlebell"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Hold a kettlebell in both hands in front of your hips. Hinge back with a flat back until it reaches mid-shin, then stand up."
   },
@@ -2244,6 +3162,10 @@
       "barbell",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Sit on a bench with the bar across your upper back. Hinge forward from the hips with a flat back, then return upright."
   },
   {
@@ -2257,6 +3179,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Lie face-down on the reverse hyper with legs hanging. Raise your legs until they're in line with your body, then lower with control."
   },
@@ -2272,6 +3197,9 @@
       "barbell",
       "landmine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Straddle the end of a landmine bar holding it with both hands. Hinge back with soft knees, then drive your hips forward to stand."
   },
   {
@@ -2284,6 +3212,13 @@
       "calves"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie on your back with your heels on a towel on a smooth floor. Lift your hips, then slide your heels in towards you and back out, keeping your hips up."
   },
   {
@@ -2296,6 +3231,13 @@
       "core"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Balance on one leg and hinge forward while your other leg extends behind you, reaching your hands towards the floor. Return to standing and switch sides."
   },
   {
@@ -2309,6 +3251,10 @@
     ],
     "equipment": [
       "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
     ],
     "instructions": "Stand on the band holding the ends. With soft knees, hinge at the hips to lower your hands down your shins, then drive your hips forward to stand."
   },
@@ -2324,7 +3270,42 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Stand on the band with the loop around the back of your shoulders. Hinge forward with a flat back, then return upright."
+  },
+  {
+    "id": "cable-romanian-deadlift",
+    "name": "Cable Romanian Deadlift",
+    "muscleGroup": "legs",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lowerBack"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Hold a bar from a low pulley at your thighs. Hinge back with soft knees until you feel a hamstring stretch, then drive your hips forward to stand."
+  },
+  {
+    "id": "kneeling-leg-curl-machine",
+    "name": "Kneeling Leg Curl Machine",
+    "muscleGroup": "legs",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Kneel on the machine with one ankle under the pad. Curl your heel towards your glutes, then lower slowly. Switch legs."
   },
   {
     "id": "barbell-hip-thrust",
@@ -2338,6 +3319,10 @@
     "equipment": [
       "barbell",
       "bench"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Sit with your upper back against a bench and a padded bar over your hips. Drive through your heels to lift your hips until your body is flat from shoulders to knees, squeeze, then lower."
   },
@@ -2353,6 +3338,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "With your upper back on a bench, hold a dumbbell on your hips. Drive your hips up to full extension, squeeze your glutes, then lower."
   },
   {
@@ -2367,6 +3356,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "With your upper back on a bench and a dumbbell on one hip, plant one foot and lift the other. Drive your hips up, then lower. Switch sides."
   },
   {
@@ -2380,6 +3373,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Lie on your back with knees bent and a padded bar over your hips. Lift your hips until your body is straight from shoulders to knees, then lower."
   },
   {
@@ -2392,6 +3389,9 @@
     ],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Set yourself in the hip thrust machine with the pad on your hips. Drive your hips up to lockout, squeeze, then lower."
   },
@@ -2407,6 +3407,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Face away from a low pulley holding a rope between your legs. Hinge back, then drive your hips forward to stand tall, squeezing your glutes."
   },
   {
@@ -2419,6 +3422,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "With an ankle strap on a low pulley, hinge slightly and kick your leg straight back, squeezing your glute, then return. Switch legs."
   },
@@ -2433,6 +3439,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Position yourself on the kickback machine and push the pad back with one leg until your hip is fully extended, then return."
   },
   {
@@ -2444,6 +3453,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Sit with the pads against your outer knees. Push your knees out as far as you can, pause, then return slowly."
   },
   {
@@ -2454,6 +3466,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand side-on to a low pulley with the strap on your outer ankle. Lift your leg out to the side, then return. Switch legs."
   },
@@ -2471,6 +3486,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Take a wide stance with toes turned out and grip the bar inside your knees. Push the floor apart and stand up, locking out with your glutes."
   },
   {
@@ -2483,10 +3502,13 @@
       "hamstrings"
     ],
     "equipment": [
-      "dumbbell",
-      "plate"
+      "dumbbell"
     ],
-    "instructions": "Stand on a low plate holding dumbbells. Step back off it into a deep lunge, then drive through your front heel to return."
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
+    "instructions": "Stand on a low step or plate holding dumbbells. Step back off it into a deep lunge, then drive through your front heel to return."
   },
   {
     "id": "curtsy-lunge",
@@ -2499,6 +3521,10 @@
     ],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Holding dumbbells, step one leg diagonally behind the other and lower into a lunge, then return. Alternate sides."
   },
@@ -2513,6 +3539,9 @@
     "equipment": [
       "smithMachine",
       "bench"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Set a bench beside the Smith machine with the padded bar over your hips. Drive your hips up to lockout, then lower."
   },
@@ -2529,6 +3558,9 @@
     "equipment": [
       "kettlebell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Stand wide with a kettlebell between your feet. Hinge down, grip it, and stand up by squeezing your glutes."
   },
   {
@@ -2539,6 +3571,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Lie on your back with the soles of your feet together and knees out. Hold a dumbbell on your hips and bridge up, squeezing your glutes."
   },
@@ -2552,7 +3588,11 @@
       "lowerBack"
     ],
     "equipment": [
+      "machine",
       "plate"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "On a 45° back extension bench, turn your feet out and round your upper back slightly. Hold a plate and raise your torso by squeezing your glutes."
   },
@@ -2566,6 +3606,10 @@
     ],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Stagger your stance with your back toes lightly on the floor. Holding dumbbells, hinge over your front leg, then stand. Switch sides."
   },
@@ -2582,6 +3626,9 @@
     "equipment": [
       "trapBar"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Stand inside a trap bar and grip the handles. Brace, then stand up by pushing through the floor until your hips lock out. Lower under control."
   },
   {
@@ -2596,6 +3643,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Take a wide stance holding one dumbbell between your legs. Squat down keeping your knees out, then stand by squeezing your glutes."
   },
   {
@@ -2607,6 +3658,13 @@
       "hamstrings"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie on your back with knees bent and feet flat. Drive through your heels to lift your hips until your body is straight from shoulders to knees, then lower."
   },
   {
@@ -2618,6 +3676,13 @@
       "hamstrings"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie on your back with one foot planted and the other leg raised. Lift your hips by driving through the planted heel, then lower. Switch sides."
   },
   {
@@ -2630,6 +3695,13 @@
       "core"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "On hands and knees, lift one bent leg up behind you until your thigh is in line with your body, then lower. Switch sides."
   },
   {
@@ -2642,6 +3714,10 @@
     ],
     "equipment": [
       "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
     ],
     "instructions": "Place a loop band above your knees and squat slightly. Take small steps sideways, keeping tension in the band, then walk back the other way."
   },
@@ -2656,7 +3732,28 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "On hands and knees with a band looped around your feet, kick one leg back and up, squeezing your glute, then return. Switch sides."
+  },
+  {
+    "id": "smith-machine-reverse-lunge",
+    "name": "Smith Machine Reverse Lunge",
+    "muscleGroup": "legs",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "quads",
+      "hamstrings"
+    ],
+    "equipment": [
+      "smithMachine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "With the Smith bar on your back, step one foot back and lower your back knee towards the floor. Drive through your front heel to return. Switch legs."
   },
   {
     "id": "standing-calf-raise-machine",
@@ -2666,6 +3763,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand with the balls of your feet on the edge and shoulders under the pads. Lower your heels to a full stretch, then rise as high as you can."
   },
@@ -2678,6 +3778,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Sit with the pad on your lower thighs and the balls of your feet on the platform. Lower your heels, then press up as high as possible."
   },
   {
@@ -2688,6 +3791,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "On the leg press with legs straight, place the balls of your feet on the bottom of the platform. Push it with your toes, then let your heels stretch back."
   },
@@ -2701,6 +3807,9 @@
       "smithMachine",
       "plate"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "With the Smith bar on your upper back and the balls of your feet on a plate, lower your heels then rise onto your toes."
   },
   {
@@ -2713,6 +3822,10 @@
       "barbell",
       "plate"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "With the bar on your upper back and the balls of your feet on a plate, rise onto your toes, pause, then lower."
   },
   {
@@ -2722,8 +3835,11 @@
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
     "equipment": [
-      "dumbbell",
-      "plate"
+      "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Hold a dumbbell and stand on one foot on a raised edge. Lower your heel to a deep stretch, then rise up. Switch sides."
   },
@@ -2735,6 +3851,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Bend forward at the hips in the donkey calf machine with the pad on your lower back. Lower your heels, then rise onto your toes."
   },
@@ -2748,6 +3867,10 @@
       "dumbbell",
       "bench"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Sit on a bench with dumbbells resting on your knees and the balls of your feet on a plate. Raise your heels as high as you can, then lower."
   },
   {
@@ -2758,6 +3881,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand in the hack squat with legs straight and the balls of your feet on the platform edge. Raise your heels, then lower to a stretch."
   },
@@ -2774,6 +3900,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hold heavy dumbbells at your sides, rise onto your toes, and walk for distance or time without letting your heels touch."
   },
   {
@@ -2784,6 +3914,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "On the standing calf machine, stand on one foot. Lower your heel to a full stretch, then rise as high as you can. Switch legs."
   },
@@ -2797,6 +3930,10 @@
       "barbell",
       "bench"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Sit with a padded bar across your knees and the balls of your feet on a plate. Raise your heels, pause, then lower."
   },
   {
@@ -2808,6 +3945,9 @@
     "equipment": [
       "kettlebell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold a kettlebell in each hand and stand on a raised edge. Rise onto your toes, pause, then lower to a stretch."
   },
   {
@@ -2818,6 +3958,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand in the belt squat with legs straight and the balls of your feet on a raised edge. Raise your heels, then lower."
   },
@@ -2831,6 +3974,9 @@
       "smithMachine",
       "bench"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Sit on a bench under the Smith bar with the padded bar on your knees and toes on a plate. Raise your heels, then lower."
   },
   {
@@ -2842,6 +3988,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold a handle from a low pulley and stand on a plate. Rise onto your toes, pause, then lower slowly."
   },
   {
@@ -2852,6 +4001,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "trapBar"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand inside a trap bar holding the handles at your sides. Rise onto your toes as high as you can, then lower."
   },
@@ -2865,6 +4017,9 @@
       "smithMachine",
       "plate"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "With the Smith bar on your back, stand on one foot on a plate. Lower your heel, then rise up. Switch sides."
   },
   {
@@ -2876,6 +4031,9 @@
     "equipment": [
       "machine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "On the leg press with one leg straight, press the platform with the ball of your foot, then let your heel stretch back. Switch legs."
   },
   {
@@ -2885,10 +4043,13 @@
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
     "equipment": [
-      "dumbbell",
-      "plate"
+      "dumbbell"
     ],
-    "instructions": "Hold dumbbells at your sides with the balls of both feet on a plate. Rise onto your toes, pause, then lower slowly."
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
+    "instructions": "Hold dumbbells at your sides with the balls of both feet on a step or plate. Rise onto your toes, pause, then lower slowly."
   },
   {
     "id": "bodyweight-calf-raise",
@@ -2897,6 +4058,13 @@
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Stand on the edge of a step with your heels hanging off. Lower your heels, then rise onto your toes as high as you can."
   },
   {
@@ -2906,6 +4074,13 @@
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Stand on one foot on the edge of a step. Lower your heel to a stretch, then rise up. Switch sides."
   },
   {
@@ -2916,6 +4091,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
     ],
     "instructions": "Sit with your legs straight and loop the band around the ball of one foot. Point your toes against the band, then return slowly. Switch sides."
   },
@@ -2928,6 +4107,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Kneel facing a high pulley with a rope held beside your head. Crunch down, bringing your elbows toward your knees, then return slowly."
   },
   {
@@ -2939,6 +4121,10 @@
     "equipment": [
       "plate",
       "bench"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Hook your feet on a decline bench holding a plate to your chest. Sit up until your torso is upright, then lower slowly."
   },
@@ -2954,6 +4140,9 @@
       "pullUpBar",
       "dumbbell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hang from a bar with a light dumbbell held between your feet. Raise your legs to hip height or higher, then lower without swinging."
   },
   {
@@ -2968,6 +4157,10 @@
     "equipment": [
       "barbell"
     ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
     "instructions": "Kneel holding a loaded barbell with round plates. Roll it forward as far as you can while keeping your back flat, then pull it back with your abs."
   },
   {
@@ -2980,6 +4173,9 @@
     ],
     "equipment": [
       "cable"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Stand side-on to a chest-height pulley holding the handle at your chest. Press it straight out and resist the pull to rotate, then bring it back."
   },
@@ -2994,6 +4190,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Stand side-on to a high pulley. Pull the handle diagonally down across your body to the opposite hip, rotating through your torso, then return."
   },
   {
@@ -3004,6 +4203,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "plate"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Sit leaning back with knees bent, holding a plate. Rotate it from side to side, touching it beside each hip."
   },
@@ -3017,6 +4220,10 @@
     ],
     "equipment": [
       "plate"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Hold a plank on your forearms with a plate on your upper back, keeping a straight line from head to heels."
   },
@@ -3032,6 +4239,9 @@
       "barbell",
       "landmine"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold the end of a landmine bar overhead with both hands. Rotate it down to one hip, then across to the other, keeping your arms long."
   },
   {
@@ -3046,6 +4256,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hold a heavy dumbbell in one hand and walk tall without leaning toward it. Switch hands after each set."
   },
   {
@@ -3057,6 +4271,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Stand holding a dumbbell in one hand. Bend sideways toward it, then use your obliques to pull yourself upright. Switch sides."
   },
   {
@@ -3067,6 +4285,9 @@
     "secondaryMuscles": [],
     "equipment": [
       "machine"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Sit in the ab crunch machine with your hands on the handles. Crunch forward by curling your torso, then return slowly."
   },
@@ -3080,6 +4301,10 @@
     ],
     "equipment": [
       "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
     ],
     "instructions": "Lie on your back holding a dumbbell above your chest, knees bent at 90°. Extend one leg out while keeping your lower back pressed down, then switch."
   },
@@ -3095,6 +4320,9 @@
     "equipment": [
       "kettlebell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Hold a kettlebell overhead in one hand. Push your hip out and lower your other hand down your leg while watching the bell, then return."
   },
   {
@@ -3105,6 +4333,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "plate"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Lie on your back with knees bent, holding a plate on your chest. Curl your shoulders off the floor, then lower."
   },
@@ -3117,6 +4349,9 @@
     "equipment": [
       "cable"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Lie on your back with ankle straps attached to a low pulley behind you. Curl your knees toward your chest, lifting your hips, then lower."
   },
   {
@@ -3128,6 +4363,9 @@
     "equipment": [
       "dipStation",
       "dumbbell"
+    ],
+    "kits": [
+      "fullGym"
     ],
     "instructions": "Support yourself on a captain's chair with a dumbbell between your feet. Raise your knees to your chest, then lower slowly."
   },
@@ -3143,6 +4381,9 @@
     "equipment": [
       "kettlebell"
     ],
+    "kits": [
+      "fullGym"
+    ],
     "instructions": "Lie holding a kettlebell straight above you. Keeping your arm locked, stand up in stages, then reverse back down to the floor."
   },
   {
@@ -3157,6 +4398,10 @@
     "equipment": [
       "dumbbell"
     ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
     "instructions": "Hold a high plank on two dumbbells. Row one up to your hip without rotating your hips, then lower and alternate."
   },
   {
@@ -3167,6 +4412,10 @@
     "secondaryMuscles": [],
     "equipment": [
       "plate"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
     ],
     "instructions": "Lie on your back holding a light plate over your chest. Lift your shoulders and legs off the floor, press your lower back down, and hold."
   },
@@ -3179,6 +4428,13 @@
       "shoulders"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Hold a straight line from head to heels on your forearms and toes, with your stomach braced. Hold for 30 to 60 seconds per rep."
   },
   {
@@ -3188,6 +4444,13 @@
     "primaryMuscle": "core",
     "secondaryMuscles": [],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie on your back with knees bent. Curl your shoulders off the floor towards your knees, then lower slowly."
   },
   {
@@ -3197,6 +4460,13 @@
     "primaryMuscle": "core",
     "secondaryMuscles": [],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie on your back with your hands by your head. Bring one elbow towards the opposite knee while straightening the other leg, then switch sides in a pedalling motion."
   },
   {
@@ -3209,6 +4479,13 @@
       "quads"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "From a high plank, drive your knees towards your chest one at a time, quickly, keeping your hips low."
   },
   {
@@ -3218,6 +4495,13 @@
     "primaryMuscle": "core",
     "secondaryMuscles": [],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie on your back with your legs straight. Raise your legs to vertical keeping your lower back pressed down, then lower slowly."
   },
   {
@@ -3230,6 +4514,13 @@
       "glutes"
     ],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie on your side and lift your hips so your body is straight, supported on one forearm. Hold, then switch sides."
   },
   {
@@ -3239,6 +4530,13 @@
     "primaryMuscle": "core",
     "secondaryMuscles": [],
     "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
     "instructions": "Lie on your back with arms up and knees bent at 90°. Lower the opposite arm and leg towards the floor keeping your back flat, then switch."
   },
   {
@@ -3252,6 +4550,186 @@
     "equipment": [
       "resistanceBand"
     ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
     "instructions": "Anchor the band at chest height and stand side-on to it. Press the band straight out from your chest, resist it pulling you round, then bring it back."
+  },
+  {
+    "id": "ab-wheel-rollout",
+    "name": "Ab Wheel Rollout",
+    "muscleGroup": "abs",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "shoulders",
+      "back"
+    ],
+    "equipment": [
+      "abWheel"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Kneel holding an ab wheel under your shoulders. Roll it forward as far as you can with a flat back, then pull it back using your abs."
+  },
+  {
+    "id": "hanging-knee-raise",
+    "name": "Hanging Knee Raise",
+    "muscleGroup": "abs",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "pullUpBar"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Hang from a bar with straight arms. Bring your knees up towards your chest without swinging, then lower slowly."
+  },
+  {
+    "id": "captain-s-chair-knee-raise",
+    "name": "Captain's Chair Knee Raise",
+    "muscleGroup": "abs",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "dipStation"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Support yourself on the captain's chair with your back against the pad. Raise your knees to your chest, then lower slowly."
+  },
+  {
+    "id": "decline-sit-up",
+    "name": "Decline Sit-Up",
+    "muscleGroup": "abs",
+    "primaryMuscle": "core",
+    "secondaryMuscles": [],
+    "equipment": [
+      "bench"
+    ],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "fullGym"
+    ],
+    "instructions": "Hook your feet on a decline bench. Sit up until your torso is upright, then lower slowly."
+  },
+  {
+    "id": "barbell-shrug",
+    "name": "Barbell Shrug",
+    "muscleGroup": "back",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "kits": [
+      "barbell",
+      "fullGym"
+    ],
+    "instructions": "Hold the bar at arm's length in front of your thighs. Shrug your shoulders straight up towards your ears, pause, then lower."
+  },
+  {
+    "id": "dumbbell-shrug",
+    "name": "Dumbbell Shrug",
+    "muscleGroup": "back",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "kits": [
+      "dumbbells",
+      "fullGym"
+    ],
+    "instructions": "Hold dumbbells at your sides. Shrug your shoulders straight up, pause, then lower slowly."
+  },
+  {
+    "id": "cable-shrug",
+    "name": "Cable Shrug",
+    "muscleGroup": "back",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Hold a bar from a low pulley at arm's length. Shrug your shoulders up towards your ears, pause, then lower."
+  },
+  {
+    "id": "back-extension",
+    "name": "Back Extension",
+    "muscleGroup": "back",
+    "primaryMuscle": "lowerBack",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Set up on the back extension bench with your hips on the pad. Lower your torso by bending at the hips, then rise until your body is in a straight line."
+  },
+  {
+    "id": "hip-adduction-machine",
+    "name": "Hip Adduction Machine",
+    "muscleGroup": "legs",
+    "primaryMuscle": "adductors",
+    "secondaryMuscles": [],
+    "equipment": [
+      "machine"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Sit with the pads against your inner knees. Squeeze your legs together, pause, then let them open slowly."
+  },
+  {
+    "id": "cable-hip-adduction",
+    "name": "Cable Hip Adduction",
+    "muscleGroup": "legs",
+    "primaryMuscle": "adductors",
+    "secondaryMuscles": [],
+    "equipment": [
+      "cable"
+    ],
+    "kits": [
+      "fullGym"
+    ],
+    "instructions": "Stand side-on to a low pulley with the strap on your near ankle. Sweep that leg across in front of the other, then return slowly. Switch legs."
+  },
+  {
+    "id": "copenhagen-plank",
+    "name": "Copenhagen Plank",
+    "muscleGroup": "legs",
+    "primaryMuscle": "adductors",
+    "secondaryMuscles": [
+      "core"
+    ],
+    "equipment": [
+      "bench"
+    ],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "fullGym"
+    ],
+    "instructions": "Lie on your side with your top leg resting on a bench and your forearm on the floor. Lift your hips so your body is straight and hold. Switch sides."
   }
 ]
