@@ -15,6 +15,8 @@ enum BodySide {
 /// The map is visual only: screens that use it provide accessible alternatives.
 struct MuscleMapView: View {
     let highlight: (Muscle) -> MuscleHighlight
+    /// Overrides the highlight colours with a colour per muscle (e.g. readiness shading).
+    var fill: ((Muscle) -> Color)? = nil
     var onTap: ((Muscle) -> Void)? = nil
 
     var body: some View {
@@ -26,7 +28,7 @@ struct MuscleMapView: View {
 
     private func figure(_ side: BodySide, title: String) -> some View {
         VStack(spacing: 8) {
-            BodyFigure(side: side, highlight: highlight, onTap: onTap)
+            BodyFigure(side: side, highlight: highlight, fill: fill, onTap: onTap)
                 .aspectRatio(100.0 / 192.0, contentMode: .fit)
             Text(title)
                 .appFont(.caption)
@@ -57,6 +59,7 @@ enum MuscleMapStyle {
 private struct BodyFigure: View {
     let side: BodySide
     let highlight: (Muscle) -> MuscleHighlight
+    let fill: ((Muscle) -> Color)?
     let onTap: ((Muscle) -> Void)?
 
     var body: some View {
@@ -69,7 +72,7 @@ private struct BodyFigure: View {
                 let level = highlight(region.muscle)
                 let tappable = onTap != nil && region.muscle.group != nil
                 shape
-                    .fill(MuscleMapStyle.fill(level))
+                    .fill(fill?(region.muscle) ?? MuscleMapStyle.fill(level))
                     .contentShape(shape)
                     .onTapGesture { onTap?(region.muscle) }
                     .allowsHitTesting(tappable)

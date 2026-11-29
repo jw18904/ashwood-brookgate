@@ -70,6 +70,12 @@ struct HomeView: View {
                     }
                     .buttonStyle(SolidWhiteButtonStyle())
 
+                    NavigationLink(value: HomeRoute.chooseSplit) {
+                        ReadinessCard()
+                    }
+                    .buttonStyle(PopupButtonStyle())
+                    .accessibilityHint("Opens Give me a workout")
+
                     if !store.routines.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("My routines")
