@@ -17,6 +17,7 @@ struct WorkoutSetupView: View {
     @State private var routineName = ""
     @State private var justSaved = false
     @State private var prefilled = false
+    @FocusState private var weightFocused: Bool
 
     init(draft: WorkoutDraft, onStart: @escaping (WorkoutSession) -> Void) {
         self.draft = draft
@@ -29,47 +30,25 @@ struct WorkoutSetupView: View {
 
     var body: some View {
         List {
-            Group {
-            ForEach($items) { $item in
-                Section {
-                    Stepper(value: $item.sets, in: 1...10) {
-                        LabeledContent("Sets", value: "\(item.sets)")
-                    }
-                    if ExerciseLibrary.exercise(named: item.exerciseName)?.isTimed == true {
-                        Stepper(value: $item.reps, in: 5...600, step: 5) {
-                            LabeledContent("Seconds per set", value: "\(item.reps)")
-                        }
-                    } else {
-                        Stepper(value: $item.reps, in: 1...50) {
-                            LabeledContent("Reps per set", value: "\(item.reps)")
-                        }
-                    }
-                    HStack {
-                        Text("Weight")
-                        Spacer()
-                        TextField("0", text: $item.weightText)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 90)
-                            #if os(iOS)
-                            .keyboardType(.decimalPad)
-                            #endif
-                        Text("kg")
-                            .foregroundStyle(.secondary)
-                    }
-                } header: {
-                    Text(item.exerciseName)
-                        .appFont(.headline)
-                        .foregroundStyle(.primary)
-                        .textCase(nil)
-                } footer: {
-                    if let lastTime = store.lastTimeText(for: item.exerciseName) {
-                        Text(lastTime)
-                            .appFont(.footnote)
-                    }
+            Section {
+                ForEach($items) { $item in
+                    SetupExerciseCard(
+                        number: (items.firstIndex { $0.id == item.id } ?? 0) + 1,
+                        exerciseName: item.exerciseName,
+                        sets: $item.sets,
+                        reps: $item.reps,
+                        weightText: $item.weightText,
+                        lastTime: store.lastTimeText(for: item.exerciseName),
+                        weightFocus: $weightFocused
+                    )
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
+                .onDelete { items.remove(atOffsets: $0) }
             }
-            .onDelete { items.remove(atOffsets: $0) }
 
+            Group {
             Section {
                 Button {
                     showingPicker = true
@@ -78,13 +57,22 @@ struct WorkoutSetupView: View {
                 }
                 .tint(.white)
             } footer: {
-                Text("Weights are filled in from your last session. Leave the weight at 0 for bodyweight. Swipe left on an exercise to remove it.")
+                Text("Weights are filled in from your last session; − and + move in 2.5kg steps, or tap the number to type one. Leave it empty for bodyweight. Swipe left on an exercise to remove it.")
                     .appFont(.footnote)
             }
-                    }
+            }
             .listRowBackground(Theme.panel)
         }
         .themedList()
+        .listSectionSpacing(.compact)
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { weightFocused = false }
+                    .tint(.black)
+            }
+        }
         .navigationTitle(routine?.name ?? draft.name)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
