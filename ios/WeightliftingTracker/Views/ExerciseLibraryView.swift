@@ -8,6 +8,7 @@ struct ExerciseLibraryView: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 if search.trimmingCharacters(in: .whitespaces).isEmpty {
                     if !store.loggedExerciseNames.isEmpty {
                         Section {
@@ -17,7 +18,7 @@ struct ExerciseLibraryView: View {
                                         Text(name)
                                         if let lastTime = store.lastTimeText(for: name) {
                                             Text(lastTime)
-                                                .font(.appFont(.caption))
+                                                .appFont(.caption)
                                                 .foregroundStyle(.secondary)
                                         }
                                     }
@@ -27,7 +28,7 @@ struct ExerciseLibraryView: View {
                             Text("Your progress")
                         } footer: {
                             Text("Exercises you've logged, most recent first.")
-                                .font(.appFont(.footnote))
+                                .appFont(.footnote)
                         }
                     }
                     Section("All exercises") {
@@ -50,7 +51,10 @@ struct ExerciseLibraryView: View {
                         }
                     }
                 }
+                            }
+                .listRowBackground(Theme.panel)
             }
+            .themedList()
             .searchable(text: $search, prompt: "Search name, muscle or equipment")
             .navigationTitle("Exercises")
             .navigationDestination(for: Muscle.self) { muscle in
@@ -74,7 +78,9 @@ struct MuscleExercisesView: View {
             NavigationLink(value: exercise) {
                 LibraryExerciseRow(exercise: exercise, showsMuscle: false)
             }
+            .listRowBackground(Theme.panel)
         }
+        .themedList()
         .navigationTitle(muscle.title)
     }
 }
@@ -89,7 +95,7 @@ struct LibraryExerciseRow: View {
             Text(showsMuscle
                  ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
                  : exercise.equipmentSummary)
-                .font(.appFont(.caption))
+                .appFont(.caption)
                 .foregroundStyle(.secondary)
         }
     }
@@ -100,6 +106,7 @@ struct ExerciseDetailView: View {
 
     var body: some View {
         List {
+            Group {
             Section("How to do it") {
                 Text(exercise.instructions)
             }
@@ -107,7 +114,7 @@ struct ExerciseDetailView: View {
                 NavigationLink(value: ExerciseProgressRoute(exerciseName: exercise.name)) {
                     Label("Records & progress chart", systemImage: "chart.line.uptrend.xyaxis")
                 }
-                .tint(.red)
+                .tint(.white)
             }
             Section("Primary muscle") {
                 Text(exercise.primaryMuscle.title)
@@ -122,7 +129,10 @@ struct ExerciseDetailView: View {
             Section("Equipment") {
                 Text(exercise.equipment.map(\.title).joined(separator: ", "))
             }
+                    }
+            .listRowBackground(Theme.panel)
         }
+        .themedList()
         .navigationTitle(exercise.name)
     }
 }

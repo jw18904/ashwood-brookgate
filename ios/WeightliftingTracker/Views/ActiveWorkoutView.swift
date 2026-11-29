@@ -20,6 +20,7 @@ struct ActiveWorkoutView: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 ProgressView(value: Double(min(loggedCount, plannedCount)), total: Double(max(plannedCount, 1))) {
                     HStack {
@@ -29,7 +30,7 @@ struct ActiveWorkoutView: View {
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
-                    .font(.appFont(.subheadline))
+                    .appFont(.subheadline)
                 }
                 .tint(.red)
             }
@@ -43,26 +44,26 @@ struct ActiveWorkoutView: View {
                         store.addSet(to: session, exerciseName: item.exerciseName)
                     } label: {
                         Label("Add set", systemImage: "plus")
-                            .font(.appFont(.subheadline))
+                            .appFont(.subheadline)
                     }
-                    .tint(.red)
+                    .tint(.white)
                 } header: {
                     HStack {
                         Text(item.exerciseName)
-                            .font(.appFont(.headline))
+                            .appFont(.headline)
                             .foregroundStyle(.primary)
                             .textCase(nil)
                         Spacer()
                         NavigationLink(value: HomeRoute.progress(item.exerciseName)) {
                             Image(systemName: "chart.line.uptrend.xyaxis")
-                                .foregroundStyle(.red)
+                                .foregroundStyle(.white)
                         }
                         .accessibilityLabel("\(item.exerciseName) progress")
                     }
                 } footer: {
                     if let lastTime = store.lastTimeText(for: item.exerciseName, excluding: session) {
                         Text(lastTime)
-                            .font(.appFont(.footnote))
+                            .appFont(.footnote)
                     }
                 }
             }
@@ -73,9 +74,12 @@ struct ActiveWorkoutView: View {
                 } label: {
                     Label("Add exercises", systemImage: "plus.circle")
                 }
-                .tint(.red)
+                .tint(.white)
             }
+                    }
+            .listRowBackground(Theme.panel)
         }
+        .themedList()
         .navigationTitle(session.name)
         .hidesTabBar()
         .safeAreaInset(edge: .bottom) {
@@ -93,7 +97,7 @@ struct ActiveWorkoutView: View {
                         finish()
                     }
                 }
-                .tint(.red)
+                .tint(.white)
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -111,7 +115,7 @@ struct ActiveWorkoutView: View {
                 } label: {
                     Label("More", systemImage: "ellipsis")
                 }
-                .tint(.red)
+                .tint(.white)
             }
         }
         .confirmationDialog("Finish workout?", isPresented: $confirmingFinish, titleVisibility: .visible) {
@@ -144,6 +148,7 @@ struct ActiveWorkoutView: View {
                 onDelete: draft.existing.map { log in { store.delete(log) } }
             )
             .presentationDetents([.height(320)])
+            .presentationBackground(Theme.background)
         }
         .sheet(isPresented: $showingPicker) {
             NavigationStack {
@@ -177,7 +182,7 @@ struct ActiveWorkoutView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Set \(setNumber)")
                         Text(log.setSummary)
-                            .font(.appFont(.caption))
+                            .appFont(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -186,7 +191,7 @@ struct ActiveWorkoutView: View {
                     }
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title3)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Theme.mainText)
                 }
                 .contentShape(Rectangle())
             }
@@ -199,7 +204,7 @@ struct ActiveWorkoutView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Set \(setNumber)")
                     Text(item.setSummary)
-                        .font(.appFont(.caption))
+                        .appFont(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -208,7 +213,7 @@ struct ActiveWorkoutView: View {
                                        reps: previous?.reps ?? item.reps,
                                        weightKg: previous?.weightKg ?? item.weightKg, existing: nil)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
                 .tint(.red)
             }
         }
@@ -253,6 +258,7 @@ struct LogSetSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     Stepper(value: $reps, in: 1...100) {
                         LabeledContent("Reps", value: "\(reps)")
@@ -274,10 +280,10 @@ struct LogSetSheet: View {
                     }
                     .buttonStyle(.borderless)
                     .imageScale(.large)
-                    .tint(.red)
+                    .tint(.white)
                 } header: {
                     Text(draft.exerciseName)
-                        .font(.appFont(.headline))
+                        .appFont(.headline)
                         .foregroundStyle(.primary)
                         .textCase(nil)
                 }
@@ -288,8 +294,11 @@ struct LogSetSheet: View {
                         dismiss()
                     }
                 }
+                            }
+                .listRowBackground(Theme.panel)
             }
-            .font(.appFont(.body))
+            .appFont(.body)
+            .themedList()
             .navigationTitle("Set \(draft.setNumber)")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -303,7 +312,7 @@ struct LogSetSheet: View {
                         onSave(reps, SetFormat.parseKg(weightText))
                         dismiss()
                     }
-                    .tint(.red)
+                    .tint(.white)
                 }
             }
         }
@@ -323,21 +332,21 @@ struct RestTimerBar: View {
         if let end = restTimer.endDate, end > Date() {
             HStack(spacing: 12) {
                 Image(systemName: "timer")
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.white)
                 Text("Rest")
-                    .font(.appFont(.headline))
+                    .appFont(.headline)
                 Text(timerInterval: Date()...end, countsDown: true)
-                    .font(.appFont(.title3))
+                    .appFont(.title3)
                     .monospacedDigit()
                 Spacer()
                 Button("+15s") { restTimer.add(seconds: 15) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedProminent)
                 Button("Skip") { restTimer.skip() }
                     .buttonStyle(.borderedProminent)
             }
             .tint(.red)
             .padding()
-            .background(.bar)
+            .background(Theme.background)
         }
     }
 }
@@ -346,7 +355,7 @@ struct RestTimerBar: View {
 struct PRBadge: View {
     var body: some View {
         Label("PR", systemImage: "trophy.fill")
-            .font(.appFont(.caption))
+            .appFont(.caption)
             .foregroundStyle(.orange)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)

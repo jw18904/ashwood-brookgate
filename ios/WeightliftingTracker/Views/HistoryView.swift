@@ -9,6 +9,7 @@ struct HistoryView: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 Section {
                     MonthCalendarView(
                         displayedMonth: $displayedMonth,
@@ -34,7 +35,7 @@ struct HistoryView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(entry.displayText)
                                 Text(entry.workoutLabel)
-                                    .font(.appFont(.caption))
+                                    .appFont(.caption)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
@@ -42,7 +43,7 @@ struct HistoryView: View {
                                 PRBadge()
                             }
                             Text(entry.date, style: .time)
-                                .font(.appFont(.caption))
+                                .appFont(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -50,7 +51,10 @@ struct HistoryView: View {
                         offsets.map { entries[$0] }.forEach(logStore.delete)
                     }
                 }
+                            }
+                .listRowBackground(Theme.panel)
             }
+            .themedList()
             .navigationTitle("History")
             .navigationDestination(for: WorkoutSession.self) { session in
                 SessionDetailView(session: session)
@@ -77,7 +81,7 @@ struct MonthCalendarView: View {
 
                 Spacer()
                 Text(displayedMonth.formatted(.dateTime.month(.wide).year()))
-                    .font(.appFont(.headline))
+                    .appFont(.headline)
                 Spacer()
 
                 Button { changeMonth(by: 1) } label: {
@@ -86,12 +90,12 @@ struct MonthCalendarView: View {
                 .accessibilityLabel("Next month")
             }
             .buttonStyle(.borderless)
-            .tint(.red)
+            .tint(.white)
 
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
-                        .font(.appFont(.caption2))
+                        .appFont(.caption2)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(Array(dayCells.enumerated()), id: \.offset) { _, day in
@@ -116,8 +120,9 @@ struct MonthCalendarView: View {
         } label: {
             VStack(spacing: 3) {
                 Text("\(calendar.component(.day, from: day))")
-                    .font(.appFont(.body))
-                    .foregroundStyle(isSelected ? Color.white : (isToday ? Color.red : Color.primary))
+                    .appFont(.body)
+                    .foregroundStyle(Theme.mainText)
+                    .underline(isToday && !isSelected)
                 Circle()
                     .fill(hasLog ? (isSelected ? Color.white : Color.red) : Color.clear)
                     .frame(width: 5, height: 5)

@@ -24,7 +24,7 @@ struct HomeView: View {
                     }
 
                     Text("What are you training today?")
-                        .font(.appFont(.title2))
+                        .appFont(.title2)
                         .multilineTextAlignment(.center)
                         .padding(.top, store.activeSession == nil ? 28 : 0)
 
@@ -42,7 +42,7 @@ struct HomeView: View {
                     if !store.customRoutines.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("My routines")
-                                .font(.appFont(.title3))
+                                .appFont(.title3)
                             ForEach(store.customRoutines) { routine in
                                 NavigationLink(value: HomeRoute.setup(WorkoutDraft(routine: routine))) {
                                     RoutineCard(routine: routine)
@@ -55,7 +55,7 @@ struct HomeView: View {
                                 }
                             }
                             Text("Touch and hold a routine to delete it.")
-                                .font(.appFont(.caption))
+                                .appFont(.caption)
                                 .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -63,6 +63,7 @@ struct HomeView: View {
                 }
                 .padding()
             }
+            .background(Theme.background)
             .navigationTitle("Workout")
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
@@ -98,17 +99,17 @@ struct ResumeWorkoutCard: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Workout in progress")
-                    .font(.appFont(.caption))
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
                 Text(session.name)
-                    .font(.appFont(.headline))
+                    .appFont(.headline)
                 Text("\(session.loggedSets.count) of \(session.plannedSetCount) sets · started \(session.startedAt.formatted(date: .omitted, time: .shortened))")
-                    .font(.appFont(.caption))
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()
             Button("Resume", action: onResume)
-                .font(.appFont(.headline))
+                .appFont(.headline)
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
         }
@@ -125,19 +126,19 @@ struct RoutineCard: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text(routine.name)
-                    .font(.appFont(.headline))
+                    .appFont(.headline)
                 Text(routine.exerciseSummary)
-                    .font(.appFont(.caption))
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             Spacer()
             Image(systemName: "chevron.right")
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.mainText)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16))
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16))
         .contentShape(RoundedRectangle(cornerRadius: 16))
     }
 }
@@ -159,7 +160,7 @@ struct BigButtonLabel: View {
 
     var body: some View {
         Text(title)
-            .font(.appFont(.headline))
+            .appFont(.headline)
             .frame(maxWidth: .infinity)
             .padding()
     }

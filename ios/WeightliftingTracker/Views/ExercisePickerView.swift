@@ -16,6 +16,7 @@ struct ExercisePickerView: View {
 
     var body: some View {
         List {
+            Group {
             ForEach(groups) { muscle in
                 let matches = ExerciseLibrary.exercises(for: muscle).filter { $0.matches(search) }
                 if !matches.isEmpty {
@@ -26,9 +27,12 @@ struct ExercisePickerView: View {
                     }
                 }
             }
+                    }
+            .listRowBackground(Theme.panel)
         }
+        .themedList()
         .searchable(text: $search, prompt: "Search exercises")
-        .font(.appFont(.body))
+        .appFont(.body)
         .navigationTitle("Choose exercises")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -44,7 +48,7 @@ struct ExercisePickerView: View {
                           ? "line.3.horizontal.decrease.circle"
                           : "line.3.horizontal.decrease.circle.fill")
                 }
-                .tint(.red)
+                .tint(.white)
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -59,7 +63,7 @@ struct ExercisePickerView: View {
             .tint(.red)
             .disabled(selectedIDs.isEmpty)
             .padding()
-            .background(.bar)
+            .background(Theme.background)
         }
         .hidesTabBar()
     }
@@ -77,7 +81,7 @@ struct ExercisePickerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(exercise.name)
                     Text(exercise.equipmentSummary)
-                        .font(.appFont(.caption))
+                        .appFont(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()

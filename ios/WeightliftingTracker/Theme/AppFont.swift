@@ -47,29 +47,31 @@ enum AppFont {
     /// navigation bar titles, tab bar labels and segmented controls.
     static func applyToSystemBars() {
         let nav = UINavigationBar.appearance()
-        nav.largeTitleTextAttributes = [.font: uiFont(main, size: 34, textStyle: .largeTitle)]
-        nav.titleTextAttributes = [.font: uiFont(main, size: 17, textStyle: .headline)]
+        nav.largeTitleTextAttributes = [.font: uiFont(main, size: 34, textStyle: .largeTitle), .foregroundColor: Theme.uiMainText]
+        nav.titleTextAttributes = [.font: uiFont(main, size: 17, textStyle: .headline), .foregroundColor: Theme.uiMainText]
 
         let tabFont = uiFont(small, size: 13, textStyle: .caption2)
         let tabItem = UITabBarItem.appearance()
-        tabItem.setTitleTextAttributes([.font: tabFont], for: .normal)
-        tabItem.setTitleTextAttributes([.font: tabFont], for: .selected)
+        let tabAttributes: [NSAttributedString.Key: Any] = [.font: tabFont, .foregroundColor: Theme.uiSmallText]
+        tabItem.setTitleTextAttributes(tabAttributes, for: .normal)
+        tabItem.setTitleTextAttributes(tabAttributes, for: .selected)
 
         let tabAppearance = UITabBarAppearance()
         tabAppearance.configureWithDefaultBackground()
         for layout in [tabAppearance.stackedLayoutAppearance,
                        tabAppearance.inlineLayoutAppearance,
                        tabAppearance.compactInlineLayoutAppearance] {
-            layout.normal.titleTextAttributes = [.font: tabFont]
-            layout.selected.titleTextAttributes = [.font: tabFont]
+            layout.normal.titleTextAttributes = tabAttributes
+            layout.selected.titleTextAttributes = tabAttributes
         }
         UITabBar.appearance().standardAppearance = tabAppearance
         UITabBar.appearance().scrollEdgeAppearance = tabAppearance
 
         let segmentedFont = uiFont(small, size: 15, textStyle: .footnote)
         let segmented = UISegmentedControl.appearance()
-        segmented.setTitleTextAttributes([.font: segmentedFont], for: .normal)
-        segmented.setTitleTextAttributes([.font: segmentedFont], for: .selected)
+        let segmentedAttributes: [NSAttributedString.Key: Any] = [.font: segmentedFont, .foregroundColor: Theme.uiSmallText]
+        segmented.setTitleTextAttributes(segmentedAttributes, for: .normal)
+        segmented.setTitleTextAttributes(segmentedAttributes, for: .selected)
     }
     #endif
 }

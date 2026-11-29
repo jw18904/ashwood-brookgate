@@ -8,22 +8,22 @@ struct SessionSummaryRow: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(session.name)
-                    .font(.appFont(.headline))
+                    .appFont(.headline)
                 if session.isActive {
                     Text("In progress")
-                        .font(.appFont(.caption))
+                        .appFont(.caption)
                         .foregroundStyle(.red)
                 }
                 Spacer()
                 Text(session.startedAt, style: .time)
-                    .font(.appFont(.caption))
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
             }
             Text(session.statsSummary)
-                .font(.appFont(.caption))
+                .appFont(.caption)
                 .foregroundStyle(.secondary)
             Text(session.loggedExerciseNames.joined(separator: " · "))
-                .font(.appFont(.caption))
+                .appFont(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
         }
@@ -41,6 +41,7 @@ struct SessionDetailView: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 LabeledContent("Started", value: session.startedAt.formatted(date: .abbreviated, time: .shortened))
                 LabeledContent("Duration", value: SetFormat.duration(session.duration))
@@ -51,7 +52,7 @@ struct SessionDetailView: View {
                 }
             } footer: {
                 Text("Volume is reps × weight added up across every set.")
-                    .font(.appFont(.footnote))
+                    .appFont(.footnote)
             }
 
             ForEach(session.loggedExerciseNames, id: \.self) { name in
@@ -73,12 +74,15 @@ struct SessionDetailView: View {
                     }
                 } header: {
                     Text(name)
-                        .font(.appFont(.headline))
+                        .appFont(.headline)
                         .foregroundStyle(.primary)
                         .textCase(nil)
                 }
             }
+                    }
+            .listRowBackground(Theme.panel)
         }
+        .themedList()
         .navigationTitle(session.name)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -89,7 +93,7 @@ struct SessionDetailView: View {
                 } label: {
                     Label("More", systemImage: "ellipsis")
                 }
-                .tint(.red)
+                .tint(.white)
             }
         }
         .confirmationDialog("Delete this workout?", isPresented: $confirmingDelete, titleVisibility: .visible) {

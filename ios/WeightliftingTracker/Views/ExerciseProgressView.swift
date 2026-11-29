@@ -28,6 +28,7 @@ struct ExerciseProgressView: View {
         let shownMetric = metric ?? (hasWeight ? .topWeight : .reps)
 
         List {
+            Group {
             if points.isEmpty {
                 ContentUnavailableView(
                     "No sets logged yet",
@@ -66,7 +67,7 @@ struct ExerciseProgressView: View {
                 } footer: {
                     if shownMetric == .oneRepMax {
                         Text("Estimated from your best set each day (Epley formula): the most you could likely lift for a single rep.")
-                            .font(.appFont(.footnote))
+                            .appFont(.footnote)
                     }
                 }
 
@@ -76,7 +77,10 @@ struct ExerciseProgressView: View {
                     }
                 }
             }
+                    }
+            .listRowBackground(Theme.panel)
         }
+        .themedList()
         .navigationTitle(exerciseName)
     }
 
@@ -85,7 +89,7 @@ struct ExerciseProgressView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(value)
                 Text(date.formatted(.dateTime.day().month().year()))
-                    .font(.appFont(.caption))
+                    .appFont(.caption)
                     .foregroundStyle(.secondary)
             }
         } label: {

@@ -28,6 +28,7 @@ struct WorkoutSetupView: View {
 
     var body: some View {
         List {
+            Group {
             ForEach($items) { $item in
                 Section {
                     Stepper(value: $item.sets, in: 1...10) {
@@ -50,13 +51,13 @@ struct WorkoutSetupView: View {
                     }
                 } header: {
                     Text(item.exerciseName)
-                        .font(.appFont(.headline))
+                        .appFont(.headline)
                         .foregroundStyle(.primary)
                         .textCase(nil)
                 } footer: {
                     if let lastTime = store.lastTimeText(for: item.exerciseName) {
                         Text(lastTime)
-                            .font(.appFont(.footnote))
+                            .appFont(.footnote)
                     }
                 }
             }
@@ -68,12 +69,15 @@ struct WorkoutSetupView: View {
                 } label: {
                     Label("Add exercises", systemImage: "plus.circle")
                 }
-                .tint(.red)
+                .tint(.white)
             } footer: {
                 Text("Leave the weight at 0 for bodyweight. Swipe left on an exercise to remove it.")
-                    .font(.appFont(.footnote))
+                    .appFont(.footnote)
             }
+                    }
+            .listRowBackground(Theme.panel)
         }
+        .themedList()
         .navigationTitle(routine?.name ?? "Sets & weights")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -86,7 +90,7 @@ struct WorkoutSetupView: View {
                         showingNameAlert = true
                     }
                 }
-                .tint(.red)
+                .tint(.white)
                 .disabled(items.isEmpty || justSaved)
             }
         }
@@ -139,7 +143,7 @@ struct WorkoutSetupView: View {
             .tint(.red)
             .disabled(items.isEmpty)
             .padding()
-            .background(.bar)
+            .background(Theme.background)
         }
         .hidesTabBar()
     }
