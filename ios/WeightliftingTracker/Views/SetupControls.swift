@@ -82,30 +82,78 @@ struct SetupTile<Content: View>: View {
     }
 }
 
-/// − value +, with the number centred between the buttons.
+/// − value +, with the number centred between the buttons. Tap the number to type one
+/// on the keypad instead; it's kept within the range when the keypad closes.
 struct NumberStepper: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
+
+    @State private var typed = ""
+    @FocusState private var typing: Bool
+
+    private let numberFont = Font.custom(AppFont.main, size: 30, relativeTo: .title)
 
     var body: some View {
         HStack(spacing: 4) {
             StepButton(systemImage: "minus", enabled: value > range.lowerBound) {
                 change(to: value - step)
             }
-            Text("\(value)")
-                .font(.custom(AppFont.main, size: 30, relativeTo: .title))
-                .foregroundStyle(Theme.mainText)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .contentTransition(.numericText(value: Double(value)))
-                .frame(maxWidth: .infinity)
+            ZStack {
+                // The keypad field: empty with the current value as a faded hint, so typing replaces it.
+                TextField("", text: $typed, prompt: Text("\(value)").foregroundStyle(.white.opacity(0.5)))
+                    .font(numberFont)
+                    .foregroundStyle(Theme.mainText)
+                    .multilineTextAlignment(.center)
+                    .monospacedDigit()
+                    .focused($typing)
+                    #if os(iOS)
+                    .keyboardType(.numberPad)
+                    #endif
+                    .opacity(typing ? 1 : 0)
+                    .onChange(of: typed) { _, new in
+                        let digits = String(new.filter(\.isNumber).prefix(3))
+                        if digits != new { typed = digits }
+                    }
+
+                Text("\(value)")
+                    .font(numberFont)
+                    .foregroundStyle(Theme.mainText)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .contentTransition(.numericText(value: Double(value)))
+                    .opacity(typing ? 0 : 1)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .contentShape(Rectangle())
+                    .onTapGesture { typing = true }
+                    .allowsHitTesting(!typing)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Double-tap to type a number")
+            }
+            .frame(maxWidth: .infinity)
             StepButton(systemImage: "plus", enabled: value < range.upperBound) {
                 change(to: value + step)
             }
         }
         .sensoryFeedback(.selection, trigger: value)
+        .onChange(of: typing) { _, isTyping in
+            if isTyping {
+                typed = ""
+            } else {
+                if let number = Int(typed) { change(to: number) }
+                typed = ""
+            }
+        }
+        .toolbar {
+            if typing {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { typing = false }
+                        .tint(.black)
+                }
+            }
+        }
     }
 
     private func change(to newValue: Int) {
@@ -157,6 +205,7 @@ struct WeightStepper: View {
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
+            .onTapGesture { focus.wrappedValue = true }
             StepButton(systemImage: "plus", enabled: true) {
                 change(by: Self.step)
             }
