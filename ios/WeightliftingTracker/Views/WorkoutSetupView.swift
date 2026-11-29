@@ -67,10 +67,13 @@ struct WorkoutSetupView: View {
         .listSectionSpacing(.compact)
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { weightFocused = false }
-                    .tint(.black)
+            // Only for the weight fields, not the routine name pop-up's keyboard.
+            if weightFocused {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { weightFocused = false }
+                        .tint(.black)
+                }
             }
         }
         .navigationTitle(routine?.name ?? draft.name)
@@ -82,23 +85,30 @@ struct WorkoutSetupView: View {
                         flashSaved()
                     } else {
                         routineName = ""
-                        showingNameAlert = true
+                        withoutAnimation { showingNameAlert = true }
                     }
                 }
                 .tint(.white)
                 .disabled(items.isEmpty || justSaved)
             }
         }
-        .alert("Save as routine", isPresented: $showingNameAlert) {
-            TextField("Name, e.g. Upper body", text: $routineName)
-            Button("Save") {
-                let name = routineName.trimmingCharacters(in: .whitespaces)
-                routine = store.saveRoutine(name: name.isEmpty ? "My routine" : name, items: plan)
-                flashSaved()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Saved routines appear on the home screen so you can start them again with one tap.")
+        .fullScreenCover(isPresented: $showingNameAlert) {
+            ConfirmPopup(
+                title: "Save as routine",
+                message: "Saved routines appear on the home screen so you can start them again with one tap.",
+                field: ("Name, e.g. Upper body", $routineName),
+                confirmTitle: "Save",
+                confirmIsDestructive: false,
+                cancelTitle: "Cancel",
+                onConfirm: {
+                    let name = routineName.trimmingCharacters(in: .whitespaces)
+                    routine = store.saveRoutine(name: name.isEmpty ? "My routine" : name, items: plan)
+                    withoutAnimation { showingNameAlert = false }
+                    flashSaved()
+                },
+                onResume: { withoutAnimation { showingNameAlert = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
         .fullScreenCover(isPresented: $showingActiveAlert) {
             ConfirmPopup(
@@ -161,13 +171,6 @@ struct WorkoutSetupView: View {
                 items[index].weightText = SetFormat.editable(kg)
             }
         }
-    }
-
-    /// Shows or hides the pop-up in place over a blur, without the sheet's slide.
-    private func withoutAnimation(_ change: () -> Void) {
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction, change)
     }
 
     private func start() {

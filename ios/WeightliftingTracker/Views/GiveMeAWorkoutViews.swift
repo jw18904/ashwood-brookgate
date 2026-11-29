@@ -215,7 +215,7 @@ struct DurationChoiceView: View {
                 if let draft = WorkoutGenerator.generate(split: split, kits: Set(kits), minutes: minutes, store: store) {
                     onGenerate(draft)
                 } else {
-                    nothingFits = true
+                    withoutAnimation { nothingFits = true }
                 }
             } label: {
                 BigButtonLabel(title: "Generate workout", color: .black)
@@ -224,10 +224,14 @@ struct DurationChoiceView: View {
             .padding()
             .background(Theme.background)
         }
-        .alert("No exercises available", isPresented: $nothingFits) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("There aren't any \(split.title.lowercased()) exercises for that equipment. Try adding more equipment.")
+        .fullScreenCover(isPresented: $nothingFits) {
+            ConfirmPopup(
+                title: "No exercises available",
+                message: "There aren't any \(split.title.lowercased()) exercises for that equipment. Try adding more equipment.",
+                cancelTitle: "OK",
+                onResume: { withoutAnimation { nothingFits = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
         .hidesTabBar()
     }

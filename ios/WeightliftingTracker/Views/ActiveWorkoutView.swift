@@ -284,13 +284,6 @@ struct ActiveWorkoutView: View {
         return "You've only logged \(loggedCount) of \(plannedCount) sets."
     }
 
-    /// Shows or hides a pop-up without the sheet's slide, so it appears in place over a blur.
-    private func withoutAnimation(_ change: () -> Void) {
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction, change)
-    }
-
     private func finish() {
         restTimer.skip()
         store.finish(session)
@@ -330,86 +323,6 @@ struct GlowOutline: View {
                 outline.shadow(color: .white.opacity(bright ? 0.9 : 0.25), radius: bright ? 12 : 3)
             } animation: { _ in .easeInOut(duration: 1.6) }
             .allowsHitTesting(false)
-    }
-}
-
-/// A question over a blurred screen ("Finish workout?", "Discard workout?", "Workout in progress"):
-/// the red action on the left, the safe choice in solid black on the right.
-/// Present it with .fullScreenCover and .presentationBackground(.ultraThinMaterial).
-struct ConfirmPopup: View {
-    let title: String
-    let message: String
-    let confirmTitle: String
-    var cancelTitle = "Resume"
-    let onConfirm: () -> Void
-    let onResume: () -> Void
-
-    @State private var shown = false
-
-    var body: some View {
-        ZStack {
-            Color.black.opacity(shown ? 0.2 : 0)
-                .ignoresSafeArea()
-                .onTapGesture(perform: onResume)
-
-            VStack(spacing: 10) {
-                Text(title)
-                    .font(.custom(AppFont.main, size: 28, relativeTo: .title))
-                    .foregroundStyle(.black)
-                Text(message)
-                    .font(.custom(AppFont.small, size: 21, relativeTo: .body))
-                    .foregroundStyle(.black.opacity(0.75))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: 10) {
-                    Button(action: onConfirm) {
-                        Text(confirmTitle)
-                            .font(.appFont(.headline))
-                            .foregroundStyle(.red)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 15)
-                            .background(Capsule().fill(Color.red.opacity(0.1)))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(PopupButtonStyle())
-
-                    Button(action: onResume) {
-                        Text(cancelTitle)
-                            .font(.appFont(.headline))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 15)
-                            .background(Capsule().fill(.black))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(PopupButtonStyle())
-                }
-                .padding(.top, 12)
-            }
-            .padding(.horizontal, 22)
-            .padding(.top, 28)
-            .padding(.bottom, 22)
-            .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(.white))
-            .shadow(color: .black.opacity(0.25), radius: 30, y: 12)
-            .padding(.horizontal, 28)
-            .scaleEffect(shown ? 1 : 0.85)
-            .opacity(shown ? 1 : 0)
-        }
-        .onAppear {
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) { shown = true }
-        }
-        .sensoryFeedback(.warning, trigger: shown)
-    }
-}
-
-/// Shrinks slightly while pressed.
-struct PopupButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

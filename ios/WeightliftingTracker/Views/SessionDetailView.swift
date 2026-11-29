@@ -88,7 +88,7 @@ struct SessionDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button("Delete workout", systemImage: "trash", role: .destructive) {
-                        confirmingDelete = true
+                        withoutAnimation { confirmingDelete = true }
                     }
                 } label: {
                     Label("More", systemImage: "ellipsis")
@@ -96,13 +96,20 @@ struct SessionDetailView: View {
                 .tint(.white)
             }
         }
-        .confirmationDialog("Delete this workout?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-            Button("Delete workout", role: .destructive) {
-                store.delete(session)
-                dismiss()
-            }
-        } message: {
-            Text("This deletes the workout and every set logged in it.")
+        .fullScreenCover(isPresented: $confirmingDelete) {
+            ConfirmPopup(
+                title: "Delete this workout?",
+                message: "This deletes the workout and every set logged in it.",
+                confirmTitle: "Delete",
+                cancelTitle: "Keep",
+                onConfirm: {
+                    withoutAnimation { confirmingDelete = false }
+                    store.delete(session)
+                    dismiss()
+                },
+                onResume: { withoutAnimation { confirmingDelete = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
     }
 }
