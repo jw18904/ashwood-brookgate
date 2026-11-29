@@ -39,7 +39,7 @@ enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Hashable {
 
 enum Equipment: String, Codable, CaseIterable, Identifiable, Hashable {
     case barbell, dumbbell, kettlebell, ezBar, trapBar, cable, machine
-    case smithMachine, bench, plate, landmine, pullUpBar, dipStation
+    case smithMachine, bench, plate, landmine, pullUpBar, dipStation, resistanceBand
 
     var id: String { rawValue }
 
@@ -52,6 +52,7 @@ enum Equipment: String, Codable, CaseIterable, Identifiable, Hashable {
         case .dipStation: return "Dip Station"
         case .cable: return "Cable Machine"
         case .plate: return "Weight Plate"
+        case .resistanceBand: return "Resistance Band"
         default: return rawValue.capitalized
         }
     }
@@ -68,8 +69,9 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
     let equipment: [Equipment]
     let instructions: String
 
+    /// "Barbell · Bench", or "Bodyweight" when no equipment is needed.
     var equipmentSummary: String {
-        equipment.map(\.title).joined(separator: " · ")
+        equipment.isEmpty ? "Bodyweight" : equipment.map(\.title).joined(separator: " · ")
     }
 
     func matches(_ query: String) -> Bool {
@@ -80,6 +82,7 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
             || primaryMuscle.title.localizedCaseInsensitiveContains(q)
             || secondaryMuscles.contains { $0.title.localizedCaseInsensitiveContains(q) }
             || equipment.contains { $0.title.localizedCaseInsensitiveContains(q) }
+            || (equipment.isEmpty && "Bodyweight".localizedCaseInsensitiveContains(q))
     }
 }
 

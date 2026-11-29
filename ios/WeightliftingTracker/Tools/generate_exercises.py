@@ -12,7 +12,8 @@ MAJOR = ["chest", "back", "shoulders", "biceps", "triceps",
          "quads", "hamstrings", "glutes", "calves", "core"]
 MUSCLES = set(MAJOR) | {"forearms", "traps", "lowerBack", "adductors"}
 EQUIPMENT = {"barbell", "dumbbell", "kettlebell", "ezBar", "trapBar", "cable", "machine",
-             "smithMachine", "bench", "plate", "landmine", "pullUpBar", "dipStation"}
+             "smithMachine", "bench", "plate", "landmine", "pullUpBar", "dipStation",
+             "resistanceBand"}
 
 # The 7 groups used to choose and browse exercises. An exercise's group comes from its
 # primary muscle; forearms aren't in a group (and are never a primary muscle).
@@ -445,6 +446,132 @@ LIBRARY = {
 }
 
 
+# Bodyweight and resistance-band exercises, so "Give me a workout" has options when the user has
+# only bands or no equipment. Empty equipment means bodyweight only.
+EXTRA = {
+    "chest": [
+        ("Push-Up", [], ["triceps", "shoulders", "core"],
+         "Start in a high plank with hands slightly wider than your shoulders. Lower your chest to just above the floor keeping your body in a straight line, then push back up."),
+        ("Incline Push-Up", [], ["triceps", "shoulders"],
+         "Place your hands on a sturdy raised surface such as a step or sofa arm. Keeping your body straight, lower your chest to the edge, then push back up. Easier than a floor push-up."),
+        ("Decline Push-Up", [], ["shoulders", "triceps", "core"],
+         "Put your feet on a raised surface and your hands on the floor. Lower your chest towards the floor, then press back up. Works the upper chest harder."),
+        ("Resistance Band Chest Press", ["resistanceBand"], ["triceps", "shoulders"],
+         "Wrap the band around your upper back and hold an end in each hand at chest height. Press your hands straight forward until your arms are straight, then return slowly."),
+        ("Resistance Band Chest Fly", ["resistanceBand"], ["shoulders"],
+         "Anchor the band behind you at chest height. With arms out wide and soft elbows, bring your hands together in front of your chest, then open back out."),
+    ],
+    "shoulders": [
+        ("Pike Push-Up", [], ["triceps", "core"],
+         "From a push-up position, walk your feet in and lift your hips so your body forms an upside-down V. Bend your elbows to lower the top of your head towards the floor, then press back up."),
+        ("Plank to Downward Dog", [], ["core", "chest"],
+         "From a high plank, push your hips up and back into an upside-down V, pressing your chest towards your thighs. Hold briefly, then return to the plank."),
+        ("Resistance Band Overhead Press", ["resistanceBand"], ["triceps"],
+         "Stand on the middle of the band holding an end in each hand at shoulder height. Press your hands overhead until your arms are straight, then lower slowly."),
+        ("Resistance Band Lateral Raise", ["resistanceBand"], ["traps"],
+         "Stand on the band holding an end in each hand at your sides. Raise your arms out to shoulder height with a slight elbow bend, then lower slowly."),
+        ("Resistance Band Pull-Apart", ["resistanceBand"], ["back", "traps"],
+         "Hold the band in front of you at shoulder height with straight arms. Pull your hands apart until the band touches your chest, squeezing your shoulder blades, then return."),
+    ],
+    "triceps": [
+        ("Chair Dip", [], ["chest", "shoulders"],
+         "Sit on the edge of a sturdy chair with your hands beside your hips. Slide off and lower yourself by bending your elbows to about 90°, then press back up."),
+        ("Diamond Push-Up", [], ["chest", "shoulders"],
+         "Make a diamond shape with your thumbs and index fingers under your chest. Lower your chest to your hands keeping your elbows close, then push back up."),
+        ("Resistance Band Triceps Pushdown", ["resistanceBand"], [],
+         "Anchor the band high, for example over a door. Holding the ends with your elbows at your sides, push down until your arms are straight, then return slowly."),
+        ("Resistance Band Overhead Triceps Extension", ["resistanceBand"], [],
+         "Stand on one end of the band and hold the other behind your head with both hands. Straighten your arms overhead, then bend your elbows to lower behind your head."),
+    ],
+    "biceps": [
+        ("Resistance Band Curl", ["resistanceBand"], ["forearms"],
+         "Stand on the middle of the band holding an end in each hand, palms forward. Curl your hands up to your shoulders keeping your elbows by your sides, then lower slowly."),
+        ("Resistance Band Hammer Curl", ["resistanceBand"], ["forearms"],
+         "Stand on the band holding the ends with palms facing in. Curl up to your shoulders, then lower slowly."),
+        ("Towel Isometric Curl", [], ["forearms"],
+         "Sit and loop a towel under one foot, holding the ends with both hands, palms up. Curl against the resistance of your leg and hold for 10 to 20 seconds per rep."),
+        ("Doorframe Biceps Row", [], ["back", "forearms"],
+         "Hold a doorframe with an underhand grip and lean back with straight arms. Pull yourself towards the frame by bending your elbows, then lower back."),
+    ],
+    "back": [
+        ("Table Inverted Row", [], ["biceps", "core"],
+         "Lie under a sturdy table and grip its edge with hands shoulder-width apart. Keeping your body straight, pull your chest up to the table, then lower."),
+        ("Superman Hold", [], ["glutes", "lowerBack"],
+         "Lie face down with your arms stretched forward. Lift your arms, chest and legs off the floor, hold for a few seconds, then lower."),
+        ("Prone Y-T-W Raise", [], ["shoulders", "traps"],
+         "Lie face down. Lift your arms in a Y shape, then a T, then a W, squeezing your shoulder blades each time. That's one rep."),
+        ("Resistance Band Seated Row", ["resistanceBand"], ["biceps"],
+         "Sit with your legs straight and loop the band around your feet. Pull the ends towards your stomach, squeezing your shoulder blades, then extend your arms."),
+        ("Resistance Band Lat Pulldown", ["resistanceBand"], ["biceps"],
+         "Anchor the band high above you. Kneel or sit and pull the ends down to your upper chest leading with your elbows, then let them rise slowly."),
+        ("Resistance Band Bent-Over Row", ["resistanceBand"], ["biceps", "lowerBack"],
+         "Stand on the band and hinge forward with a flat back. Row the ends up to your lower ribs, then lower."),
+    ],
+    "quads": [
+        ("Bodyweight Squat", [], ["glutes", "hamstrings"],
+         "Stand with feet shoulder-width apart. Sit down between your hips until your thighs are at least parallel, keeping your chest up, then stand back up."),
+        ("Bodyweight Lunge", [], ["glutes", "hamstrings"],
+         "Step forward and lower until both knees are at about 90°. Push back to standing and alternate legs."),
+        ("Jump Squat", [], ["glutes", "calves"],
+         "Squat down, then jump up explosively. Land softly and go straight into the next squat."),
+        ("Wall Sit", [], ["glutes"],
+         "Lean your back against a wall and slide down until your knees are at 90°. Hold for 30 to 60 seconds per rep."),
+        ("Step-Up", [], ["glutes"],
+         "Step onto a sturdy step or low chair with one foot and drive up to stand on it. Step down with control and switch legs."),
+        ("Resistance Band Squat", ["resistanceBand"], ["glutes"],
+         "Stand on the band with the ends held at your shoulders. Squat down to at least parallel, then drive back up against the band."),
+    ],
+    "hamstrings": [
+        ("Sliding Leg Curl", [], ["glutes", "calves"],
+         "Lie on your back with your heels on a towel on a smooth floor. Lift your hips, then slide your heels in towards you and back out, keeping your hips up."),
+        ("Bodyweight Single-Leg Romanian Deadlift", [], ["glutes", "core"],
+         "Balance on one leg and hinge forward while your other leg extends behind you, reaching your hands towards the floor. Return to standing and switch sides."),
+        ("Resistance Band Romanian Deadlift", ["resistanceBand"], ["glutes", "lowerBack"],
+         "Stand on the band holding the ends. With soft knees, hinge at the hips to lower your hands down your shins, then drive your hips forward to stand."),
+        ("Resistance Band Good Morning", ["resistanceBand"], ["glutes", "lowerBack"],
+         "Stand on the band with the loop around the back of your shoulders. Hinge forward with a flat back, then return upright."),
+    ],
+    "glutes": [
+        ("Glute Bridge", [], ["hamstrings"],
+         "Lie on your back with knees bent and feet flat. Drive through your heels to lift your hips until your body is straight from shoulders to knees, then lower."),
+        ("Single-Leg Glute Bridge", [], ["hamstrings"],
+         "Lie on your back with one foot planted and the other leg raised. Lift your hips by driving through the planted heel, then lower. Switch sides."),
+        ("Donkey Kick", [], ["hamstrings", "core"],
+         "On hands and knees, lift one bent leg up behind you until your thigh is in line with your body, then lower. Switch sides."),
+        ("Resistance Band Lateral Walk", ["resistanceBand"], ["adductors"],
+         "Place a loop band above your knees and squat slightly. Take small steps sideways, keeping tension in the band, then walk back the other way."),
+        ("Resistance Band Glute Kickback", ["resistanceBand"], ["hamstrings"],
+         "On hands and knees with a band looped around your feet, kick one leg back and up, squeezing your glute, then return. Switch sides."),
+    ],
+    "calves": [
+        ("Bodyweight Calf Raise", [], [],
+         "Stand on the edge of a step with your heels hanging off. Lower your heels, then rise onto your toes as high as you can."),
+        ("Single-Leg Bodyweight Calf Raise", [], [],
+         "Stand on one foot on the edge of a step. Lower your heel to a stretch, then rise up. Switch sides."),
+        ("Resistance Band Calf Press", ["resistanceBand"], [],
+         "Sit with your legs straight and loop the band around the ball of one foot. Point your toes against the band, then return slowly. Switch sides."),
+    ],
+    "core": [
+        ("Plank", [], ["shoulders"],
+         "Hold a straight line from head to heels on your forearms and toes, with your stomach braced. Hold for 30 to 60 seconds per rep."),
+        ("Crunch", [], [],
+         "Lie on your back with knees bent. Curl your shoulders off the floor towards your knees, then lower slowly."),
+        ("Bicycle Crunch", [], [],
+         "Lie on your back with your hands by your head. Bring one elbow towards the opposite knee while straightening the other leg, then switch sides in a pedalling motion."),
+        ("Mountain Climber", [], ["shoulders", "quads"],
+         "From a high plank, drive your knees towards your chest one at a time, quickly, keeping your hips low."),
+        ("Lying Leg Raise", [], [],
+         "Lie on your back with your legs straight. Raise your legs to vertical keeping your lower back pressed down, then lower slowly."),
+        ("Side Plank", [], ["shoulders", "glutes"],
+         "Lie on your side and lift your hips so your body is straight, supported on one forearm. Hold, then switch sides."),
+        ("Dead Bug", [], [],
+         "Lie on your back with arms up and knees bent at 90°. Lower the opposite arm and leg towards the floor keeping your back flat, then switch."),
+        ("Resistance Band Pallof Press", ["resistanceBand"], ["shoulders"],
+         "Anchor the band at chest height and stand side-on to it. Press the band straight out from your chest, resist it pulling you round, then bring it back."),
+    ],
+}
+
+
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -455,7 +582,7 @@ def main() -> None:
     for muscle in MAJOR:
         entries = LIBRARY[muscle]
         assert len(entries) == 20, f"{muscle} has {len(entries)} exercises, expected 20"
-        for name, equipment, secondary, instructions in entries:
+        for name, equipment, secondary, instructions in entries + EXTRA.get(muscle, []):
             ident = slug(name)
             assert ident not in seen, f"duplicate exercise: {name}"
             seen.add(ident)

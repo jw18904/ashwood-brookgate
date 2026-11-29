@@ -1,0 +1,189 @@
+import Foundation
+
+/// Push, pull and legs: how the 7 muscle groups are tagged for "Give me a workout".
+enum TrainingSplit: String, CaseIterable, Identifiable, Hashable {
+    case push, pull, legs
+
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+
+    /// The muscle groups in this split, and how much each counts towards the split's readiness
+    /// (and its share of a generated workout).
+    var groupWeights: [(group: MuscleGroup, weight: Double)] {
+        switch self {
+        case .push: return [(.chest, 0.4), (.shoulders, 0.3), (.triceps, 0.3)]
+        case .pull: return [(.back, 0.6), (.biceps, 0.4)]
+        case .legs: return [(.legs, 0.8), (.abs, 0.2)]
+        }
+    }
+}
+
+extension MuscleGroup {
+    /// The push / pull / legs tag for this group.
+    var split: TrainingSplit {
+        switch self {
+        case .chest, .shoulders, .triceps: return .push
+        case .back, .biceps: return .pull
+        case .legs, .abs: return .legs
+        }
+    }
+}
+
+/// How recovered each muscle group is, from 0 (just trained) to 1 (fully ready).
+enum Readiness {
+    /// A muscle group trained as the main target is fully ready again after 4 days.
+    static let recoveryHours = 96.0
+
+    @MainActor
+    static func byGroup(store: WorkoutLogStore, now: Date = Date()) -> [MuscleGroup: Double] {
+        var readiness = Dictionary(uniqueKeysWithValues: MuscleGroup.allCases.map { ($0, 1.0) })
+        let since = now.addingTimeInterval(-recoveryHours * 3600)
+        for log in store.logs where log.date > since {
+            let recovered = min(1, max(0, now.timeIntervalSince(log.date) / 3600 / recoveryHours))
+            var primary: Set<MuscleGroup> = []
+            var secondary: Set<MuscleGroup> = []
+            if let exercise = ExerciseLibrary.exercise(named: log.exerciseName) {
+                primary = [exercise.muscleGroup]
+                secondary = Set(exercise.secondaryMuscles.compactMap(\.group)).subtracting(primary)
+            } else if let split = TrainingSplit(rawValue: log.workoutTypeRaw) {
+                // Entries from before the exercise library were tagged push, pull or legs.
+                primary = Set(split.groupWeights.map(\.group))
+            }
+            for group in primary {
+                readiness[group] = min(readiness[group] ?? 1, recovered)
+            }
+            // Working a muscle as a helper only tires it half as much.
+            for group in secondary {
+                readiness[group] = min(readiness[group] ?? 1, 0.5 + recovered / 2)
+            }
+        }
+        return readiness
+    }
+
+    /// Weighted average readiness of the split's muscle groups.
+    static func of(_ split: TrainingSplit, groups: [MuscleGroup: Double]) -> Double {
+        let weights = split.groupWeights
+        let total = weights.reduce(0) { $0 + $1.weight }
+        return weights.reduce(0) { $0 + $1.weight * (groups[$1.group] ?? 1) } / total
+    }
+
+    /// The readiest split (ties go to push, then pull, then legs).
+    static func recommended(groups: [MuscleGroup: Double]) -> TrainingSplit {
+        TrainingSplit.allCases.max { of($0, groups: groups) < of($1, groups: groups) - 0.0001 } ?? .push
+    }
+
+    static func percent(_ value: Double) -> String {
+        "\(Int((value * 100).rounded()))%"
+    }
+}
+
+/// What the user has to train with.
+enum EquipmentKit: String, CaseIterable, Identifiable, Hashable {
+    case barbell, dumbbells, bands, nothing
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .barbell: return "Barbell"
+        case .dumbbells: return "Dumbbells"
+        case .bands: return "Resistance bands"
+        case .nothing: return "Nothing"
+        }
+    }
+
+    /// Library equipment this covers (a bench is assumed alongside a barbell or dumbbells).
+    var covers: Set<Equipment> {
+        switch self {
+        case .barbell: return [.barbell, .ezBar, .plate, .bench]
+        case .dumbbells: return [.dumbbell, .bench]
+        case .bands: return [.resistanceBand]
+        case .nothing: return []
+        }
+    }
+}
+
+/// Builds a random workout for a split, the user's equipment and the time they have.
+enum WorkoutGenerator {
+    static let minutesPerSet = 2
+    static let setsPerExercise = 3
+
+    static func exerciseCount(minutes: Int) -> Int {
+        max(1, minutes / (minutesPerSet * setsPerExercise))
+    }
+
+    /// Exercises in a group that can be done with the chosen equipment (bodyweight ones always can).
+    static func available(in group: MuscleGroup, kits: Set<EquipmentKit>) -> [LibraryExercise] {
+        let covered = kits.reduce(into: Set<Equipment>()) { $0.formUnion($1.covers) }
+        return ExerciseLibrary.exercises(in: group).filter { Set($0.equipment).isSubset(of: covered) }
+    }
+
+    /// nil when no exercise in the split fits the equipment.
+    @MainActor
+    static func generate(split: TrainingSplit, kits: Set<EquipmentKit>, minutes: Int,
+                         store: WorkoutLogStore, now: Date = Date()) -> WorkoutDraft? {
+        var rng = SystemRandomNumberGenerator()
+        let readiness = Readiness.byGroup(store: store, now: now)
+
+        var pools: [MuscleGroup: [LibraryExercise]] = [:]
+        for (group, _) in split.groupWeights {
+            pools[group] = interleaved(available(in: group, kits: kits).shuffled(using: &rng))
+        }
+        let total = pools.values.reduce(0) { $0 + $1.count }
+        guard total > 0 else { return nil }
+
+        // Share the exercises between the split's groups by weight, giving readier groups more.
+        let shares = split.groupWeights.map { (group: $0.group, share: $0.weight * max(readiness[$0.group] ?? 1, 0.15)) }
+        let allocation = allocate(min(exerciseCount(minutes: minutes), total), shares: shares,
+                                  limits: pools.mapValues(\.count))
+
+        var items: [PlanItem] = []
+        for (group, _) in split.groupWeights {
+            for exercise in (pools[group] ?? []).prefix(allocation[group] ?? 0) {
+                let light = exercise.equipment.allSatisfy { $0 == .resistanceBand }
+                items.append(PlanItem(exerciseName: exercise.name, sets: setsPerExercise,
+                                      reps: light ? 12 : 10,
+                                      weightKg: store.lastPerformance(of: exercise.name).compactMap(\.weightKg).max()))
+            }
+        }
+        return WorkoutDraft(name: "\(split.title) workout", items: items)
+    }
+
+    /// Proportional allocation (D'Hondt): each exercise goes to the group with the highest
+    /// share ÷ (exercises it already has + 1), skipping groups that have run out of exercises.
+    private static func allocate(_ count: Int, shares: [(group: MuscleGroup, share: Double)],
+                                 limits: [MuscleGroup: Int]) -> [MuscleGroup: Int] {
+        var result: [MuscleGroup: Int] = [:]
+        for _ in 0..<count {
+            let open = shares.filter { (result[$0.group] ?? 0) < (limits[$0.group] ?? 0) }
+            guard let next = open.max(by: {
+                $0.share / Double((result[$0.group] ?? 0) + 1) < $1.share / Double((result[$1.group] ?? 0) + 1)
+            }) else { break }
+            result[next.group, default: 0] += 1
+        }
+        return result
+    }
+
+    /// Reorders exercises to alternate between primary muscles (e.g. quads, hamstrings, glutes, calves).
+    private static func interleaved(_ exercises: [LibraryExercise]) -> [LibraryExercise] {
+        var buckets: [[LibraryExercise]] = []
+        var index: [Muscle: Int] = [:]
+        for exercise in exercises {
+            if let i = index[exercise.primaryMuscle] {
+                buckets[i].append(exercise)
+            } else {
+                index[exercise.primaryMuscle] = buckets.count
+                buckets.append([exercise])
+            }
+        }
+        var out: [LibraryExercise] = []
+        var round = 0
+        while out.count < exercises.count {
+            for bucket in buckets where round < bucket.count {
+                out.append(bucket[round])
+            }
+            round += 1
+        }
+        return out
+    }
+}

@@ -2,7 +2,9 @@ import SwiftUI
 
 /// Screens reachable from the Workout tab.
 enum HomeRoute: Hashable {
-    case pushPullLegs
+    case chooseSplit
+    case chooseEquipment(TrainingSplit)
+    case chooseDuration(TrainingSplit, [EquipmentKit])
     case chooseMuscles
     case pickExercises([MuscleGroup])
     case setup(WorkoutDraft)
@@ -35,8 +37,8 @@ struct HomeView: View {
                     }
 
                     VStack(spacing: 16) {
-                        NavigationLink(value: HomeRoute.pushPullLegs) {
-                            BigButtonLabel(title: "Push / Pull / Legs", color: .black)
+                        NavigationLink(value: HomeRoute.chooseSplit) {
+                            BigButtonLabel(title: "Give me a workout", color: .black)
                         }
                         NavigationLink(value: HomeRoute.chooseMuscles) {
                             BigButtonLabel(title: "Create my own workout", color: .black)
@@ -44,11 +46,11 @@ struct HomeView: View {
                     }
                     .buttonStyle(SolidWhiteButtonStyle())
 
-                    if !store.customRoutines.isEmpty {
+                    if !store.routines.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("My routines")
                                 .appFont(.title3)
-                            ForEach(store.customRoutines) { routine in
+                            ForEach(store.routines) { routine in
                                 NavigationLink(value: HomeRoute.setup(WorkoutDraft(routine: routine))) {
                                     RoutineCard(routine: routine)
                                 }
@@ -75,8 +77,18 @@ struct HomeView: View {
             #endif
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
-                case .pushPullLegs:
-                    PushPullLegsView()
+                case .chooseSplit:
+                    SplitChoiceView { split in
+                        path.append(.chooseEquipment(split))
+                    }
+                case .chooseEquipment(let split):
+                    EquipmentChoiceView(split: split) { kits in
+                        path.append(.chooseDuration(split, kits))
+                    }
+                case .chooseDuration(let split, let kits):
+                    DurationChoiceView(split: split, kits: kits) { draft in
+                        path.append(.setup(draft))
+                    }
                 case .chooseMuscles:
                     MuscleSelectView { groups in
                         path.append(.pickExercises(groups))

@@ -141,7 +141,8 @@ struct ExerciseDetailView: View {
                     Text(exercise.instructions)
                 }
                 Section("Equipment") {
-                    Text(exercise.equipment.map(\.title).joined(separator: ", "))
+                    Text(exercise.equipment.isEmpty ? "None (bodyweight)"
+                         : exercise.equipment.map(\.title).joined(separator: ", "))
                 }
                 ExerciseHistorySections(exerciseName: exercise.name)
             }

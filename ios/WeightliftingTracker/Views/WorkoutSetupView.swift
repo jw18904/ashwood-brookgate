@@ -78,7 +78,7 @@ struct WorkoutSetupView: View {
             .listRowBackground(Theme.panel)
         }
         .themedList()
-        .navigationTitle(routine?.name ?? "Sets & weights")
+        .navigationTitle(routine?.name ?? draft.name)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(justSaved ? "Saved" : (routine == nil ? "Save as routine" : "Save routine")) {
