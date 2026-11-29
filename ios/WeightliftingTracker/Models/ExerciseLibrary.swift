@@ -102,9 +102,10 @@ enum ExerciseLibrary {
     private static let byName: [String: LibraryExercise] =
         Dictionary(uniqueKeysWithValues: all.map { ($0.name, $0) })
 
-    static func exercise(id: String) -> LibraryExercise? { byID[id] }
+    /// Also finds the cool-down stretches (kept out of `all`, so they're never suggested as exercises).
+    static func exercise(id: String) -> LibraryExercise? { byID[id] ?? StretchLibrary.stretch(id: id) }
 
-    static func exercise(named name: String) -> LibraryExercise? { byName[name] }
+    static func exercise(named name: String) -> LibraryExercise? { byName[name] ?? StretchLibrary.stretch(named: name) }
 
     static func exercises(in group: MuscleGroup) -> [LibraryExercise] {
         all.filter { $0.muscleGroup == group }

@@ -41,6 +41,12 @@ struct ActiveWorkoutView: View {
                     progressCard
 
                     ForEach(session.plan) { item in
+                        if item.id == session.plan.first(where: { StretchLibrary.isStretch($0.exerciseName) })?.id {
+                            Label("Cool-down", systemImage: "leaf")
+                                .appFont(.title3)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 12)
+                        }
                         Group {
                             if item.exerciseName == currentName {
                                 CurrentExerciseCard(session: session, item: item) { chosenName = nil }

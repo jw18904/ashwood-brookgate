@@ -19,6 +19,9 @@ struct WeightliftingTrackerApp: App {
         self.container = container
         _logStore = StateObject(wrappedValue: WorkoutLogStore(container: container))
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
+        if ProcessInfo.processInfo.arguments.contains(UserProfile.showWelcomeArgument) {
+            UserDefaults.standard.set(false, forKey: UserProfile.completedKey)
+        }
         #if canImport(UIKit)
         AppFont.applyToSystemBars()
         #endif

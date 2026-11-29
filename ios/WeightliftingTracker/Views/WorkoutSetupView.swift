@@ -175,7 +175,9 @@ struct WorkoutSetupView: View {
 
     private func start() {
         let name = routine?.name ?? draft.name
-        onStart(store.startWorkout(WorkoutDraft(name: name, items: plan)))
+        let names = Set(plan.map(\.exerciseName))
+        let cooldown = UserProfile.cooldownItems().filter { !names.contains($0.exerciseName) }
+        onStart(store.startWorkout(WorkoutDraft(name: name, items: plan + cooldown)))
     }
 
     private func flashSaved() {

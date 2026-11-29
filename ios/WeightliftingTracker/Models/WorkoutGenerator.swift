@@ -38,7 +38,7 @@ enum Readiness {
     static func byGroup(store: WorkoutLogStore, now: Date = Date()) -> [MuscleGroup: Double] {
         var readiness = Dictionary(uniqueKeysWithValues: MuscleGroup.allCases.map { ($0, 1.0) })
         let since = now.addingTimeInterval(-recoveryHours * 3600)
-        for log in store.logs where log.date > since {
+        for log in store.logs where log.date > since && !StretchLibrary.isStretch(log.exerciseName) {
             let recovered = min(1, max(0, now.timeIntervalSince(log.date) / 3600 / recoveryHours))
             var primary: Set<MuscleGroup> = []
             var secondary: Set<MuscleGroup> = []

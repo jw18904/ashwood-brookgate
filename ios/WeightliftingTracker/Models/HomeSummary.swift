@@ -57,7 +57,7 @@ enum HomeSummary {
     private static func trainedText(_ sets: [ExerciseLog]) -> String {
         var counts: [String: Int] = [:]
         var order: [String] = []
-        for log in sets {
+        for log in sets where !StretchLibrary.isStretch(log.exerciseName) {
             let name: String
             if let group = ExerciseLibrary.exercise(named: log.exerciseName)?.muscleGroup {
                 name = group.title.lowercased()

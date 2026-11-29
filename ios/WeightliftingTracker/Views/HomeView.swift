@@ -13,18 +13,26 @@ enum HomeRoute: Hashable {
 }
 
 struct HomeView: View {
+    /// "Welcome back, Jack" (or "Welcome, Jack" before the first workout).
+    private var greeting: String {
+        let name = firstName.trimmingCharacters(in: .whitespaces)
+        if name.isEmpty { return store.logs.isEmpty ? "Welcome to Milo" : "Welcome back" }
+        return store.logs.isEmpty ? "Welcome, \(name)" : "Welcome back, \(name)"
+    }
+
     @EnvironmentObject private var store: WorkoutLogStore
     @State private var path: [HomeRoute] = []
     /// The routine being held down to delete.
     @State private var routineToDelete: Routine?
     @State private var pressedRoutine: Routine?
+    @AppStorage(UserProfile.firstNameKey) private var firstName = ""
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 24) {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(store.logs.isEmpty ? "Welcome to Milo" : "Welcome back")
+                        Text(greeting)
                             .appFont(.largeTitle)
                             .accessibilityAddTraits(.isHeader)
                         Text(HomeSummary.text(store: store))
