@@ -372,8 +372,8 @@ struct OnboardingView: View {
     private func question(_ text: String, detail: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(text)
-                .font(.custom(AppFont.small, size: 48, relativeTo: .largeTitle))
-                .foregroundStyle(.black)
+                .font(.custom(AppFont.main, size: 36, relativeTo: .largeTitle))
+                .foregroundStyle(Theme.mainText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if let detail {
