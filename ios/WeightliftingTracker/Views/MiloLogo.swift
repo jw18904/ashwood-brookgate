@@ -76,15 +76,9 @@ struct MiloFigure: View {
             }
             guard side == .back else { return }
 
-            // From behind: no chest, just a solid back with a spine and shoulder blades.
+            // From behind: no chest, just a solid back.
             for piece in Self.backFill {
                 context.fill(shape(piece), with: .color(color))
-            }
-            context.blendMode = .destinationOut
-            for line in Self.backLines {
-                var path = Path()
-                path.addLines(line.map(point))
-                context.stroke(path, with: .color(.black), style: StrokeStyle(lineWidth: 7 * scale, lineCap: .round))
             }
         }
         .aspectRatio(Self.width / Self.height, contentMode: .fit)
@@ -131,13 +125,6 @@ struct MiloFigure: View {
     /// From behind, the chest piece and the gaps around it close up into one back.
     static let backFill: [[(Double, Double)]] = [
         p([(448, 455), (496, 425), (524, 422), (525, 431), (535, 548), (490, 519), (460, 497)]),
-    ]
-
-    /// The spine and the two shoulder blades, cut out of the back.
-    static let backLines: [[(Double, Double)]] = [
-        p([(461, 490), (455, 560), (448, 632)]),
-        p([(408, 472), (445, 505)]),
-        p([(514, 472), (473, 505)]),
     ]
 }
 
