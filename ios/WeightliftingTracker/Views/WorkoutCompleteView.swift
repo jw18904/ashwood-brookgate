@@ -179,7 +179,7 @@ private struct CelebrationBurst: View {
             .accessibilityHidden(true)
             .onAppear {
                 withAnimation(.easeOut(duration: 0.9)) { drawn = true }
-                withAnimation(.easeIn(duration: 0.5).delay(1.05)) { settled = true }
+                withAnimation(.easeIn(duration: 0.25).delay(0.75)) { settled = true }   // gone the moment they stop
             }
     }
 }
