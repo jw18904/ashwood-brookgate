@@ -88,7 +88,8 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
 
     /// How well this exercise matches a search, lower is better; nil if it doesn't match.
     /// Every word typed must match somewhere. Matches in the name come first (the name starting
-    /// with the search, then words in the name starting with it, then anywhere in the name), then
+    /// with the search, then the search as a phrase inside the name, then each word starting a
+    /// word in the name, then anywhere in the name), then
     /// matches on the muscles worked, then matches only on the equipment (e.g. "machine" finds
     /// Machine Chest Press before Cable Crossover, which uses a cable machine).
     func searchRank(_ query: String) -> Int? {
@@ -103,13 +104,17 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
         func inEquipment(_ word: String) -> Bool { equipmentWords.contains { $0.localizedCaseInsensitiveContains(word) } }
 
         if words.allSatisfy(inName) {
-            if name.lowercased().hasPrefix(q.lowercased()) { return 0 }
-            let nameWords = name.lowercased().split { !$0.isLetter && !$0.isNumber }
+            let lowerName = name.lowercased(), phrase = words.joined(separator: " ").lowercased()
+            if lowerName.hasPrefix(phrase) { return 0 }
+            // The words typed, together and in order, at the start of a word: "leg raise"
+            // finds Hanging Leg Raise before Single-Leg Calf Raise.
+            if lowerName.contains(" " + phrase) || lowerName.contains("-" + phrase) { return 1 }
+            let nameWords = lowerName.split { !$0.isLetter && !$0.isNumber }
             let atWordStart = words.allSatisfy { word in nameWords.contains { $0.hasPrefix(word.lowercased()) } }
-            return atWordStart ? 1 : 2
+            return atWordStart ? 2 : 3
         }
-        if words.allSatisfy({ inName($0) || inMuscles($0) }) { return 3 }
-        if words.allSatisfy({ inName($0) || inMuscles($0) || inEquipment($0) }) { return 4 }
+        if words.allSatisfy({ inName($0) || inMuscles($0) }) { return 4 }
+        if words.allSatisfy({ inName($0) || inMuscles($0) || inEquipment($0) }) { return 5 }
         return nil
     }
 }
