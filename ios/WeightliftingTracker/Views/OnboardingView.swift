@@ -15,7 +15,7 @@ struct OnboardingView: View {
     @AppStorage(UserProfile.cooldownKey) private var cooldownIDs = ""
 
     private enum Step: Int, CaseIterable {
-        case hello, name, frequency, days, goal, cooldown, done
+        case hello, name, frequency, days, goal, cardio, cooldown, done
     }
 
     @State private var step = Step.hello
@@ -23,6 +23,11 @@ struct OnboardingView: View {
     @State private var days: Set<Int> = UserProfile.defaultDays(perWeek: 3)
     @State private var goal: TrainingGoal?
     @State private var wantsCooldown: Bool?
+    @State private var wantsCardio: Bool?
+    @AppStorage(UserProfile.cardioEnabledKey) private var cardioEnabled = false
+    @AppStorage(UserProfile.cardioMachineKey) private var cardioMachineID = CardioLibrary.all[0].id
+    @AppStorage(UserProfile.cardioMinutesKey) private var cardioMinutes = CardioLibrary.defaultMinutes
+    @AppStorage(UserProfile.cardioPlacementKey) private var cardioPlacement = CardioPlacement.after.rawValue
     @State private var cooldown: [LibraryExercise] = StretchLibrary.randomCooldown()
     @FocusState private var nameFocused: Bool
 
@@ -95,6 +100,7 @@ struct OnboardingView: View {
         case .frequency: frequencyStep
         case .days: daysStep
         case .goal: goalStep
+        case .cardio: cardioStep
         case .cooldown: cooldownStep
         case .done: doneStep
         }
@@ -228,6 +234,72 @@ struct OnboardingView: View {
         }
     }
 
+    private var cardioStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            question("Want some cardio in your workouts?",
+                     detail: "A timed session on the machine of your choice, before or after your lifting.")
+            VStack(spacing: 12) {
+                choiceCard(title: "Yes please", detail: "Add cardio to every workout.", isOn: wantsCardio == true) {
+                    withAnimation(.snappy) { wantsCardio = true }
+                }
+                choiceCard(title: "No thanks", detail: "Just lifting.", isOn: wantsCardio == false) {
+                    withAnimation(.snappy) { wantsCardio = false }
+                }
+            }
+            if wantsCardio == true {
+                cardioOptions
+                    .transition(.opacity)
+            }
+        }
+    }
+
+    private var cardioOptions: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Which machine?")
+                .font(.custom(AppFont.small, size: 28, relativeTo: .title2))
+                .foregroundStyle(.black)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                ForEach(CardioLibrary.all) { machine in
+                    let isOn = machine.id == cardioMachineID
+                    Button {
+                        withAnimation(.snappy) { cardioMachineID = machine.id }
+                    } label: {
+                        Text(machine.name)
+                            .font(.custom(AppFont.main, size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(isOn ? .white : .black)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .padding(.horizontal, 10)
+                            .background(Capsule().fill(isOn ? Color.black : Color.white.opacity(0.45)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+
+            Text("For how long?")
+                .font(.custom(AppFont.small, size: 28, relativeTo: .title2))
+                .foregroundStyle(.black)
+            SetupTile(label: "Minutes") {
+                NumberStepper(value: $cardioMinutes, range: CardioLibrary.minuteRange, step: 5)
+            }
+
+            Text("When?")
+                .font(.custom(AppFont.small, size: 28, relativeTo: .title2))
+                .foregroundStyle(.black)
+            HStack(spacing: 10) {
+                ForEach(CardioPlacement.allCases) { place in
+                    choiceCard(title: place.title, detail: place.detail, isOn: cardioPlacement == place.rawValue) {
+                        withAnimation(.snappy) { cardioPlacement = place.rawValue }
+                    }
+                }
+            }
+        }
+    }
+
     private var cooldownStep: some View {
         VStack(alignment: .leading, spacing: 24) {
             question("Want a cool-down at the end of each workout?",
@@ -350,6 +422,7 @@ struct OnboardingView: View {
         case .name: return !name.isEmpty
         case .days: return days.count == daysPerWeek
         case .goal: return goal != nil
+        case .cardio: return wantsCardio != nil
         case .cooldown: return wantsCooldown != nil
         default: return true
         }
@@ -378,6 +451,7 @@ struct OnboardingView: View {
         trainingDaysText = UserProfile.encodeDays(days)
         goalRaw = goal?.rawValue ?? ""
         cooldownEnabled = wantsCooldown == true
+        cardioEnabled = wantsCardio == true
         cooldownIDs = cooldown.map(\.id).joined(separator: ",")
         onFinish()
     }

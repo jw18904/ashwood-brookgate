@@ -155,7 +155,7 @@ enum Progression {
     @MainActor
     static func suggest(for name: String, store: WorkoutLogStore, excluding session: WorkoutSession? = nil,
                         plannedSets: Int? = nil) -> Suggestion? {
-        guard !StretchLibrary.isStretch(name), let exercise = ExerciseLibrary.exercise(named: name) else { return nil }
+        guard !StretchLibrary.isStretch(name), !CardioLibrary.isCardio(name), let exercise = ExerciseLibrary.exercise(named: name) else { return nil }
         let unit = WeightUnit.current
         let scheme = Self.scheme(for: exercise)
         let sets = plannedSets ?? scheme.sets
@@ -312,7 +312,8 @@ enum WeeklyVolume {
     static func sets(store: WorkoutLogStore, now: Date = Date()) -> [MuscleGroup: Double] {
         var totals: [MuscleGroup: Double] = [:]
         let since = now.addingTimeInterval(-7 * 86_400)
-        for log in store.logs where log.date > since && !StretchLibrary.isStretch(log.exerciseName) {
+        for log in store.logs where log.date > since && !StretchLibrary.isStretch(log.exerciseName)
+            && !CardioLibrary.isCardio(log.exerciseName) {
             guard let exercise = ExerciseLibrary.exercise(named: log.exerciseName) else { continue }
             totals[exercise.muscleGroup, default: 0] += 1
             for group in Set(exercise.secondaryMuscles.compactMap(\.group)).subtracting([exercise.muscleGroup]) {
@@ -364,7 +365,7 @@ enum Deload {
         var stalled = 0
         for name in store.loggedExerciseNames.prefix(30) {
             guard let exercise = ExerciseLibrary.exercise(named: name), !exercise.isTimed,
-                  !StretchLibrary.isStretch(name) else { continue }
+                  !StretchLibrary.isStretch(name), !CardioLibrary.isCardio(name) else { continue }
             let low = Progression.scheme(for: exercise).low
             let recent = store.recentPerformances(of: name, limit: 2)
             if recent.count == 2, recent.allSatisfy({ sets in (sets.map(\.reps).min() ?? low) < low }),

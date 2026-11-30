@@ -7,12 +7,24 @@ struct HoldTimerBar: View {
     var body: some View {
         if let hold = holdTimer.current {
             VStack(spacing: 10) {
-                Text("\(hold.exerciseName) · Set \(hold.setNumber)")
+                let cardio = CardioLibrary.isCardio(hold.exerciseName)
+                Text(cardio ? "\(hold.exerciseName) · target \(SetFormat.seconds(hold.seconds))"
+                     : "\(hold.exerciseName) · Set \(hold.setNumber)")
                     .appFont(.subheadline)
-                Text(timerInterval: Date()...max(hold.endDate, Date()), countsDown: true)
+                // Holds count down; cardio counts up towards the target (the bell rings when you reach it).
+                Text(timerInterval: cardio ? hold.startDate...hold.endDate : Date()...max(hold.endDate, Date()),
+                     countsDown: !cardio)
                     .font(.custom(AppFont.main, size: 56, relativeTo: .largeTitle))
                     .monospacedDigit()
                     .foregroundStyle(Theme.mainText)
+                if cardio {
+                    ProgressView(timerInterval: hold.startDate...hold.endDate, countsDown: false) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        EmptyView()
+                    }
+                    .tint(.white)
+                }
                 HStack(spacing: 12) {
                     Button {
                         holdTimer.cancel()
@@ -31,7 +43,7 @@ struct HoldTimerBar: View {
                     Button {
                         holdTimer.stopEarly()
                     } label: {
-                        Text("Stop & log")
+                        Text(cardio ? "Finish & log" : "Stop & log")
                             .font(.appFont(.headline))
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)

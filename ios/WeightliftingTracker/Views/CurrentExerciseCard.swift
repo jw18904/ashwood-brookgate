@@ -31,6 +31,12 @@ struct CurrentExerciseCard: View {
     private var scheme: RepScheme? { ExerciseLibrary.exercise(named: item.exerciseName).map(Progression.scheme(for:)) }
     private var repsLabel: String { scheme.map { "Reps (\($0.rangeText))" } ?? "Reps" }
 
+    private var isCardio: Bool { CardioLibrary.isCardio(item.exerciseName) }
+    /// Cardio is set in minutes (stored as seconds, like holds).
+    private var minutes: Binding<Int> {
+        Binding(get: { max(1, reps / 60) }, set: { reps = $0 * 60 })
+    }
+
     private var holdingThisSet: Bool {
         holdTimer.current?.exerciseName == item.exerciseName && holdTimer.current?.setNumber == setNumber
     }
@@ -62,6 +68,12 @@ struct CurrentExerciseCard: View {
                     .appFont(.footnote)
             }
 
+            if isCardio {
+                SetupTile(label: "Minutes") {
+                    NumberStepper(value: minutes, range: CardioLibrary.minuteRange, step: 5)
+                }
+                .disabled(holdingThisSet)
+            } else {
             setChips
 
             HStack(spacing: 10) {
@@ -74,6 +86,7 @@ struct CurrentExerciseCard: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .disabled(holdingThisSet)
+            }
 
             actionButtons
 
@@ -170,7 +183,7 @@ struct CurrentExerciseCard: View {
     @ViewBuilder
     private var actionButtons: some View {
         if holdingThisSet {
-            Label("Holding…", systemImage: "timer")
+            Label(isCardio ? "In progress…" : "Holding…", systemImage: "timer")
                 .font(.appFont(.headline))
                 .foregroundStyle(Theme.mainText)
                 .symbolEffect(.pulse)
@@ -209,7 +222,8 @@ struct CurrentExerciseCard: View {
             }
         } else {
             Button(action: logSelectedSet) {
-                BigButtonLabel(title: item.isTimed ? "Start \(reps)s" : "Log set \(setNumber)", color: .black)
+                BigButtonLabel(title: item.isTimed ? (isCardio ? "Start \(SetFormat.seconds(reps))" : "Start \(reps)s")
+                               : "Log set \(setNumber)", color: .black)
             }
             .buttonStyle(SolidWhiteButtonStyle())
             .disabled(holdTimer.current != nil)

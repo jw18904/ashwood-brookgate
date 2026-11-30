@@ -49,6 +49,12 @@ struct ActiveWorkoutView: View {
                     progressCard
 
                     ForEach(session.plan) { item in
+                        if item.id == session.plan.first(where: { CardioLibrary.isCardio($0.exerciseName) })?.id {
+                            Label("Cardio", systemImage: "heart")
+                                .appFont(.title3)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 12)
+                        }
                         if item.id == session.plan.first(where: { StretchLibrary.isStretch($0.exerciseName) })?.id {
                             Label("Cool-down", systemImage: "leaf")
                                 .appFont(.title3)
@@ -65,7 +71,8 @@ struct ActiveWorkoutView: View {
                             if item.exerciseName == currentName {
                                 CurrentExerciseCard(session: session, item: item,
                                                     superset: supersetPosition(for: item),
-                                                    restsAfter: { roundComplete(item: item, setNumber: $0) },
+                                                    restsAfter: { CardioLibrary.isCardio(item.exerciseName) ? false
+                                                                  : roundComplete(item: item, setNumber: $0) },
                                                     onDoneEditing: { chosenName = nil })
                                     .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
                                                             removal: .opacity))
@@ -246,7 +253,8 @@ struct ActiveWorkoutView: View {
     /// A finished exercise, folded up: black text, a tick and what was done. Tap to edit its sets.
     private func doneCard(_ item: PlanItem) -> some View {
         let logs = session.sets(for: item.exerciseName)
-        let needsFeel = !StretchLibrary.isStretch(item.exerciseName) && !logs.contains { $0.feel != nil }
+        let needsFeel = !StretchLibrary.isStretch(item.exerciseName) && !CardioLibrary.isCardio(item.exerciseName)
+            && !logs.contains { $0.feel != nil }
         return VStack(spacing: 0) {
         Button {
             chosenName = item.exerciseName

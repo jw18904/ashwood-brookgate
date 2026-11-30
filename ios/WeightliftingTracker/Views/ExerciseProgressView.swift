@@ -38,6 +38,7 @@ struct ExerciseHistorySections: View {
     var chartFirst = false
 
     private var isTimed: Bool { ExerciseLibrary.exercise(named: exerciseName)?.isTimed ?? false }
+    private var timedRecordTitle: String { CardioLibrary.isCardio(exerciseName) ? "Longest session" : "Longest hold" }
 
     enum Metric: String, CaseIterable, Identifiable {
         case topWeight = "Top weight"
@@ -94,7 +95,7 @@ struct ExerciseHistorySections: View {
                           date: best.date)
             }
             if let most = records.mostReps {
-                recordRow(isTimed ? "Longest hold" : "Most reps in a set", value: most.setSummary, date: most.date)
+                recordRow(isTimed ? timedRecordTitle : "Most reps in a set", value: most.setSummary, date: most.date)
             }
             LabeledContent("Sets logged", value: "\(records.totalSets)")
         }
@@ -104,7 +105,7 @@ struct ExerciseHistorySections: View {
     private func chartSection(points: [ProgressPoint], hasWeight: Bool, shownMetric: Metric) -> some View {
         Section {
             Picker("Chart", selection: Binding(get: { shownMetric }, set: { metric = $0 })) {
-                ForEach(hasWeight ? Metric.allCases : [.reps]) { Text($0 == .reps && isTimed ? "Longest hold" : $0.rawValue).tag($0) }
+                ForEach(hasWeight ? Metric.allCases : [.reps]) { Text($0 == .reps && isTimed ? timedRecordTitle : $0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
 

@@ -48,6 +48,12 @@ enum UserProfile {
     static let cooldownEnabledKey = "cooldownEnabled"
     /// The chosen cool-down stretches' IDs, comma-separated.
     static let cooldownKey = "cooldownStretchIDs"
+    static let cardioEnabledKey = "cardioEnabled"
+    /// The chosen machine's ID (see CardioLibrary).
+    static let cardioMachineKey = "cardioMachine"
+    static let cardioMinutesKey = "cardioMinutes"
+    /// "before" or "after" the lifting.
+    static let cardioPlacementKey = "cardioPlacement"
 
     /// Launch argument that shows the welcome flow again (tick it in Xcode: Product > Scheme >
     /// Edit Scheme > Run > Arguments). Your workouts and routines are kept.
@@ -71,6 +77,15 @@ enum UserProfile {
 
     static func encodeDays(_ days: Set<Int>) -> String {
         weekdayOrder.filter(days.contains).map(String.init).joined(separator: ",")
+    }
+
+    /// The cardio block to add to each workout, and where (nil if turned off).
+    static func cardioItem(defaults: UserDefaults = .standard) -> (item: PlanItem, placement: CardioPlacement)? {
+        guard defaults.bool(forKey: cardioEnabledKey) else { return nil }
+        let machine = CardioLibrary.machine(id: defaults.string(forKey: cardioMachineKey) ?? "") ?? CardioLibrary.all[0]
+        let minutes = defaults.object(forKey: cardioMinutesKey) as? Int ?? CardioLibrary.defaultMinutes
+        let placement = CardioPlacement(rawValue: defaults.string(forKey: cardioPlacementKey) ?? "") ?? .after
+        return (CardioLibrary.planItem(for: machine, minutes: minutes), placement)
     }
 
     /// The cool-down stretches to add to the end of each workout (empty if turned off).

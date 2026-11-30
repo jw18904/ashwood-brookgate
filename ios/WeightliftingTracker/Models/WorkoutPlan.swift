@@ -53,15 +53,27 @@ enum SetFormat {
     }
 
     /// "10 reps × 40kg" or "10 reps"; for timed sets "45 sec" or "45 sec × 10kg".
+    /// "45 sec", "20 min", "2 min 30 sec".
+    static func seconds(_ seconds: Int) -> String {
+        guard seconds >= 120 else { return "\(seconds) sec" }
+        return seconds % 60 == 0 ? "\(seconds / 60) min" : "\(seconds / 60) min \(seconds % 60) sec"
+    }
+
+    /// "45s", "20m", "2m30s".
+    static func shortSeconds(_ seconds: Int) -> String {
+        guard seconds >= 120 else { return "\(seconds)s" }
+        return seconds % 60 == 0 ? "\(seconds / 60)m" : "\(seconds / 60)m\(seconds % 60)s"
+    }
+
     static func summary(reps: Int, weightKg: Double?, timed: Bool = false) -> String {
-        let amount = timed ? "\(reps) sec" : "\(reps) reps"
+        let amount = timed ? seconds(reps) : "\(reps) reps"
         guard let weightKg, weightKg > 0 else { return amount }
         return "\(amount) × \(kg(weightKg))"
     }
 
     /// "10×40kg" or "10"; for timed sets "45s" or "45s×10kg".
     static func short(reps: Int, weightKg: Double?, timed: Bool = false) -> String {
-        let amount = timed ? "\(reps)s" : "\(reps)"
+        let amount = timed ? shortSeconds(reps) : "\(reps)"
         guard let weightKg, weightKg > 0 else { return amount }
         return "\(amount)×\(kg(weightKg))"
     }
@@ -98,7 +110,7 @@ extension Array where Element == ExerciseLog {
         let timed = first.isTimed
         if allSatisfy({ $0.reps == first.reps && $0.weightKg == first.weightKg }) {
             let weight = first.weightKg.map { $0 > 0 ? " at \(SetFormat.kg($0))" : "" } ?? ""
-            return "\(count) × \(first.reps)\(timed ? "s" : "")\(weight)"
+            return "\(count) × \(timed ? SetFormat.shortSeconds(first.reps) : "\(first.reps)")\(weight)"
         }
         return map { SetFormat.short(reps: $0.reps, weightKg: $0.weightKg, timed: timed) }.joined(separator: ", ")
     }

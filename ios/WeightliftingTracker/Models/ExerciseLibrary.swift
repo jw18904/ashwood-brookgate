@@ -78,7 +78,8 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
 
     /// "Barbell · Bench", or "Bodyweight" when no equipment is needed.
     var equipmentSummary: String {
-        equipment.isEmpty ? "Bodyweight" : equipment.map(\.title).joined(separator: " · ")
+        if id.hasPrefix("cardio-") { return "Cardio" }
+        return equipment.isEmpty ? "Bodyweight" : equipment.map(\.title).joined(separator: " · ")
     }
 
     func matches(_ query: String) -> Bool {
@@ -103,9 +104,9 @@ enum ExerciseLibrary {
         Dictionary(uniqueKeysWithValues: all.map { ($0.name, $0) })
 
     /// Also finds the cool-down stretches (kept out of `all`, so they're never suggested as exercises).
-    static func exercise(id: String) -> LibraryExercise? { byID[id] ?? StretchLibrary.stretch(id: id) }
+    static func exercise(id: String) -> LibraryExercise? { byID[id] ?? StretchLibrary.stretch(id: id) ?? CardioLibrary.machine(id: id) }
 
-    static func exercise(named name: String) -> LibraryExercise? { byName[name] ?? StretchLibrary.stretch(named: name) }
+    static func exercise(named name: String) -> LibraryExercise? { byName[name] ?? StretchLibrary.stretch(named: name) ?? CardioLibrary.machine(named: name) }
 
     static func exercises(in group: MuscleGroup) -> [LibraryExercise] {
         all.filter { $0.muscleGroup == group }

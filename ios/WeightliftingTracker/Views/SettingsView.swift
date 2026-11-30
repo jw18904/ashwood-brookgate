@@ -13,6 +13,10 @@ struct SettingsView: View {
     @AppStorage(WeightUnit.storageKey) private var weightUnit = WeightUnit.kg.rawValue
     @AppStorage(UserProfile.cooldownEnabledKey) private var cooldownEnabled = false
     @AppStorage(UserProfile.cooldownKey) private var cooldownIDs = ""
+    @AppStorage(UserProfile.cardioEnabledKey) private var cardioEnabled = false
+    @AppStorage(UserProfile.cardioMachineKey) private var cardioMachineID = CardioLibrary.all[0].id
+    @AppStorage(UserProfile.cardioMinutesKey) private var cardioMinutes = CardioLibrary.defaultMinutes
+    @AppStorage(UserProfile.cardioPlacementKey) private var cardioPlacement = CardioPlacement.after.rawValue
     @AppStorage(UserProfile.completedKey) private var completedWelcome = true
 
     @State private var confirmingReplay = false
@@ -160,6 +164,36 @@ struct SettingsView: View {
                     Text(cooldownEnabled
                          ? "Five static stretches added to the end of every workout you start, covering every muscle group. Tap one for how to do it."
                          : "Turn on to add five stretches to the end of every workout.")
+                        .appFont(.footnote)
+                }
+
+                Section {
+                    Toggle("Cardio in workouts", isOn: $cardioEnabled.animation(.snappy))
+                        .tint(.black)
+                    if cardioEnabled {
+                        Picker("Machine", selection: $cardioMachineID) {
+                            ForEach(CardioLibrary.all) { machine in
+                                Text(machine.name).tag(machine.id)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .tint(.white)
+                        Stepper(value: $cardioMinutes, in: CardioLibrary.minuteRange, step: 5) {
+                            LabeledContent("Minutes", value: "\(cardioMinutes)")
+                        }
+                        Picker("When", selection: $cardioPlacement) {
+                            ForEach(CardioPlacement.allCases) { place in
+                                Text(place.title).tag(place.rawValue)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                } header: {
+                    Text("Cardio")
+                } footer: {
+                    Text(cardioEnabled
+                         ? "Added to every workout you start. You can change the minutes on the day before pressing Start."
+                         : "Turn on to add a cardio session to every workout.")
                         .appFont(.footnote)
                 }
 

@@ -220,7 +220,11 @@ struct WorkoutSetupView: View {
         let name = routine?.name ?? draft.name
         let names = Set(plan.map(\.exerciseName))
         let cooldown = UserProfile.cooldownItems().filter { !names.contains($0.exerciseName) }
-        onStart(store.startWorkout(WorkoutDraft(name: name, items: plan + cooldown)))
+        var items = plan
+        if let cardio = UserProfile.cardioItem(), !plan.contains(where: { CardioLibrary.isCardio($0.exerciseName) }) {
+            items = cardio.placement == .before ? [cardio.item] + items : items + [cardio.item]
+        }
+        onStart(store.startWorkout(WorkoutDraft(name: name, items: items + cooldown)))
     }
 
     private func flashSaved() {
