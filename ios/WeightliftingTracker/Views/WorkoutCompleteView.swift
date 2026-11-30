@@ -166,30 +166,129 @@ private struct StatTile: View {
 
 // MARK: - The flourish
 
-/// Curly ribbons that shoot out from the middle, each ending in a little spiral, then fade away.
+/// Hand-drawn doodles that burst out from the middle (squiggles ending in a loose curl, little
+/// circles and pairs of motion dashes) in a waxy crayon line, then quickly fade away.
 private struct CelebrationBurst: View {
     @State private var drawn = false
     @State private var settled = false
 
-    private let ribbons = (0..<16).map(Ribbon.init(index:))
+    var body: some View {
+        BurstDrawing(progress: drawn ? 1 : 0)
+            .opacity(settled ? 0 : 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.9)) { drawn = true }
+                withAnimation(.easeIn(duration: 0.5).delay(1.05)) { settled = true }
+            }
+    }
+}
+
+/// The doodles at a point in their drawing: 0 is nothing, 1 is fully drawn.
+private struct BurstDrawing: View {
+    let progress: CGFloat
+
+    private static let ribbons = (0..<12).map(Ribbon.init(index:))
+    private static let doodles = (0..<9).map(Doodle.init(index:))
 
     var body: some View {
         ZStack {
-            ForEach(ribbons) { ribbon in
-                RibbonShape(ribbon: ribbon)
-                    .trim(from: drawn ? ribbon.tailStart : 0, to: drawn ? 1 : 0)
-                    .stroke(ribbon.color, style: StrokeStyle(lineWidth: ribbon.width, lineCap: .round, lineJoin: .round))
-                    .opacity(settled ? 0 : 1)
+            ForEach(Self.ribbons) { ribbon in
+                CrayonLine(color: ribbon.color, width: ribbon.width, seed: ribbon.id,
+                           from: ribbon.tailStart * progress, to: progress) { layer in
+                    RibbonShape(ribbon: ribbon, layer: layer)
+                }
             }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onAppear {
-            withAnimation(.easeOut(duration: 1.3)) { drawn = true }
-            withAnimation(.easeInOut(duration: 1.2).delay(1.7)) { settled = true }
+            ForEach(Self.doodles) { doodle in
+                CrayonLine(color: doodle.color, width: Doodle.width, seed: 100 + doodle.id,
+                           from: 0, to: progress) { layer in
+                    DoodleShape(doodle: doodle, layer: layer)
+                }
+                .scaleEffect(0.4 + 0.6 * progress)
+            }
         }
     }
 }
+
+private let doodlePalette: [Color] = [.white, .black, Theme.gold, Color(red: 1.0, green: 0.89, blue: 0.77)]
+
+// MARK: Crayon line
+
+/// Draws a line three times, each pass wobbling a little differently and some broken into
+/// uneven dashes, so together they look like a waxy crayon stroke rather than a clean line.
+private struct CrayonLine<S: Shape>: View {
+    let color: Color
+    let width: CGFloat
+    let seed: Int
+    let from: CGFloat
+    let to: CGFloat
+    let shape: (Int) -> S
+
+    var body: some View {
+        ZStack {
+            // A solid waxy core…
+            shape(0)
+                .trim(from: from, to: to)
+                .stroke(color.opacity(0.9),
+                        style: StrokeStyle(lineWidth: width * 0.55, lineCap: .round, lineJoin: .round))
+            // …and thin broken streaks either side of it, like crayon grain on rough paper.
+            ForEach(1..<Noise.layers, id: \.self) { layer in
+                shape(layer)
+                    .trim(from: from, to: to)
+                    .stroke(color.opacity(0.65),
+                            style: StrokeStyle(lineWidth: width * 0.32, lineCap: .butt, lineJoin: .round,
+                                               dash: Self.dash(seed: seed, layer: layer),
+                                               dashPhase: CGFloat((seed + layer * 3) % 9)))
+            }
+        }
+    }
+
+    /// Irregular dashes with tiny gaps: the skips a crayon leaves on rough paper.
+    static func dash(seed: Int, layer: Int) -> [CGFloat] {
+        (0..<8).map { i in
+            let r = CGFloat(Noise.unit(seed * 13 + layer * 7 + i))
+            return i.isMultiple(of: 2) ? 2 + r * 7 : 0.6 + r * 1.8
+        }
+    }
+}
+
+private enum Noise {
+    /// Deterministic 0..<1 "randomness", so every celebration looks balanced.
+    static func unit(_ n: Int) -> Double {
+        let x = sin(Double(n) * 12.9898) * 43758.5453
+        return x - x.rounded(.down)
+    }
+
+    /// How many passes make up one crayon line: the core and the streaks around it.
+    static let layers = 5
+
+    /// How far each pass sits from the middle of the line, as a share of its width.
+    private static let spread: [Double] = [0, -0.3, 0.3, -0.12, 0.15]
+
+    /// Joins points into a line with a slight hand-drawn waver; every crayon pass (layer)
+    /// shares the hand's waver but sits a little to one side and adds its own fine grain.
+    static func line(_ points: [CGPoint], seed: Int, layer: Int, width: CGFloat) -> Path {
+        var path = Path()
+        guard points.count > 1 else { return path }
+        let s = Double(seed)
+        for i in points.indices {
+            let t = Double(i) / Double(points.count - 1)
+            var wobble = sin(t * 8 + s) * 1.1 + spread[layer % spread.count] * Double(width)
+            if layer > 0 {
+                wobble += sin(t * 45 + s * 3 + Double(layer) * 2.3) * 0.4
+                    + sin(t * 110 + Double(layer) * 5.1) * 0.3
+            }
+            let a = points[max(i - 1, 0)], b = points[min(i + 1, points.count - 1)]
+            let dx = b.x - a.x, dy = b.y - a.y
+            let length = max(sqrt(dx * dx + dy * dy), 0.001)
+            let point = CGPoint(x: points[i].x - dy / length * wobble, y: points[i].y + dx / length * wobble)
+            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        }
+        return path
+    }
+}
+
+// MARK: Squiggles with a curl
 
 private struct Ribbon: Identifiable {
     let id: Int
@@ -197,35 +296,31 @@ private struct Ribbon: Identifiable {
     let length: Double       // fraction of the frame's smaller side
     let waves: Double        // how many wiggles along the way
     let amplitude: Double    // wiggle size, points
-    let curl: Double         // spiral radius at the end, points
-    let turns: Double        // how far the end spiral winds
+    let curl: Double         // radius of the curl at the end, points
+    let turns: Double        // how far the end curls round (under one full turn)
     let width: CGFloat
     let color: Color
     /// The ribbon "travels": its start is trimmed away as it goes, leaving the curly end.
     let tailStart: CGFloat
 
     init(index: Int) {
-        // Deterministic "randomness" so every celebration looks balanced.
-        func r(_ salt: Int) -> Double {
-            let x = sin(Double(index * 97 + salt * 31) * 12.9898) * 43758.5453
-            return x - x.rounded(.down)
-        }
+        func r(_ salt: Int) -> Double { Noise.unit(index * 97 + salt * 31) }
         id = index
-        angle = Double(index) / 16 * 2 * .pi + (r(1) - 0.5) * 0.35
-        length = 0.32 + r(2) * 0.22
-        waves = 1.5 + r(3) * 2
-        amplitude = 6 + r(4) * 12
-        curl = 8 + r(5) * 12
-        turns = 1.2 + r(6) * 1.2
-        width = 2.5 + CGFloat(r(7)) * 2
-        let palette: [Color] = [.white, .black, Theme.gold, Color(red: 1.0, green: 0.89, blue: 0.77)]
-        color = palette[index % palette.count]
+        angle = Double(index) / 12 * 2 * .pi + (r(1) - 0.5) * 0.4
+        length = 0.3 + r(2) * 0.2
+        waves = 1.2 + r(3) * 1.6
+        amplitude = 6 + r(4) * 10
+        curl = 9 + r(5) * 9
+        turns = 0.5 + r(6) * 0.35
+        width = 4.5 + CGFloat(r(7)) * 1.5
+        color = doodlePalette[index % doodlePalette.count]
         tailStart = 0.35 + CGFloat(r(8)) * 0.25
     }
 }
 
 private struct RibbonShape: Shape {
     let ribbon: Ribbon
+    let layer: Int
 
     func path(in rect: CGRect) -> Path {
         let center = CGPoint(x: rect.midX, y: rect.midY + 20)
@@ -234,28 +329,100 @@ private struct RibbonShape: Shape {
         let normal = CGPoint(x: -dir.y, y: dir.x)
         let length = ribbon.length * scale
 
-        var path = Path()
+        var points: [CGPoint] = []
         // The wavy run outwards, wiggling more as it goes.
         let steps = 50
-        var last = center
         for step in 0...steps {
             let t = Double(step) / Double(steps)
             let wiggle = ribbon.amplitude * sin(t * ribbon.waves * 2 * .pi) * t
-            let point = CGPoint(x: center.x + dir.x * t * length + normal.x * wiggle,
-                                y: center.y + dir.y * t * length + normal.y * wiggle)
-            if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
-            last = point
+            points.append(CGPoint(x: center.x + dir.x * t * length + normal.x * wiggle,
+                                  y: center.y + dir.y * t * length + normal.y * wiggle))
         }
-        // A spiral at the end, winding inwards.
-        let spiralCenter = CGPoint(x: last.x + normal.x * ribbon.curl, y: last.y + normal.y * ribbon.curl)
-        let startAngle = atan2(last.y - spiralCenter.y, last.x - spiralCenter.x)
-        let spiralSteps = 40
-        for step in 1...spiralSteps {
-            let u = Double(step) / Double(spiralSteps)
+        // A loose curl at the end, tightening a little.
+        let last = points[points.count - 1]
+        let curlCenter = CGPoint(x: last.x + normal.x * ribbon.curl, y: last.y + normal.y * ribbon.curl)
+        let startAngle = atan2(last.y - curlCenter.y, last.x - curlCenter.x)
+        let curlSteps = 24
+        for step in 1...curlSteps {
+            let u = Double(step) / Double(curlSteps)
             let a = startAngle - u * ribbon.turns * 2 * .pi
-            let radius = ribbon.curl * (1 - 0.55 * u)
-            path.addLine(to: CGPoint(x: spiralCenter.x + cos(a) * radius, y: spiralCenter.y + sin(a) * radius))
+            let radius = ribbon.curl * (1 - 0.3 * u)
+            points.append(CGPoint(x: curlCenter.x + cos(a) * radius, y: curlCenter.y + sin(a) * radius))
         }
-        return path
+        return Noise.line(points, seed: ribbon.id, layer: layer, width: ribbon.width)
+    }
+}
+
+// MARK: Little circles, motion dashes and zigzags
+
+private struct Doodle: Identifiable {
+    enum Kind { case circle, dashes, zigzag }
+
+    static let width: CGFloat = 3.6
+
+    let id: Int
+    let kind: Kind
+    let angle: Double        // direction from the middle, radians
+    let distance: Double     // fraction of the frame's smaller side
+    let size: Double         // points
+    let rotation: Double     // radians
+    let color: Color
+
+    init(index: Int) {
+        func r(_ salt: Int) -> Double { Noise.unit(index * 53 + salt * 17) }
+        id = index
+        kind = [Kind.circle, .dashes, .zigzag][index % 3]
+        angle = (Double(index) + 0.5) / 9 * 2 * .pi + (r(1) - 0.5) * 0.4
+        distance = 0.3 + r(2) * 0.25
+        size = 7 + r(3) * 5
+        rotation = r(4) * 2 * .pi
+        color = doodlePalette[(index + 1) % doodlePalette.count]
+    }
+}
+
+private struct DoodleShape: Shape {
+    let doodle: Doodle
+    let layer: Int
+
+    func path(in rect: CGRect) -> Path {
+        let scale = min(rect.width, rect.height) * 1.4
+        let origin = CGPoint(x: rect.midX + cos(doodle.angle) * doodle.distance * scale,
+                             y: rect.midY + 20 + sin(doodle.angle) * doodle.distance * scale)
+        let size = doodle.size
+        let seed = 100 + doodle.id
+
+        // Builds a stroke in the doodle's own frame, then turns and places it.
+        func place(_ points: [CGPoint]) -> [CGPoint] {
+            let c = cos(doodle.rotation), s = sin(doodle.rotation)
+            return points.map { CGPoint(x: origin.x + $0.x * c - $0.y * s, y: origin.y + $0.x * s + $0.y * c) }
+        }
+
+        switch doodle.kind {
+        case .circle:
+            // Slightly overshoots where it started, like a quick pen circle.
+            let points = (0...36).map { i -> CGPoint in
+                let a = Double(i) / 36 * 2 * .pi * 1.08
+                return CGPoint(x: cos(a) * size, y: sin(a) * size * 0.92)
+            }
+            return Noise.line(place(points), seed: seed, layer: layer, width: Doodle.width)
+        case .dashes:
+            // Two short curved strokes side by side, like motion marks.
+            var path = Path()
+            for offset in [-0.55, 0.55] {
+                let points = (0...10).map { i -> CGPoint in
+                    let t = Double(i) / 10 - 0.5
+                    return CGPoint(x: t * size * 2.2, y: offset * size + t * t * size * 0.8)
+                }
+                path.addPath(Noise.line(place(points), seed: seed + Int(offset * 10), layer: layer, width: Doodle.width))
+            }
+            return path
+        case .zigzag:
+            // A short wave, three bumps long.
+            let points = (0...30).map { i -> CGPoint in
+                let t = Double(i) / 30
+                return CGPoint(x: (t - 0.5) * size * 3.6, y: sin(t * 3 * 2 * .pi) * size * 0.45)
+            }
+            return Noise.line(place(points), seed: seed, layer: layer, width: Doodle.width)
+        }
     }
 }
