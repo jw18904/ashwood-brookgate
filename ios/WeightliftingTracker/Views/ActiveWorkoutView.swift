@@ -16,6 +16,8 @@ struct ActiveWorkoutView: View {
     @State private var showingPicker = false
     @State private var showingOrder = false
     @State private var confirmingDiscard = false
+    /// The ⋯ "Workout options" pop-up.
+    @State private var showingOptions = false
     @State private var confirmingFinish = false
     /// An exercise the user tapped to do (or edit) out of order.
     @State private var chosenName: String?
@@ -189,26 +191,22 @@ struct ActiveWorkoutView: View {
                 .tint(.white)
             }
             ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Picker(selection: $restTimer.choice) {
-                        ForEach(RestTimer.choiceOptions, id: \.self) { seconds in
-                            Text(RestTimer.label(for: seconds)).tag(seconds)
-                        }
-                    } label: {
-                        Label("Rest timer", systemImage: "timer")
-                    }
-                    .pickerStyle(.menu)
-                    Button("Order & supersets", systemImage: "arrow.up.arrow.down") {
-                        showingOrder = true
-                    }
-                    Button("Discard workout", systemImage: "trash", role: .destructive) {
-                        withoutAnimation { confirmingDiscard = true }
-                    }
+                Button {
+                    withoutAnimation { showingOptions = true }
                 } label: {
-                    Label("More", systemImage: "ellipsis")
+                    Label("Workout options", systemImage: "ellipsis")
                 }
                 .tint(.white)
             }
+        }
+        .fullScreenCover(isPresented: $showingOptions) {
+            WorkoutOptionsPopup(
+                restChoice: $restTimer.choice,
+                onOrder: { closeOptions { showingOrder = true } },
+                onDiscard: { closeOptions { withoutAnimation { confirmingDiscard = true } } },
+                onClose: { withoutAnimation { showingOptions = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
         .fullScreenCover(isPresented: $confirmingFinish) {
             ConfirmPopup(
@@ -478,6 +476,15 @@ struct ActiveWorkoutView: View {
             try? await Task.sleep(for: .milliseconds(450))   // let the last tick land first
             guard allDone, feelPrompt == nil, !showingComplete else { return }
             withoutAnimation { offeringFinish = true }
+        }
+    }
+
+    /// Closes the options pop-up, then (once it's gone) opens whatever was chosen in it.
+    private func closeOptions(then next: @escaping () -> Void) {
+        withoutAnimation { showingOptions = false }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            next()
         }
     }
 
