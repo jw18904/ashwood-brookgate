@@ -29,17 +29,18 @@ struct StreakBadge: View {
 struct BullHead: Shape {
     /// The left-hand pieces; the right-hand side is their mirror image.
     private static let leftPieces: [[CGPoint]] = [
-        shape([(40, 29), (26, 28), (16, 22), (22, 15), (29, 21), (41, 22)]),   // horn, base
-        shape([(14, 19), (8, 2), (15, 5), (20, 13)]),                          // horn, tip
-        shape([(32, 34), (15, 41), (6, 35), (17, 30), (34, 30)]),              // ear
-        shape([(35, 32), (38, 43), (43, 50), (43, 66), (40, 73), (35, 55)]),   // cheek
+        shape([(31, 30), (19, 29), (10, 22), (7, 12), (14, 16), (21, 21), (32, 23)]), // horn, base
+        shape([(6, 10), (8, 0), (14, 5), (14, 14)]),                                // horn, tip
+        shape([(23, 36), (9, 42), (2, 37), (9, 32), (24, 32)]),                     // ear
+        shape([(25, 39), (37, 47), (38, 65), (31, 71), (24, 55)]),                  // cheek
     ]
 
     private static let middlePieces: [[CGPoint]] = [
-        shape([(38, 25), (62, 25), (59, 40), (54, 48), (55, 68), (50, 73), (45, 68), (46, 48), (41, 40)]), // brow and nose
-        shape([(38, 77), (62, 77), (66, 87), (57, 96), (43, 96), (34, 87)]),                             // muzzle
-        shape([(42, 84), (47, 86), (44, 90)]),                                                            // nostril (hole)
-        shape([(58, 84), (53, 86), (56, 90)]),                                                            // nostril (hole)
+        shape([(34, 23), (66, 23), (75, 36), (62, 44), (38, 44), (25, 36)]),            // brow
+        shape([(41, 48), (59, 48), (62, 68), (38, 68)]),                                // nose
+        shape([(28, 72), (72, 72), (78, 84), (68, 97), (32, 97), (22, 84)]),            // muzzle
+        shape([(36, 81), (44, 83), (39, 90)]),                                          // nostril (hole)
+        shape([(64, 81), (56, 83), (61, 90)]),                                          // nostril (hole)
     ]
 
     private static func shape(_ points: [(CGFloat, CGFloat)]) -> [CGPoint] {
