@@ -138,6 +138,31 @@ final class WorkoutLogStore: ObservableObject {
         saveAndReload()
     }
 
+    /// Swaps an exercise in a workout for another (e.g. its machine is taken), keeping its place,
+    /// set count and superset, with a fresh suggestion for reps and weight.
+    func swap(_ exerciseName: String, for exercise: LibraryExercise, in session: WorkoutSession) {
+        var plan = session.plan
+        guard let index = plan.firstIndex(where: { $0.exerciseName == exerciseName }) else { return }
+        var item = PlanItem(exercise: exercise)
+        item.sets = plan[index].sets
+        item.supersetID = plan[index].supersetID
+        if let advice = Progression.suggest(for: exercise.name, store: self, excluding: session,
+                                            plannedSets: item.sets) {
+            item.sets = advice.sets
+            item.reps = advice.reps
+            item.weightKg = advice.weightKg
+        }
+        plan[index] = item
+        session.plan = plan
+        saveAndReload()
+    }
+
+    /// Saves Milo's diary entry for a finished workout.
+    func setDiary(_ text: String, for session: WorkoutSession) {
+        session.diary = text
+        saveAndReload()
+    }
+
     /// Deletes a workout and all its sets.
     func delete(_ session: WorkoutSession) {
         context.delete(session)

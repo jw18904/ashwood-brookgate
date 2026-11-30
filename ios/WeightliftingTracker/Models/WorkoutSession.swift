@@ -8,6 +8,8 @@ final class WorkoutSession {
     var name: String = ""
     var startedAt: Date = Date()
     var finishedAt: Date?
+    /// Milo's diary entry, written when the workout is finished.
+    var diary: String?
     var plan: [PlanItem] = []
 
     @Relationship(deleteRule: .cascade, inverse: \ExerciseLog.session)

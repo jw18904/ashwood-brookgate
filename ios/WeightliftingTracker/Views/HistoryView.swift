@@ -69,6 +69,16 @@ struct HistoryView: View {
             }
             .themedList()
             .navigationTitle("History")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    NavigationLink {
+                        DiaryView()
+                    } label: {
+                        Label("Training diary", systemImage: "book.closed")
+                    }
+                    .tint(.white)
+                }
+            }
             .navigationDestination(for: WorkoutSession.self) { session in
                 SessionDetailView(session: session)
             }

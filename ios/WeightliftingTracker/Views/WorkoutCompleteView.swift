@@ -10,6 +10,8 @@ struct WorkoutCompleteView: View {
     let onDone: () -> Void
 
     @State private var shown = false
+    /// Milo's notes, once written.
+    @State private var diary: String?
 
     private var lifted: [String] {
         session.loggedExerciseNames.filter { !StretchLibrary.isStretch($0) }
@@ -35,6 +37,7 @@ struct WorkoutCompleteView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     header
                         .padding(.top, 70)
+                    DiaryNotesCard(text: diary ?? session.diary)
                     stats
                     exerciseList
                 }
@@ -57,6 +60,12 @@ struct WorkoutCompleteView: View {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.35)) { shown = true }
         }
         .sensoryFeedback(.success, trigger: shown)
+        .task {
+            guard session.diary == nil else { return }
+            let text = await TrainingDiary.write(DiaryFacts(session: session, store: store))
+            withAnimation(.easeInOut(duration: 0.4)) { diary = text }
+            store.setDiary(text, for: session)
+        }
     }
 
     private var header: some View {

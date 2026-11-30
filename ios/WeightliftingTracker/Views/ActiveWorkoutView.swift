@@ -29,6 +29,8 @@ struct ActiveWorkoutView: View {
     @State private var offeringFinish = false
     /// Whether that pop-up has already been offered (so "Not yet" doesn't bring it straight back).
     @State private var offeredFinish = false
+    /// The exercise whose machine is taken, while its swap sheet is open.
+    @State private var swapping: SwapTarget?
 
     private var loggedCount: Int { session.loggedSets.count }
     private var plannedCount: Int {
@@ -83,6 +85,7 @@ struct ActiveWorkoutView: View {
                                                     superset: supersetPosition(for: item),
                                                     restsAfter: { CardioLibrary.isCardio(item.exerciseName) ? false
                                                                   : roundComplete(item: item, setNumber: $0) },
+                                                    onMachineTaken: { swapping = SwapTarget(exerciseName: item.exerciseName) },
                                                     onDoneEditing: { chosenName = nil })
                                     .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
                                                             removal: .opacity))
@@ -256,6 +259,9 @@ struct ActiveWorkoutView: View {
                 showingComplete = false
                 onFinish()
             }
+        }
+        .sheet(item: $swapping) { target in
+            SwapExerciseSheet(session: session, exerciseName: target.exerciseName)
         }
         .sheet(isPresented: $showingOrder) {
             PlanOrderSheet(items: session.plan, name: \.exerciseName, detail: { item in

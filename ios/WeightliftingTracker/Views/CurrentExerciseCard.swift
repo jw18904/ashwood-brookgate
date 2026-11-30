@@ -15,6 +15,8 @@ struct CurrentExerciseCard: View {
     var superset: SupersetPosition? = nil
     /// Whether to start resting after logging a set (false mid-way round a superset).
     var restsAfter: (Int) -> Bool = { _ in true }
+    /// Shows "Machine taken?" (before any set is logged) to swap the exercise for another.
+    var onMachineTaken: (() -> Void)? = nil
     let onDoneEditing: () -> Void
 
     /// The set tapped; nil means the next set still to do.
@@ -55,6 +57,19 @@ struct CurrentExerciseCard: View {
                     Text("\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)")
                         .appFont(.subheadline)
                 }
+            }
+
+            if let onMachineTaken, logs.isEmpty, ExerciseSwap.canSwap(item.exerciseName) {
+                Button(action: onMachineTaken) {
+                    Label("Machine taken?", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.custom(AppFont.main, size: 14, relativeTo: .footnote))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(.white.opacity(0.85)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Suggests other exercises for the same muscles")
             }
 
             if let advice = Progression.suggest(for: item.exerciseName, store: store, excluding: session,

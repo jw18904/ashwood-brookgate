@@ -28,6 +28,8 @@ struct HomeView: View {
     @AppStorage(UserProfile.firstNameKey) private var firstName = ""
     /// Bumped to refresh the lighter-week card after a choice.
     @State private var deloadTick = 0
+    /// Bumped to refresh the plateau card after one is dismissed.
+    @State private var plateauTick = 0
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -78,6 +80,18 @@ struct HomeView: View {
                             Deload.snooze()
                             withAnimation { deloadTick += 1 }
                         })
+                    }
+
+                    if plateauTick >= 0 {
+                        let plateaus = Plateau.alerts(store: store)
+                        if !plateaus.isEmpty {
+                            PlateauCard(alerts: plateaus, onOpen: { name in
+                                path.append(.progress(name))
+                            }, onDismiss: { name in
+                                Plateau.snooze(name)
+                                withAnimation { plateauTick += 1 }
+                            })
+                        }
                     }
 
                     NavigationLink(value: HomeRoute.chooseSplit) {

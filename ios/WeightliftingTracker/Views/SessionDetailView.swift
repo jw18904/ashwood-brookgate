@@ -42,6 +42,13 @@ struct SessionDetailView: View {
     var body: some View {
         List {
             Group {
+            if let diary = session.diary {
+                Section("Milo's notes") {
+                    Text(diary)
+                        .font(.custom(AppFont.small, size: 20, relativeTo: .body))
+                        .foregroundStyle(Theme.smallText)
+                }
+            }
             Section {
                 LabeledContent("Started", value: session.startedAt.formatted(date: .abbreviated, time: .shortened))
                 LabeledContent("Duration", value: SetFormat.duration(session.duration))
