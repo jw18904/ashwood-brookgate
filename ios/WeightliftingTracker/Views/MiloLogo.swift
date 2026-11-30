@@ -124,7 +124,8 @@ struct MiloFigure: View {
 
     /// From behind, the chest piece and the gaps around it close up into one back.
     static let backFill: [[(Double, Double)]] = [
-        p([(448, 455), (496, 425), (524, 422), (525, 431), (535, 548), (490, 519), (460, 497)]),
+        p([(448.1, 455.7), (463.7, 457.8), (496.5, 425.6), (524.4, 422.4), (525.0, 431.0), (500.3, 506.2),
+           (505.1, 526.1), (460.5, 497.0), (454.1, 465.3)]),
     ]
 }
 
