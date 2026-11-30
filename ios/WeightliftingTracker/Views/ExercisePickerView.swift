@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// Pick any number of exercises from the library (step 2 of "Create my own workout",
-/// and "Add exercises"). Tap the circle to add an exercise; tap its name for details.
+/// and "Add exercises"). First tap a muscle group, then pick from its exercises; searching
+/// shows matches from every group at once. Selections carry across groups, and the button
+/// at the bottom adds them all.
 struct ExercisePickerView: View {
-    /// The muscle groups to show.
+    /// The muscle groups to offer.
     var muscleGroups: [MuscleGroup] = MuscleGroup.allCases
     var buttonTitle = "Next"
     let onNext: ([LibraryExercise]) -> Void
@@ -11,64 +13,28 @@ struct ExercisePickerView: View {
     /// Selected exercise IDs, in the order they were picked.
     @State private var selectedIDs: [String] = []
     @State private var search = ""
-    @State private var muscleFilter: MuscleGroup?
+    @State private var openGroup: MuscleGroup?
     @State private var detail: LibraryExercise?
 
-    private var shownGroups: [MuscleGroup] {
-        muscleFilter.map { [$0] } ?? muscleGroups
-    }
+    private var isSearching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        List {
-            Group {
-            Text("Tap the circle to add an exercise. Tap its name to see how to do it and your history.")
-                .appFont(.subheadline)
-            ForEach(shownGroups) { group in
-                let matches = ExerciseLibrary.exercises(in: group).filter { $0.matches(search) }
-                if !matches.isEmpty {
-                    Section(group.title) {
-                        ForEach(matches) { exercise in
-                            row(for: exercise)
-                        }
-                    }
-                }
+        Group {
+            if muscleGroups.count == 1, let only = muscleGroups.first {
+                // Only one group chosen: go straight to its exercises.
+                ExerciseChoiceList(group: only, selectedIDs: $selectedIDs, detail: $detail)
+            } else {
+                groupList
             }
-                    }
-            .listRowBackground(Theme.panel)
         }
-        .themedList()
-        .searchable(text: $search, prompt: "Search exercises")
         .appFont(.body)
-        .navigationTitle("Choose exercises")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Picker("Muscle group", selection: $muscleFilter) {
-                        Text("All muscle groups").tag(MuscleGroup?.none)
-                        ForEach(muscleGroups) { group in
-                            Text(group.title).tag(Optional(group))
-                        }
-                    }
-                } label: {
-                    Label("Filter", systemImage: muscleFilter == nil
-                          ? "line.3.horizontal.decrease.circle"
-                          : "line.3.horizontal.decrease.circle.fill")
-                }
-                .tint(.white)
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            Button {
-                onNext(selectedIDs.compactMap(ExerciseLibrary.exercise(id:)))
-            } label: {
-                BigButtonLabel(title: selectedIDs.isEmpty
-                               ? "Select exercises"
-                               : "\(buttonTitle) (\(selectedIDs.count) selected)", color: .black)
-            }
-            .buttonStyle(SolidWhiteButtonStyle())
-            .disabled(selectedIDs.isEmpty)
-            .padding()
-            .background(Theme.background)
+        .navigationTitle(muscleGroups.count == 1 ? muscleGroups[0].title : "Choose exercises")
+        .safeAreaInset(edge: .bottom) { addButton }
+        .navigationDestination(item: $openGroup) { group in
+            ExerciseChoiceList(group: group, selectedIDs: $selectedIDs, detail: $detail)
+                .navigationTitle(group.title)
+                .safeAreaInset(edge: .bottom) { addButton }
+                .hidesTabBar()
         }
         .navigationDestination(item: $detail) { exercise in
             ExerciseDetailView(exercise: exercise)
@@ -76,18 +42,138 @@ struct ExercisePickerView: View {
         .hidesTabBar()
     }
 
-    private func row(for exercise: LibraryExercise) -> some View {
+    /// The muscle groups, each showing how many of its exercises are picked; or search results.
+    private var groupList: some View {
+        List {
+            Group {
+                if isSearching {
+                    let results = muscleGroups.flatMap { ExerciseLibrary.exercises(in: $0) }.filter { $0.matches(search) }
+                    if results.isEmpty {
+                        Text("No exercises match “\(search)”")
+                            .appFont(.subheadline)
+                    }
+                    ForEach(results) { exercise in
+                        ExerciseChoiceRow(exercise: exercise, showsGroup: true, selectedIDs: $selectedIDs) {
+                            detail = exercise
+                        }
+                    }
+                } else {
+                    Section {
+                        ForEach(muscleGroups) { group in
+                            groupRow(group)
+                        }
+                    } header: {
+                        Text("Pick a muscle group")
+                    } footer: {
+                        Text("Choose from as many groups as you like; your picks are kept as you go back and forth.")
+                            .appFont(.footnote)
+                    }
+                }
+            }
+            .listRowBackground(Theme.panel)
+        }
+        .themedList()
+        .searchable(text: $search, prompt: "Search all exercises")
+    }
+
+    private func groupRow(_ group: MuscleGroup) -> some View {
+        let exercises = ExerciseLibrary.exercises(in: group)
+        let picked = exercises.filter { selectedIDs.contains($0.id) }.count
+        return Button {
+            openGroup = group
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(group.title)
+                        .font(.custom(AppFont.main, size: 20, relativeTo: .title3))
+                        .foregroundStyle(Theme.mainText)
+                    Text("\(exercises.count) exercises")
+                        .appFont(.caption)
+                }
+                Spacer()
+                if picked > 0 {
+                    Label("\(picked)", systemImage: "checkmark")
+                        .font(.custom(AppFont.main, size: 14, relativeTo: .caption))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(.black))
+                        .accessibilityLabel("\(picked) picked")
+                }
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var addButton: some View {
+        Button {
+            onNext(selectedIDs.compactMap(ExerciseLibrary.exercise(id:)))
+        } label: {
+            BigButtonLabel(title: selectedIDs.isEmpty
+                           ? "Select exercises"
+                           : "\(buttonTitle) (\(selectedIDs.count) selected)", color: .black)
+        }
+        .buttonStyle(SolidWhiteButtonStyle())
+        .disabled(selectedIDs.isEmpty)
+        .padding()
+        .background(Theme.background)
+    }
+}
+
+/// One muscle group's exercises, with a search box. Tap the circle to pick; tap the name for details.
+private struct ExerciseChoiceList: View {
+    let group: MuscleGroup
+    @Binding var selectedIDs: [String]
+    @Binding var detail: LibraryExercise?
+
+    @State private var search = ""
+
+    var body: some View {
+        let matches = ExerciseLibrary.exercises(in: group).filter { $0.matches(search) }
+        List {
+            Group {
+                Section {
+                    if matches.isEmpty {
+                        Text("No \(group.title.lowercased()) exercises match “\(search)”")
+                            .appFont(.subheadline)
+                    }
+                    ForEach(matches) { exercise in
+                        ExerciseChoiceRow(exercise: exercise, showsGroup: false, selectedIDs: $selectedIDs) {
+                            detail = exercise
+                        }
+                    }
+                } footer: {
+                    Text("Tap the circle to add an exercise. Tap its name to see how to do it and your history.")
+                        .appFont(.footnote)
+                }
+            }
+            .listRowBackground(Theme.panel)
+        }
+        .themedList()
+        .searchable(text: $search, prompt: "Search \(group.title.lowercased())")
+    }
+}
+
+/// A pickable exercise: name and equipment (opens details), and a circle to add or remove it.
+private struct ExerciseChoiceRow: View {
+    let exercise: LibraryExercise
+    let showsGroup: Bool
+    @Binding var selectedIDs: [String]
+    let onShowDetail: () -> Void
+
+    var body: some View {
         let isSelected = selectedIDs.contains(exercise.id)
-        return HStack(spacing: 12) {
-            Button {
-                detail = exercise
-            } label: {
+        HStack(spacing: 12) {
+            Button(action: onShowDetail) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(exercise.name)
-                        Text(exercise.muscleGroup == .legs
-                             ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
-                             : exercise.equipmentSummary)
+                        Text(subtitle)
                             .appFont(.caption)
                     }
                     Spacer(minLength: 0)
@@ -98,10 +184,12 @@ struct ExercisePickerView: View {
             .accessibilityHint("Shows how to do it and your history")
 
             Button {
-                if let index = selectedIDs.firstIndex(of: exercise.id) {
-                    selectedIDs.remove(at: index)
-                } else {
-                    selectedIDs.append(exercise.id)
+                withAnimation(.snappy(duration: 0.2)) {
+                    if let index = selectedIDs.firstIndex(of: exercise.id) {
+                        selectedIDs.remove(at: index)
+                    } else {
+                        selectedIDs.append(exercise.id)
+                    }
                 }
             } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -111,9 +199,17 @@ struct ExercisePickerView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .sensoryFeedback(.selection, trigger: isSelected)
             .accessibilityLabel(isSelected ? "Remove \(exercise.name)" : "Add \(exercise.name)")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
+    }
+
+    private var subtitle: String {
+        if showsGroup { return "\(exercise.muscleGroup.title) · \(exercise.equipmentSummary)" }
+        return exercise.muscleGroup == .legs
+            ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
+            : exercise.equipmentSummary
     }
 }
 
