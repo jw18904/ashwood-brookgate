@@ -43,6 +43,8 @@ struct HomeView: View {
                         Text(HomeSummary.text(store: store))
                             .font(.custom(AppFont.small, size: 25, relativeTo: .title3))
                             .foregroundStyle(Theme.smallText)
+                        StreakBadge(days: Streak.days(logDates: store.logs.map(\.date)))
+                            .padding(.top, 2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 12)
