@@ -53,6 +53,19 @@ struct HistoryView: View {
                 }
                             }
                 .listRowBackground(Theme.panel)
+
+                // The Milo figure as a sign-off under the day's workouts.
+                Section {
+                    Image("LaunchLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 84)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8)
+                        .accessibilityLabel("Milo")
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
             .themedList()
             .navigationTitle("History")
