@@ -130,26 +130,42 @@ enum WorkoutGenerator {
 
         var pools: [MuscleGroup: [LibraryExercise]] = [:]
         for (group, _) in split.groupWeights {
-            pools[group] = interleaved(available(in: group, kits: kits).shuffled(using: &rng))
+            var pool = interleaved(available(in: group, kits: kits).shuffled(using: &rng))
+            // Lead with a big lift where there is one.
+            if let first = pool.firstIndex(where: { $0.role == .compound }) { pool.insert(pool.remove(at: first), at: 0) }
+            pools[group] = pool
         }
         let total = pools.values.reduce(0) { $0 + $1.count }
         guard total > 0 else { return nil }
 
-        // Share the exercises between the split's groups by weight, giving readier groups more.
-        let shares = split.groupWeights.map { (group: $0.group, share: $0.weight * max(readiness[$0.group] ?? 1, 0.15)) }
+        // Share the exercises between the split's groups by weight, giving readier groups more,
+        // and groups still short of this week's set target (from the goal) a little more again.
+        let weekly = WeeklyVolume.sets(store: store, now: now)
+        let target = Double(TrainingGoal.current.weeklySets.lowerBound)
+        let shares = split.groupWeights.map { entry -> (group: MuscleGroup, share: Double) in
+            let behind = max(0, target - (weekly[entry.group] ?? 0)) / target
+            return (entry.group, entry.weight * max(readiness[entry.group] ?? 1, 0.15) * (0.75 + 0.5 * behind))
+        }
         let allocation = allocate(min(exerciseCount(minutes: minutes), total), shares: shares,
                                   limits: pools.mapValues(\.count))
 
         var items: [PlanItem] = []
         for (group, _) in split.groupWeights {
             for exercise in (pools[group] ?? []).prefix(allocation[group] ?? 0) {
-                let light = exercise.equipment.allSatisfy { $0 == .resistanceBand }
-                items.append(PlanItem(exerciseName: exercise.name, sets: setsPerExercise,
-                                      reps: exercise.durationSeconds ?? (light ? 12 : 10),
-                                      weightKg: store.lastWeight(of: exercise.name)))
+                let scheme = Progression.scheme(for: exercise)
+                let advice = Progression.suggest(for: exercise.name, store: store)
+                items.append(PlanItem(exerciseName: exercise.name, sets: advice?.sets ?? scheme.sets,
+                                      reps: advice?.reps ?? exercise.durationSeconds ?? scheme.low,
+                                      weightKg: advice?.weightKg))
             }
         }
-        return WorkoutDraft(name: "\(split.title) workout", items: items)
+        // Big lifts first, while you're fresh.
+        let ordered = items.enumerated().sorted { a, b in
+            let ra = ExerciseLibrary.exercise(named: a.element.exerciseName)?.role == .compound ? 0 : 1
+            let rb = ExerciseLibrary.exercise(named: b.element.exerciseName)?.role == .compound ? 0 : 1
+            return (ra, a.offset) < (rb, b.offset)
+        }.map(\.element)
+        return WorkoutDraft(name: "\(split.title) workout", items: ordered)
     }
 
     /// Proportional allocation (D'Hondt): each exercise goes to the group with the highest

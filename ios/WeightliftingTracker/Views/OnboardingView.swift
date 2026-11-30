@@ -10,6 +10,7 @@ struct OnboardingView: View {
     @AppStorage(UserProfile.daysPerWeekKey) private var daysPerWeek = 3
     @AppStorage(UserProfile.trainingDaysKey) private var trainingDaysText = ""
     @AppStorage(UserProfile.goalKey) private var goalRaw = ""
+    @AppStorage(UserProfile.cuttingKey) private var cutting = false
     @AppStorage(UserProfile.cooldownEnabledKey) private var cooldownEnabled = false
     @AppStorage(UserProfile.cooldownKey) private var cooldownIDs = ""
 
@@ -201,7 +202,8 @@ struct OnboardingView: View {
 
     private var goalStep: some View {
         VStack(alignment: .leading, spacing: 24) {
-            question("What's your main goal?")
+            question("What are you training for?",
+                     detail: "This sets your reps and rest. You can change it any time in Settings.")
             VStack(spacing: 12) {
                 ForEach(TrainingGoal.allCases) { option in
                     choiceCard(title: option.title, detail: option.detail, isOn: goal == option) {
@@ -209,6 +211,20 @@ struct OnboardingView: View {
                     }
                 }
             }
+            Toggle(isOn: $cutting) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("I'm cutting")
+                        .font(.custom(AppFont.main, size: 19, relativeTo: .headline))
+                        .foregroundStyle(.black)
+                    Text("Losing fat? Weights stay heavy to keep your muscle, with slightly shorter rests.")
+                        .font(.custom(AppFont.small, size: 18, relativeTo: .body))
+                        .foregroundStyle(.black.opacity(0.7))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(.black)
+            .padding(18)
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.45)))
         }
     }
 

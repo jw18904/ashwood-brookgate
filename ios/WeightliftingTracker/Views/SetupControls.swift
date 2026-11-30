@@ -9,6 +9,8 @@ struct SetupExerciseCard: View {
     @Binding var reps: Int
     @Binding var weightText: String
     let lastTime: String?
+    /// Why the reps and weight are what they are.
+    var advice: Suggestion?
     var weightFocus: FocusState<Bool>.Binding
 
     private var exercise: LibraryExercise? { ExerciseLibrary.exercise(named: exerciseName) }
@@ -40,7 +42,8 @@ struct SetupExerciseCard: View {
                 SetupTile(label: "Sets") {
                     NumberStepper(value: $sets, range: 1...10, step: 1)
                 }
-                SetupTile(label: isTimed ? "Seconds each" : "Reps each") {
+                SetupTile(label: isTimed ? "Seconds each"
+                          : exercise.map { "Reps (\(Progression.scheme(for: $0).rangeText))" } ?? "Reps each") {
                     NumberStepper(value: $reps, range: isTimed ? 5...600 : 1...50, step: isTimed ? 5 : 1)
                 }
             }
@@ -57,6 +60,11 @@ struct SetupExerciseCard: View {
                 }
                 .appFont(.footnote)
                 .padding(.horizontal, 4)
+            }
+
+            if let advice {
+                AdviceLine(suggestion: advice)
+                    .padding(.horizontal, 4)
             }
         }
         .padding(16)
@@ -163,7 +171,8 @@ struct NumberStepper: View {
     }
 }
 
-/// − weight +, in 2.5kg steps; the number can also be tapped and typed. Empty means bodyweight.
+/// − weight +, in 2.5kg or 5lb steps (from Settings); the number can also be tapped and typed.
+/// Empty means bodyweight.
 struct WeightStepper: View {
     @Binding var text: String
     var focus: FocusState<Bool>.Binding
@@ -172,17 +181,17 @@ struct WeightStepper: View {
 
     private var placeholder: String { compact ? "BW" : "Bodyweight" }
 
-    static let step = 2.5
-
-    private var kg: Double { SetFormat.parseKg(text) ?? 0 }
+    private var unit: WeightUnit { WeightUnit.current }
+    /// The typed number, in the chosen unit.
+    private var amount: Double { Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0 }
 
     var body: some View {
         HStack(spacing: 4) {
-            StepButton(systemImage: "minus", enabled: kg > 0) {
-                change(by: -Self.step)
+            StepButton(systemImage: "minus", enabled: amount > 0) {
+                change(up: false)
             }
             HStack(alignment: .firstTextBaseline, spacing: compact ? 1 : 4) {
-                // An invisible copy of the text sizes the field, so "kg" sits right after the number.
+                // An invisible copy of the text sizes the field, so the unit sits right after the number.
                 Text(text.isEmpty ? placeholder : text)
                     .font(.custom(AppFont.main, size: compact ? 24 : 30, relativeTo: .title))
                     .monospacedDigit()
@@ -199,7 +208,7 @@ struct WeightStepper: View {
                             #endif
                     }
                 if !text.isEmpty {
-                    Text("kg")
+                    Text(unit.symbol)
                         .appFont(.subheadline)
                 }
             }
@@ -207,17 +216,19 @@ struct WeightStepper: View {
             .contentShape(Rectangle())
             .onTapGesture { focus.wrappedValue = true }
             StepButton(systemImage: "plus", enabled: true) {
-                change(by: Self.step)
+                change(up: true)
             }
         }
         .sensoryFeedback(.selection, trigger: text)
     }
 
-    private func change(by delta: Double) {
-        // Snap to the 2.5kg grid, so 41 goes to 42.5 or 40.
-        let steps = delta > 0 ? (kg / Self.step).rounded(.down) + 1 : (kg / Self.step).rounded(.up) - 1
+    private func change(up: Bool) {
+        // Snap to the step grid, so 41 goes to 42.5 or 40 (kg).
+        let step = unit.step
+        let steps = up ? (amount / step).rounded(.down) + 1 : (amount / step).rounded(.up) - 1
+        let value = max(steps * step, 0)
         withAnimation(.snappy(duration: 0.2)) {
-            text = SetFormat.editable(max(steps * Self.step, 0))
+            text = value > 0 ? value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never)) : ""
         }
     }
 }

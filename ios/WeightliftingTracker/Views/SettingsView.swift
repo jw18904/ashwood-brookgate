@@ -9,12 +9,16 @@ struct SettingsView: View {
     @AppStorage(UserProfile.daysPerWeekKey) private var daysPerWeek = 3
     @AppStorage(UserProfile.trainingDaysKey) private var trainingDaysText = ""
     @AppStorage(UserProfile.goalKey) private var goalRaw = ""
+    @AppStorage(UserProfile.cuttingKey) private var cutting = false
+    @AppStorage(WeightUnit.storageKey) private var weightUnit = WeightUnit.kg.rawValue
     @AppStorage(UserProfile.cooldownEnabledKey) private var cooldownEnabled = false
     @AppStorage(UserProfile.cooldownKey) private var cooldownIDs = ""
     @AppStorage(UserProfile.completedKey) private var completedWelcome = true
 
     @State private var confirmingReplay = false
     @FocusState private var nameFocused: Bool
+
+    private var selectedGoal: TrainingGoal? { goalRaw.isEmpty ? nil : TrainingGoal.from(goalRaw) }
 
     private var days: Set<Int> {
         Set(trainingDaysText.split(separator: ",").compactMap { Int($0) })
@@ -81,17 +85,39 @@ struct SettingsView: View {
                                         .appFont(.subheadline)
                                 }
                                 Spacer()
-                                Image(systemName: goalRaw == goal.rawValue ? "checkmark.circle.fill" : "circle")
+                                Image(systemName: selectedGoal == goal ? "checkmark.circle.fill" : "circle")
                                     .font(.title3)
-                                    .foregroundStyle(goalRaw == goal.rawValue ? Color.black : Color.white.opacity(0.6))
+                                    .foregroundStyle(selectedGoal == goal ? Color.black : Color.white.opacity(0.6))
                             }
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(goalRaw == goal.rawValue ? .isSelected : [])
+                        .accessibilityAddTraits(selectedGoal == goal ? .isSelected : [])
                     }
+                    Toggle(isOn: $cutting) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("I'm cutting")
+                            Text("Weights stay heavy to keep muscle; rests are a bit shorter.")
+                                .appFont(.subheadline)
+                        }
+                    }
+                    .tint(.black)
                 } header: {
                     Text("Goal")
+                } footer: {
+                    Text("Your goal sets each exercise's rep range. Once you hit the top of the range on every set, the weight goes up.")
+                        .appFont(.footnote)
+                }
+
+                Section {
+                    Picker("Weights in", selection: $weightUnit) {
+                        ForEach(WeightUnit.allCases) { unit in
+                            Text(unit.title).tag(unit.rawValue)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("Units")
                 }
 
                 Section {
@@ -138,8 +164,8 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Picker("Rest between sets", selection: $restTimer.durationSeconds) {
-                        ForEach(RestTimer.durationOptions, id: \.self) { seconds in
+                    Picker("Rest between sets", selection: $restTimer.choice) {
+                        ForEach(RestTimer.choiceOptions, id: \.self) { seconds in
                             Text(RestTimer.label(for: seconds)).tag(seconds)
                         }
                     }
@@ -147,6 +173,9 @@ struct SettingsView: View {
                     .tint(.white)
                 } header: {
                     Text("Rest timer")
+                } footer: {
+                    Text("Auto rests longer after heavy, big lifts and shorter after lighter accessory work.")
+                        .appFont(.footnote)
                 }
 
                 Section {

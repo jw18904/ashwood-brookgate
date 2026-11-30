@@ -44,9 +44,10 @@ struct WorkoutDraft: Hashable, Identifiable {
 }
 
 enum SetFormat {
-    /// "40kg", "22.5kg".
+    /// A weight stored in kg, shown in the unit chosen in Settings: "40kg", "88.2lb".
     static func kg(_ kg: Double) -> String {
-        kg.formatted(.number.precision(.fractionLength(0...2))) + "kg"
+        let unit = WeightUnit.current
+        return unit.fromKg(kg).formatted(.number.precision(.fractionLength(0...unit.maxFractionDigits))) + unit.symbol
     }
 
     /// "10 reps × 40kg" or "10 reps"; for timed sets "45 sec" or "45 sec × 10kg".
@@ -68,16 +69,17 @@ enum SetFormat {
         reps <= 1 ? weightKg : weightKg * (1 + Double(reps) / 30)
     }
 
-    /// Parses a typed weight; empty, zero or invalid means bodyweight (nil).
+    /// Parses a weight typed in the chosen unit, returning kg; empty, zero or invalid means bodyweight (nil).
     static func parseKg(_ text: String) -> Double? {
-        guard let kg = Double(text.replacingOccurrences(of: ",", with: ".")), kg > 0 else { return nil }
-        return kg
+        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")), value > 0 else { return nil }
+        return WeightUnit.current.toKg(value)
     }
 
-    /// Text for a weight field: "" for bodyweight, otherwise "42.5".
+    /// Text for a weight field, in the chosen unit: "" for bodyweight, otherwise "42.5".
     static func editable(_ kg: Double?) -> String {
         guard let kg, kg > 0 else { return "" }
-        return kg.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
+        let unit = WeightUnit.current
+        return unit.fromKg(kg).formatted(.number.precision(.fractionLength(0...unit.maxFractionDigits)).grouping(.never))
     }
 
     /// "45 min", "1 hr 5 min".

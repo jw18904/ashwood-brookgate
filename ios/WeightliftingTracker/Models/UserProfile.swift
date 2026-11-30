@@ -1,24 +1,36 @@
 import Foundation
 
-/// What the user is training for. Saved now; later it will shape the default sets, reps and weights.
+/// What the user is training for: a point on the strength–size scale. It sets each exercise's
+/// rep range and rest (see `TrainingGoal.scheme(for:)`).
 enum TrainingGoal: String, CaseIterable, Identifiable {
-    case volume, lean, strength
+    case strength, balanced, size
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .volume: return "Build volume"
-        case .lean: return "Get lean"
-        case .strength: return "Get stronger"
+        case .strength: return "Strength"
+        case .balanced: return "Balanced"
+        case .size: return "Size"
         }
     }
 
     var detail: String {
         switch self {
-        case .volume: return "Bigger muscles: more sets and higher reps at a moderate weight."
-        case .lean: return "Burn more, rest less: lighter weights, more reps, shorter rests."
-        case .strength: return "Lift heavier: fewer reps at a heavier weight, longer rests."
+        case .strength: return "Lift heavier: 4–6 reps on big lifts, longer rests."
+        case .balanced: return "A bit of both: 6–8 reps on big lifts, 8–12 on the rest."
+        case .size: return "Build muscle: 8–12 reps on big lifts, up to 15 on the rest."
+        }
+    }
+
+    /// The saved goal. Older answers map across ("Build volume" → Size, "Get lean" → Balanced).
+    static var current: TrainingGoal { from(UserDefaults.standard.string(forKey: UserProfile.goalKey) ?? "") }
+
+    static func from(_ raw: String) -> TrainingGoal {
+        switch raw {
+        case "strength": return .strength
+        case "size", "volume": return .size
+        default: return .balanced
         }
     }
 }
@@ -31,6 +43,8 @@ enum UserProfile {
     /// Calendar weekday numbers, comma-separated (1 = Sunday, 2 = Monday … 7 = Saturday).
     static let trainingDaysKey = "trainingDays"
     static let goalKey = "trainingGoal"
+    /// Losing fat: weights stay heavy, rests a little shorter.
+    static let cuttingKey = "isCutting"
     static let cooldownEnabledKey = "cooldownEnabled"
     /// The chosen cool-down stretches' IDs, comma-separated.
     static let cooldownKey = "cooldownStretchIDs"

@@ -140,8 +140,8 @@ struct ExerciseHistorySections: View {
 
     private func value(of point: ProgressPoint, for metric: Metric) -> Double? {
         switch metric {
-        case .topWeight: return point.topWeight
-        case .oneRepMax: return point.bestOneRepMax
+        case .topWeight: return point.topWeight.map(WeightUnit.current.fromKg)
+        case .oneRepMax: return point.bestOneRepMax.map(WeightUnit.current.fromKg)
         case .reps: return Double(point.bestReps)
         }
     }
@@ -161,7 +161,7 @@ struct ExerciseHistorySections: View {
             PointMark(x: .value("Date", day, unit: .day), y: .value(metric.rawValue, value))
         }
         .foregroundStyle(.black)
-        .chartYAxisLabel(metric == .reps ? (isTimed ? "sec" : "reps") : "kg")
+        .chartYAxisLabel(metric == .reps ? (isTimed ? "sec" : "reps") : WeightUnit.current.symbol)
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXScale(domain: domain)
         .chartXAxis {

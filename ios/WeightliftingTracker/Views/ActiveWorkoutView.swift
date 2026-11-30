@@ -123,8 +123,8 @@ struct ActiveWorkoutView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    Picker(selection: $restTimer.durationSeconds) {
-                        ForEach(RestTimer.durationOptions, id: \.self) { seconds in
+                    Picker(selection: $restTimer.choice) {
+                        ForEach(RestTimer.choiceOptions, id: \.self) { seconds in
                             Text(RestTimer.label(for: seconds)).tag(seconds)
                         }
                     } label: {
@@ -207,7 +207,9 @@ struct ActiveWorkoutView: View {
     /// A finished exercise, folded up: black text, a tick and what was done. Tap to edit its sets.
     private func doneCard(_ item: PlanItem) -> some View {
         let logs = session.sets(for: item.exerciseName)
-        return Button {
+        let needsFeel = !StretchLibrary.isStretch(item.exerciseName) && !logs.contains { $0.feel != nil }
+        return VStack(spacing: 0) {
+        Button {
             chosenName = item.exerciseName
         } label: {
             HStack(spacing: 12) {
@@ -230,11 +232,20 @@ struct ActiveWorkoutView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(item.exerciseName), done. Edit sets")
+        if needsFeel {
+            FeelPicker { value in
+                withAnimation(.snappy) { store.setFeel(value, in: session, exerciseName: item.exerciseName) }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 14)
+            .transition(.opacity)
+        }
+        }
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
     }
 
     /// An exercise still to come: smaller, slightly blurred and faded. Tap to do it now instead.

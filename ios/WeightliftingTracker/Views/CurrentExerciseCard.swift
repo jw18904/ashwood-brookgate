@@ -24,6 +24,9 @@ struct CurrentExerciseCard: View {
     private var nextSet: Int? { (1...rowCount).first { n in !logs.contains { $0.setNumber == n } } }
     private var setNumber: Int { selected ?? nextSet ?? rowCount }
     private var selectedLog: ExerciseLog? { logs.first { $0.setNumber == setNumber } }
+    private var scheme: RepScheme? { ExerciseLibrary.exercise(named: item.exerciseName).map(Progression.scheme(for:)) }
+    private var repsLabel: String { scheme.map { "Reps (\($0.rangeText))" } ?? "Reps" }
+
     private var holdingThisSet: Bool {
         holdTimer.current?.exerciseName == item.exerciseName && holdTimer.current?.setNumber == setNumber
     }
@@ -44,10 +47,15 @@ struct CurrentExerciseCard: View {
                 }
             }
 
+            if let advice = Progression.suggest(for: item.exerciseName, store: store, excluding: session,
+                                                plannedSets: item.sets) {
+                AdviceLine(suggestion: advice)
+            }
+
             setChips
 
             HStack(spacing: 10) {
-                SetupTile(label: item.isTimed ? "Seconds" : "Reps") {
+                SetupTile(label: item.isTimed ? "Seconds" : repsLabel) {
                     NumberStepper(value: $reps, range: item.isTimed ? 5...600 : 1...100, step: item.isTimed ? 5 : 1)
                 }
                 SetupTile(label: "Weight") {
@@ -207,7 +215,7 @@ struct CurrentExerciseCard: View {
             holdTimer.start(exerciseName: item.exerciseName, setNumber: number, seconds: reps) { held in
                 store.logSet(in: session, exerciseName: item.exerciseName, setNumber: number,
                              reps: held, weightKg: weightKg)
-                restTimer.start()
+                restTimer.start(suggested: scheme?.restSeconds)
             }
         } else {
             withAnimation(.snappy) {
@@ -215,7 +223,7 @@ struct CurrentExerciseCard: View {
                              reps: reps, weightKg: weightKg)
                 selected = nil
             }
-            restTimer.start()
+            restTimer.start(suggested: scheme?.restSeconds)
         }
     }
 }

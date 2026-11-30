@@ -15,7 +15,28 @@ final class RestTimer: ObservableObject {
         didSet { UserDefaults.standard.set(durationSeconds, forKey: Self.durationKey) }
     }
 
+    /// When on, each exercise's rest comes from the goal (longer for heavy, big lifts).
+    @Published var followsGoal: Bool {
+        didSet { UserDefaults.standard.set(followsGoal, forKey: Self.followsGoalKey) }
+    }
+
+    /// For pickers: 0 means "Auto", otherwise a fixed number of seconds.
+    var choice: Int {
+        get { followsGoal ? 0 : durationSeconds }
+        set {
+            if newValue == 0 {
+                followsGoal = true
+            } else {
+                followsGoal = false
+                durationSeconds = newValue
+            }
+        }
+    }
+
+    static let choiceOptions = [0] + durationOptions
+
     private static let durationKey = "rest_timer_seconds"
+    private static let followsGoalKey = "rest_follows_goal"
     private static let notificationID = "milo.rest-timer"
     private var task: Task<Void, Never>?
     private var hasRequestedPermission = false
@@ -23,12 +44,15 @@ final class RestTimer: ObservableObject {
     init() {
         let saved = UserDefaults.standard.integer(forKey: Self.durationKey)
         durationSeconds = saved > 0 ? saved : 90
+        followsGoal = UserDefaults.standard.object(forKey: Self.followsGoalKey) as? Bool ?? true
     }
 
     var isRunning: Bool { endDate != nil }
 
-    func start() {
-        schedule(until: Date().addingTimeInterval(TimeInterval(durationSeconds)))
+    /// Starts resting: the exercise's goal-based rest when on Auto, otherwise the fixed time.
+    func start(suggested: Int? = nil) {
+        let seconds = followsGoal ? (suggested ?? durationSeconds) : durationSeconds
+        schedule(until: Date().addingTimeInterval(TimeInterval(seconds)))
     }
 
     func add(seconds: Int) {
@@ -43,7 +67,8 @@ final class RestTimer: ObservableObject {
     }
 
     static func label(for seconds: Int) -> String {
-        seconds < 60 ? "\(seconds) sec" : String(format: "%d:%02d", seconds / 60, seconds % 60)
+        if seconds == 0 { return "Auto (by goal)" }
+        return seconds < 60 ? "\(seconds) sec" : String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 
     private func schedule(until end: Date) {

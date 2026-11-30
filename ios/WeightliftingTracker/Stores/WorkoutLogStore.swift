@@ -112,7 +112,11 @@ final class WorkoutLogStore: ObservableObject {
         let existing = Set(session.plan.map(\.exerciseName))
         session.plan += exercises.filter { !existing.contains($0.name) }.map { exercise in
             var item = PlanItem(exercise: exercise)
-            item.weightKg = lastWeight(of: exercise.name, excluding: session)
+            if let advice = Progression.suggest(for: exercise.name, store: self, excluding: session) {
+                item.sets = advice.sets
+                item.reps = advice.reps
+                item.weightKg = advice.weightKg
+            }
             return item
         }
         saveAndReload()
@@ -204,6 +208,35 @@ final class WorkoutLogStore: ObservableObject {
         return logs.filter {
             $0.exerciseName == exerciseName && $0.session == nil && calendar.isDate($0.date, inSameDayAs: latest.date)
         }
+    }
+
+    /// The sets from the most recent sessions (or, for older entries, days) that included an
+    /// exercise, newest first.
+    func recentPerformances(of exerciseName: String, excluding session: WorkoutSession? = nil,
+                            limit: Int = 2) -> [[ExerciseLog]] {
+        let excluded = session?.persistentModelID
+        var seen = Set<AnyHashable>()
+        var result: [[ExerciseLog]] = []
+        for log in logs.reversed() where log.exerciseName == exerciseName {
+            if let owner = log.session, owner.persistentModelID == excluded { continue }
+            let key: AnyHashable = log.session.map { AnyHashable($0.persistentModelID) }
+                ?? AnyHashable(calendar.startOfDay(for: log.date))
+            guard seen.insert(key).inserted else { continue }
+            result.append(log.session?.sets(for: exerciseName) ?? logs.filter {
+                $0.exerciseName == exerciseName && $0.session == nil && calendar.isDate($0.date, inSameDayAs: log.date)
+            })
+            if result.count == limit { break }
+        }
+        return result
+    }
+
+    /// Saves how an exercise felt (1–5) on its last logged set in a workout.
+    func setFeel(_ value: Int, in session: WorkoutSession, exerciseName: String) {
+        let sets = session.sets(for: exerciseName)
+        guard let last = sets.last else { return }
+        for log in sets { log.feel = nil }
+        last.feel = value
+        saveAndReload()
     }
 
     /// The heaviest weight used for an exercise in the most recent previous session

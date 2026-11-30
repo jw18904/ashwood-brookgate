@@ -18,6 +18,8 @@ final class ExerciseLog {
     var session: WorkoutSession?
     /// 1-based set number within the session's exercise (0 for older entries).
     var setNumber: Int = 0
+    /// How the exercise felt, 1 (easy) to 5 (max effort); saved on its last set in a workout.
+    var feel: Int?
 
     init(exerciseName: String, workoutTypeRaw: String, reps: Int, weightKg: Double? = nil,
          date: Date = Date(), setNumber: Int = 0) {

@@ -21,6 +21,6 @@ struct Exercise: Identifiable, Hashable {
 
     /// "40kg", "22.5kg".
     static func formatKg(_ kg: Double) -> String {
-        kg.formatted(.number.precision(.fractionLength(0...2))) + "kg"
+        SetFormat.kg(kg)
     }
 }

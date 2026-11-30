@@ -27,6 +27,8 @@ struct HomeView: View {
     @State private var routineToDelete: Routine?
     @State private var pressedRoutine: Routine?
     @AppStorage(UserProfile.firstNameKey) private var firstName = ""
+    /// Bumped to refresh the lighter-week card after a choice.
+    @State private var deloadTick = 0
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -69,6 +71,21 @@ struct HomeView: View {
                         }
                     }
                     .buttonStyle(SolidWhiteButtonStyle())
+
+                    if deloadTick >= 0, Deload.isActive {
+                        LighterWeekBanner(until: Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: Deload.untilKey))) {
+                            UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Deload.untilKey)
+                            withAnimation { deloadTick += 1 }
+                        }
+                    } else if deloadTick >= 0, let reason = Deload.dueReason(store: store) {
+                        DeloadCard(reason: reason, onStart: {
+                            Deload.start()
+                            withAnimation { deloadTick += 1 }
+                        }, onSnooze: {
+                            Deload.snooze()
+                            withAnimation { deloadTick += 1 }
+                        })
+                    }
 
                     NavigationLink(value: HomeRoute.chooseSplit) {
                         ReadinessCard()

@@ -17,6 +17,8 @@ struct WorkoutSetupView: View {
     @State private var routineName = ""
     @State private var justSaved = false
     @State private var prefilled = false
+    /// The progression suggestion behind each exercise's reps and weight.
+    @State private var advice: [String: Suggestion] = [:]
     @FocusState private var weightFocused: Bool
 
     init(draft: WorkoutDraft, onStart: @escaping (WorkoutSession) -> Void) {
@@ -39,6 +41,7 @@ struct WorkoutSetupView: View {
                         reps: $item.reps,
                         weightText: $item.weightText,
                         lastTime: store.lastTimeText(for: item.exerciseName),
+                        advice: advice[item.exerciseName],
                         weightFocus: $weightFocused
                     )
                     .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
@@ -57,7 +60,7 @@ struct WorkoutSetupView: View {
                 }
                 .tint(.white)
             } footer: {
-                Text("Weights are filled in from your last session; − and + move in 2.5kg steps, or tap the number to type one. Leave it empty for bodyweight. Swipe left on an exercise to remove it.")
+                Text("Reps and weights follow your goal and how your last session went; the note on each exercise says why. Tap a number to type your own. Leave the weight empty for bodyweight. Swipe left on an exercise to remove it.")
                     .appFont(.footnote)
             }
             }
@@ -129,11 +132,9 @@ struct WorkoutSetupView: View {
             NavigationStack {
                 ExercisePickerView(buttonTitle: "Add") { selected in
                     let existing = Set(items.map(\.exerciseName))
-                    items += selected.filter { !existing.contains($0.name) }.map { exercise in
-                        var plan = PlanItem(exercise: exercise)
-                        plan.weightKg = store.lastWeight(of: exercise.name)
-                        return SetupItem(plan: plan)
-                    }
+                    let start = items.count
+                    items += selected.filter { !existing.contains($0.name) }.map { SetupItem(plan: PlanItem(exercise: $0)) }
+                    for index in start..<items.count { applySuggestion(at: index, keepSets: false) }
                     showingPicker = false
                 }
                 .toolbar {
@@ -162,14 +163,26 @@ struct WorkoutSetupView: View {
         .hidesTabBar()
     }
 
-    /// Uses the weight from the last session for each exercise (once, so edits aren't overwritten).
+    /// Fills in each exercise's reps and weight from the progression rules (once, so edits
+    /// aren't overwritten).
     private func prefillFromLastSession() {
         guard !prefilled else { return }
         prefilled = true
-        for index in items.indices {
-            if let kg = store.lastWeight(of: items[index].exerciseName) {
-                items[index].weightText = SetFormat.editable(kg)
-            }
+        for index in items.indices { applySuggestion(at: index, keepSets: true) }
+    }
+
+    /// Applies the suggestion for one exercise. `keepSets` keeps a routine's or generated
+    /// workout's set count (a lighter week still takes one off).
+    private func applySuggestion(at index: Int, keepSets: Bool) {
+        let name = items[index].exerciseName
+        guard let suggestion = Progression.suggest(for: name, store: store,
+                                                   plannedSets: keepSets ? items[index].sets : nil) else { return }
+        advice[name] = suggestion
+        items[index].sets = suggestion.sets
+        items[index].reps = suggestion.reps
+        // With no history and nothing to estimate from, keep any weight the routine already has.
+        if suggestion.weightKg != nil || suggestion.trend != .new {
+            items[index].weightText = SetFormat.editable(suggestion.weightKg)
         }
     }
 
