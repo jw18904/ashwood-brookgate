@@ -13,6 +13,11 @@ enum Theme {
     static let mainText = Color.white
     /// Instrument Serif (small text).
     static let smallText = Color.black
+    /// Records and PRs: gold, always shown on black (gold on the orange would be hard to read).
+    static let gold = Color(red: 0.96, green: 0.78, blue: 0.26)
+    static let goldGradient = LinearGradient(colors: [Color(red: 1.0, green: 0.88, blue: 0.54),
+                                                      Color(red: 0.88, green: 0.66, blue: 0.0)],
+                                             startPoint: .top, endPoint: .bottom)
 
     #if canImport(UIKit)
     static let uiMainText = UIColor.white

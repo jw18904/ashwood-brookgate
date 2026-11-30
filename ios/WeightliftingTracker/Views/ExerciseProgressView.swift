@@ -133,7 +133,11 @@ struct ExerciseHistorySections: View {
                 Text(title)
             } icon: {
                 Image(systemName: "trophy.fill")
-                    .foregroundStyle(.black)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Theme.goldGradient)
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(.black))
+                    .overlay(Circle().stroke(Theme.gold.opacity(0.6), lineWidth: 1))
             }
         }
     }

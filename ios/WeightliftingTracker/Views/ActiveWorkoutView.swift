@@ -445,11 +445,12 @@ struct RestTimerBar: View {
 struct PRBadge: View {
     var body: some View {
         Label("PR", systemImage: "trophy.fill")
-            .appFont(.caption)
-            .foregroundStyle(.black)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(.white.opacity(0.45), in: Capsule())
+            .font(.custom(AppFont.main, size: 12, relativeTo: .caption))
+            .foregroundStyle(Theme.goldGradient)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(.black))
+            .overlay(Capsule().stroke(Theme.gold.opacity(0.6), lineWidth: 1))
             .accessibilityLabel("Personal record")
     }
 }
