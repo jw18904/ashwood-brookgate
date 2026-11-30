@@ -33,7 +33,8 @@ struct DiaryFacts {
     var skippedSets = 0
     var plannedSets = 0
 
-    /// "In total you lifted 3,360kg, about the weight of two hippos."
+    /// Only when something's genuinely notable: the user's all-time total passing something huge
+    /// ("…more than the weight of an Airbus A380"), or their biggest workout ever.
     var funFact: String?
     /// How many workouts with this name in the last 30 days, this one included.
     var sameWorkoutCount = 0
@@ -122,9 +123,36 @@ struct DiaryFacts {
                 volumeChange = Int(((volume - before) / before * 100).rounded())
             }
         }
-        if let volumeText, let comparison = Self.comparison(for: volume, seed: seed) {
-            funFact = "In total you lifted \(volumeText), about the weight of \(comparison)."
+        let lifetimeBefore = store.logs.filter { $0.session?.persistentModelID != thisSession }.volumeKg
+        let earlierWorkouts = store.sessions.filter { !$0.isActive && $0.persistentModelID != thisSession }
+        if volume > 0, let giant = Self.giants.last(where: { lifetimeBefore < $0.kg && $0.kg <= lifetimeBefore + volume }) {
+            funFact = "Since you started with Milo, you've lifted \(Self.total(lifetimeBefore + volume)) in total: "
+                + "more than the weight of \(giant.name)."
+        } else if let volumeText, earlierWorkouts.count >= 3,
+                  volume > earlierWorkouts.map(\.loggedSets.volumeKg).max() ?? 0 {
+            funFact = "Your biggest workout yet: \(volumeText)"
+                + (Self.comparison(for: volume, seed: seed).map { ", about the weight of \($0)." } ?? ".")
         }
+    }
+
+    /// All-time totals worth celebrating, smallest first: passing one is a moment.
+    private static let giants: [(name: String, kg: Double)] = [
+        ("an African elephant", 6_000),
+        ("a humpback whale", 30_000),
+        ("a Boeing 737", 41_000),
+        ("the Space Shuttle", 78_000),
+        ("a blue whale", 150_000),
+        ("a Boeing 747", 180_000),
+        ("an Airbus A380", 277_000),
+        ("the International Space Station", 420_000),
+        ("two Airbus A380s", 554_000),
+        ("three Airbus A380s", 831_000),
+    ]
+
+    /// "41 tonnes", or "90,390lb" for pound users.
+    private static func total(_ kg: Double) -> String {
+        guard WeightUnit.current == .kg else { return SetFormat.kg(kg) }
+        return "\(Int((kg / 1_000).rounded()).formatted()) tonnes"
     }
 
     /// The highest round number (every 10kg, or 25lb) passed for the first time, e.g. "60kg".
@@ -221,16 +249,17 @@ enum TrainingDiary {
         encouraging coach who is genuinely pleased for the lifter. Be warm, positive and sincere. Never be \
         sarcastic, ironic, weary or mocking, and never joke at the lifter's expense. Write 3 or 4 short \
         sentences, under 75 words, talking to the lifter as "you". Start with the best thing under \
-        "What went well". If there is anything under "What fell short", say it plainly and kindly, with a \
-        short, practical pointer for next time; if there is no "What fell short", don't add advice or mention it. End \
-        with the fun fact if there is one, worded as given. Use only the facts given, exactly as stated: never \
+        "Highlights". If there is anything under "To work on", say it plainly and kindly, with a \
+        short, practical pointer for next time; if there is no "To work on", don't add advice or mention it. End \
+        with the fun fact if there is one, worded as given; if there isn't one, don't add any trivia or fun \
+        facts of your own. Use only the facts given, exactly as stated: never \
         invent or work out numbers, exercises, feelings, advice or events. Write plain flowing prose: no \
         headings or labels such as "Went well" or "Fun fact", and no emojis, hashtags, lists or quotation marks.
         """
 
     /// The facts under headings, in the order the notes should follow.
     static func prompt(for facts: DiaryFacts) -> String {
-        let sections = [("What went well", "Went well: "), ("What fell short", "Fell short: "),
+        let sections = [("Highlights", "Went well: "), ("To work on", "Fell short: "),
                         ("Fun fact to end on", "Fun fact: "), ("Background, only if useful", "Context: ")]
         var prompt = "Facts about today's workout.\n"
         for (heading, label) in sections {
@@ -244,15 +273,46 @@ enum TrainingDiary {
 
     private static func aiEntry(_ facts: DiaryFacts) async throws -> String {
         let session = LanguageModelSession(instructions: instructions)
-        let response = try await session.respond(to: prompt(for: facts))
-        return tidy(response.content)
+        let prompt = prompt(for: facts)
+        let response = try await session.respond(to: prompt)
+        let text = withoutMadeUpTrivia(tidy(response.content), funFact: facts.funFact)
+        return trustworthy(text, prompt: prompt, facts: facts) ? text : ""   // empty: use the template
+    }
+
+    /// Rejects an entry that uses a number we didn't give it, or gives advice when nothing fell short:
+    /// the small on-device model occasionally does both.
+    static func trustworthy(_ text: String, prompt: String, facts: DiaryFacts) -> Bool {
+        func numbers(_ string: String) -> Set<String> {
+            guard let regex = try? Regex("[0-9]+(?:[.,][0-9]+)*") else { return [] }
+            return Set(string.matches(of: regex).map { String(string[$0.range]) })
+        }
+        guard numbers(text).isSubset(of: numbers(prompt)) else { return false }
+        if !facts.lines.contains(where: { $0.hasPrefix("Fell short: ") }) {
+            let lower = text.lowercased()
+            let advice = ["next time", "next session", "try ", "could have", "focus on", "remember to", "work on"]
+            if advice.contains(where: lower.contains) { return false }
+        }
+        return true
+    }
+
+    /// Drops "Did you know…" sentences the model added itself (the fun fact we give it is kept).
+    static func withoutMadeUpTrivia(_ text: String, funFact: String?) -> String {
+        var sentences: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sentence, _, _, _ in
+            guard let sentence = sentence?.trimmingCharacters(in: .whitespaces), !sentence.isEmpty else { return }
+            let lower = sentence.lowercased()
+            let trivia = lower.hasPrefix("did you know") || lower.hasPrefix("fun fact")
+            let ours = funFact.map { lower.contains($0.lowercased().prefix(30)) } ?? false
+            if !trivia || ours { sentences.append(sentence) }
+        }
+        return sentences.joined(separator: " ")
     }
 
     /// One paragraph, without any section labels the model copied over, sentences capitalised.
     static func tidy(_ text: String) -> String {
         var text = text
-        for label in ["What went well:", "What fell short:", "Fun fact to end on:", "Went well:", "Fell short:",
-                      "Fun fact:", "Background:"] {
+        for label in ["Highlights:", "To work on:", "Fun fact to end on:", "What went well:", "What fell short:",
+                      "Went well:", "Fell short:", "Fun fact:", "Background:"] {
             text = text.replacingOccurrences(of: label, with: "", options: .caseInsensitive)
         }
         text = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
