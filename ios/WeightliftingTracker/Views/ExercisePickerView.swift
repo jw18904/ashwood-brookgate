@@ -159,7 +159,8 @@ private struct ExerciseChoiceList: View {
     }
 }
 
-/// A pickable exercise: name and equipment (opens details), and a circle to add or remove it.
+/// A pickable exercise: name and equipment, and a circle showing whether it's picked.
+/// Tapping the left half of the row opens its details; tapping the right half picks it.
 private struct ExerciseChoiceRow: View {
     let exercise: LibraryExercise
     let showsGroup: Bool
@@ -169,39 +170,44 @@ private struct ExerciseChoiceRow: View {
     var body: some View {
         let isSelected = selectedIDs.contains(exercise.id)
         HStack(spacing: 12) {
-            Button(action: onShowDetail) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.name)
-                        Text(subtitle)
-                            .appFont(.caption)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(exercise.name)
+                Text(subtitle)
+                    .appFont(.caption)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Shows how to do it and your history")
+            Spacer(minLength: 0)
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                .font(.title2)
+                .foregroundStyle(isSelected ? Color.black : Theme.mainText)
+                .frame(width: 44, height: 44)
+        }
+        .overlay {
+            HStack(spacing: 0) {
+                Button(action: onShowDetail) {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(exercise.name), \(subtitle)")
+                .accessibilityHint("Shows how to do it and your history")
 
-            Button {
-                withAnimation(.snappy(duration: 0.2)) {
-                    if let index = selectedIDs.firstIndex(of: exercise.id) {
-                        selectedIDs.remove(at: index)
-                    } else {
-                        selectedIDs.append(exercise.id)
-                    }
+                Button(action: toggle) {
+                    Color.clear.contentShape(Rectangle())
                 }
-            } label: {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(isSelected ? Color.black : Theme.mainText)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityLabel(isSelected ? "Remove \(exercise.name)" : "Add \(exercise.name)")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
-            .buttonStyle(.plain)
-            .sensoryFeedback(.selection, trigger: isSelected)
-            .accessibilityLabel(isSelected ? "Remove \(exercise.name)" : "Add \(exercise.name)")
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
+        .sensoryFeedback(.selection, trigger: isSelected)
+    }
+
+    private func toggle() {
+        withAnimation(.snappy(duration: 0.2)) {
+            if let index = selectedIDs.firstIndex(of: exercise.id) {
+                selectedIDs.remove(at: index)
+            } else {
+                selectedIDs.append(exercise.id)
+            }
         }
     }
 
