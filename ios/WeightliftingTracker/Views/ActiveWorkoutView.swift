@@ -25,6 +25,10 @@ struct ActiveWorkoutView: View {
     @State private var feelPrompt: String?
     /// Exercises whose panel was skipped (they can still be rated on their card).
     @State private var skippedFeel: Set<String> = []
+    /// "Finish workout" pop-up, offered once every exercise is done.
+    @State private var offeringFinish = false
+    /// Whether that pop-up has already been offered (so "Not yet" doesn't bring it straight back).
+    @State private var offeredFinish = false
 
     private var loggedCount: Int { session.loggedSets.count }
     private var plannedCount: Int {
@@ -139,7 +143,9 @@ struct ActiveWorkoutView: View {
                isDone(item) || item.supersetID != nil {
                 self.chosenName = nil
             }
+            offerFinishIfAllDone()
         }
+        .onChange(of: feelPrompt) { offerFinishIfAllDone() }
         .sensoryFeedback(.impact(weight: .medium), trigger: currentName)
         .navigationTitle(session.name)
         .hidesTabBar()
@@ -211,6 +217,21 @@ struct ActiveWorkoutView: View {
                     finish()
                 },
                 onResume: { withoutAnimation { confirmingFinish = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
+        }
+        .fullScreenCover(isPresented: $offeringFinish) {
+            ConfirmPopup(
+                title: "Finish workout",
+                message: "That's every exercise done. Nice work.",
+                confirmTitle: "Finish",
+                confirmIsDestructive: false,
+                cancelTitle: "Not yet",
+                onConfirm: {
+                    withoutAnimation { offeringFinish = false }
+                    finish()
+                },
+                onResume: { withoutAnimation { offeringFinish = false } }
             )
             .presentationBackground(.ultraThinMaterial)
         }
@@ -430,6 +451,28 @@ struct ActiveWorkoutView: View {
             return "You've only logged \(started) of \(total) \(total == 1 ? "exercise" : "exercises")."
         }
         return "You've only logged \(loggedCount) of \(plannedCount) sets."
+    }
+
+    /// Every exercise in the plan has all its sets logged.
+    private var allDone: Bool {
+        !session.plan.isEmpty && session.plan.allSatisfy(isDone)
+    }
+
+    /// Once the last set of the workout is logged: no rest (there's nothing left to rest for),
+    /// and, after any "How did that feel?" is answered, offer to finish.
+    private func offerFinishIfAllDone() {
+        guard allDone else {
+            offeredFinish = false   // e.g. exercises were added, so offer again when they're done
+            return
+        }
+        restTimer.skip()
+        guard feelPrompt == nil, !offeredFinish else { return }
+        offeredFinish = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))   // let the last tick land first
+            guard allDone, feelPrompt == nil, !showingComplete else { return }
+            withoutAnimation { offeringFinish = true }
+        }
     }
 
     private func finish() {
