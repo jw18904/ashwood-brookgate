@@ -114,9 +114,15 @@ final class WorkoutLogStore: ObservableObject {
         saveAndReload()
     }
 
+    /// Adds exercises to a workout, before the cool-down and any cardio at the end (so those stay last).
     func addExercises(_ exercises: [LibraryExercise], to session: WorkoutSession) {
         let existing = Set(session.plan.map(\.exerciseName))
-        session.plan += exercises.filter { !existing.contains($0.name) }.map { exercise in
+        var insertAt = session.plan.count
+        while insertAt > 0, StretchLibrary.isStretch(session.plan[insertAt - 1].exerciseName)
+                || CardioLibrary.isCardio(session.plan[insertAt - 1].exerciseName) {
+            insertAt -= 1
+        }
+        let added = exercises.filter { !existing.contains($0.name) }.map { exercise in
             var item = PlanItem(exercise: exercise)
             if let advice = Progression.suggest(for: exercise.name, store: self, excluding: session) {
                 item.sets = advice.sets
@@ -125,6 +131,7 @@ final class WorkoutLogStore: ObservableObject {
             }
             return item
         }
+        session.plan.insert(contentsOf: added, at: insertAt)
         saveAndReload()
     }
 
@@ -135,25 +142,6 @@ final class WorkoutLogStore: ObservableObject {
         } else {
             session.finishedAt = Date()
         }
-        saveAndReload()
-    }
-
-    /// Swaps an exercise in a workout for another (e.g. its machine is taken), keeping its place,
-    /// set count and superset, with a fresh suggestion for reps and weight.
-    func swap(_ exerciseName: String, for exercise: LibraryExercise, in session: WorkoutSession) {
-        var plan = session.plan
-        guard let index = plan.firstIndex(where: { $0.exerciseName == exerciseName }) else { return }
-        var item = PlanItem(exercise: exercise)
-        item.sets = plan[index].sets
-        item.supersetID = plan[index].supersetID
-        if let advice = Progression.suggest(for: exercise.name, store: self, excluding: session,
-                                            plannedSets: item.sets) {
-            item.sets = advice.sets
-            item.reps = advice.reps
-            item.weightKg = advice.weightKg
-        }
-        plan[index] = item
-        session.plan = plan
         saveAndReload()
     }
 

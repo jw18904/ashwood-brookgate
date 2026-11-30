@@ -31,8 +31,8 @@ struct ActiveWorkoutView: View {
     @State private var offeringFinish = false
     /// Whether that pop-up has already been offered (so "Not yet" doesn't bring it straight back).
     @State private var offeredFinish = false
-    /// The exercise whose machine is taken, while its swap sheet is open.
-    @State private var swapping: SwapTarget?
+    /// The card a dragged exercise is hovering over.
+    @State private var dropTarget: UUID?
 
     private var loggedCount: Int { session.loggedSets.count }
     private var plannedCount: Int {
@@ -87,17 +87,32 @@ struct ActiveWorkoutView: View {
                                                     superset: supersetPosition(for: item),
                                                     restsAfter: { CardioLibrary.isCardio(item.exerciseName) ? false
                                                                   : roundComplete(item: item, setNumber: $0) },
-                                                    onMachineTaken: { swapping = SwapTarget(exerciseName: item.exerciseName) },
                                                     onDoneEditing: { chosenName = nil })
                                     .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
                                                             removal: .opacity))
                             } else if isDone(item) {
                                 doneCard(item)
+                                    .draggable(item.exerciseName) { dragPreview(item) }
                                     .transition(.opacity)
                             } else {
                                 upcomingCard(item)
+                                    .draggable(item.exerciseName) { dragPreview(item) }
                                     .transition(.opacity)
                             }
+                        }
+                        // Hold a card and drag it onto another to move it there.
+                        .overlay {
+                            if dropTarget == item.id {
+                                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                    .stroke(.white, lineWidth: 3)
+                            }
+                        }
+                        .dropDestination(for: String.self) { names, _ in
+                            dropTarget = nil
+                            guard let name = names.first else { return false }
+                            return move(name, onto: item)
+                        } isTargeted: { targeted in
+                            if targeted { dropTarget = item.id } else if dropTarget == item.id { dropTarget = nil }
                         }
                         .padding(.leading, item.supersetID == nil ? 0 : 14)
                         .overlay(alignment: .leading) {
@@ -257,9 +272,6 @@ struct ActiveWorkoutView: View {
                 showingComplete = false
                 onFinish()
             }
-        }
-        .sheet(item: $swapping) { target in
-            SwapExerciseSheet(session: session, exerciseName: target.exerciseName)
         }
         .sheet(isPresented: $showingOrder) {
             PlanOrderSheet(items: session.plan, name: \.exerciseName, detail: { item in
@@ -477,6 +489,30 @@ struct ActiveWorkoutView: View {
             guard allDone, feelPrompt == nil, !showingComplete else { return }
             withoutAnimation { offeringFinish = true }
         }
+    }
+
+    /// What follows your finger while dragging a card.
+    private func dragPreview(_ item: PlanItem) -> some View {
+        Text(item.exerciseName)
+            .font(.custom(AppFont.main, size: 17, relativeTo: .headline))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .background(Capsule().fill(.black))
+    }
+
+    /// Moves an exercise (dragged by its card) to where another one is: after it when dragged
+    /// down, before it when dragged up. It leaves any superset it was in, unless dropped within it.
+    private func move(_ name: String, onto target: PlanItem) -> Bool {
+        var plan = session.plan
+        guard let from = plan.firstIndex(where: { $0.exerciseName == name }),
+              let to = plan.firstIndex(where: { $0.id == target.id }), from != to else { return false }
+        var moving = plan.remove(at: from)
+        if moving.supersetID != target.supersetID { moving.supersetID = nil }
+        let index = plan.firstIndex(where: { $0.id == target.id }) ?? plan.count
+        plan.insert(moving, at: from < to ? index + 1 : index)
+        withAnimation(.snappy) { store.setPlan(plan, for: session) }
+        return true
     }
 
     /// Closes the options pop-up, then (once it's gone) opens whatever was chosen in it.

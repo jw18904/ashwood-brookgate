@@ -1,7 +1,6 @@
 import Foundation
 
-/// Exercises to do instead of one whose machine (or bar, cable stack, pull-up bar…) is taken,
-/// and variations to try when a lift has stalled.
+/// Variations to try when a lift has stalled: the same main muscle on different equipment.
 enum ExerciseSwap {
     /// Equipment that's never the thing that's "taken" on its own.
     private static let alwaysAround: Set<Equipment> = [.bench, .plate]
