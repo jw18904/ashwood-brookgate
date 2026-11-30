@@ -69,14 +69,17 @@ private struct SplitCard: View {
     }
 }
 
+/// How worked a set of muscles still is: the orange fills up the more recently they were
+/// trained, and the bar is all grey once they're fully recovered.
 struct ReadinessBar: View {
+    /// Readiness, 0 (just trained) to 1 (fully recovered).
     let value: Double
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.black.opacity(0.1))
-                Capsule().fill(Theme.background).frame(width: geo.size.width * max(0, min(1, value)))
+                Capsule().fill(Theme.background).frame(width: geo.size.width * (1 - max(0, min(1, value))))
             }
         }
         .frame(height: 10)
