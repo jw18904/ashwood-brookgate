@@ -144,8 +144,8 @@ struct ExerciseDetailView: View {
                     Text(exercise.name)
                         .appFont(.largeTitle)
                         .multilineTextAlignment(.center)
-                    MuscleMapView(highlight: highlight)
-                        .frame(maxWidth: 300)
+                    MiloMuscleMap(highlight: highlight)
+                        .frame(maxWidth: 340)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("Muscle map. Primary: \(exercise.primaryMuscle.title). Secondary: \(secondaryText).")
                 }
@@ -156,8 +156,8 @@ struct ExerciseDetailView: View {
 
             Group {
                 Section("Muscles worked") {
-                    muscleRow(color: MuscleMapStyle.primary, title: "Primary", value: exercise.primaryMuscle.title)
-                    muscleRow(color: MuscleMapStyle.secondary, title: "Secondary", value: secondaryText)
+                    muscleRow(color: MiloMuscleMap.primaryColor, title: "Primary", value: exercise.primaryMuscle.title)
+                    muscleRow(color: MiloMuscleMap.secondaryColor, title: "Secondary", value: secondaryText)
                 }
                 Section("How to do it") {
                     Text(exercise.instructions)

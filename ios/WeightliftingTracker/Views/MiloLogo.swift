@@ -53,6 +53,8 @@ struct MiloFigure: View {
     enum Side { case front, back }
     let side: Side
     var color: Color = .black
+    /// Colours the muscles an exercise works (see MiloMuscleMap); nil draws plain Milo.
+    var highlight: ((Muscle) -> MuscleHighlight)? = nil
 
     var body: some View {
         Canvas { context, size in
@@ -71,14 +73,27 @@ struct MiloFigure: View {
                 return path
             }
 
-            for piece in side == .back ? Self.backPieces : Self.pieces {
+            // From behind there's no chest, just a solid back (backFill).
+            let figure = side == .back ? Self.backPieces + Self.backFill : Self.pieces
+            for piece in figure {
                 context.fill(shape(piece), with: .color(color))
             }
-            guard side == .back else { return }
 
-            // From behind: no chest, just a solid back.
-            for piece in Self.backFill {
-                context.fill(shape(piece), with: .color(color))
+            // Muscles worked: each muscle's region, coloured only where it covers Milo's own shapes.
+            guard let highlight else { return }
+            for level in [MuscleHighlight.secondary, .primary] {
+                // All of this shade's regions merged into one area, so neighbouring muscles don't
+                // leave a hairline seam where they meet.
+                let area = Muscle.allCases.filter { highlight($0) == level }
+                    .flatMap { MiloMuscleMap.regions(for: $0, side: side) }
+                    .reduce(Path()) { $0.union(shape($1)) }
+                guard !area.isEmpty else { continue }
+                context.drawLayer { layer in
+                    layer.clip(to: area)
+                    for piece in figure {
+                        layer.fill(shape(piece), with: .color(MiloMuscleMap.color(level)))
+                    }
+                }
             }
         }
         .aspectRatio(Self.width / Self.height, contentMode: .fit)
