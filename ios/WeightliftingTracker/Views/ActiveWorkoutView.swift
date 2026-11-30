@@ -31,8 +31,14 @@ struct ActiveWorkoutView: View {
     @State private var offeringFinish = false
     /// Whether that pop-up has already been offered (so "Not yet" doesn't bring it straight back).
     @State private var offeredFinish = false
-    /// The card a dragged exercise is hovering over.
-    @State private var dropTarget: UUID?
+    /// Hold-and-drag reordering: the card being dragged (where it started, how far it's moved),
+    /// the order while dragging (the other cards slide up or down to make room), and where each
+    /// card is, to know when to make room.
+    @State private var drag: (id: UUID, startMinY: CGFloat, translation: CGFloat)?
+    @State private var liveOrder: [PlanItem]?
+    @State private var cardFrames: [UUID: CGRect] = [:]
+    /// So letting go after a drag doesn't also count as tapping the card.
+    @State private var lastDrop = Date.distantPast
 
     private var loggedCount: Int { session.loggedSets.count }
     private var plannedCount: Int {
@@ -62,14 +68,14 @@ struct ActiveWorkoutView: View {
                 VStack(spacing: 12) {
                     progressCard
 
-                    ForEach(session.plan) { item in
-                        if item.id == session.plan.first(where: { CardioLibrary.isCardio($0.exerciseName) })?.id {
+                    ForEach(shownPlan) { item in
+                        if item.id == shownPlan.first(where: { CardioLibrary.isCardio($0.exerciseName) })?.id {
                             Label("Cardio", systemImage: "heart")
                                 .appFont(.title3)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.top, 12)
                         }
-                        if item.id == session.plan.first(where: { StretchLibrary.isStretch($0.exerciseName) })?.id {
+                        if item.id == shownPlan.first(where: { StretchLibrary.isStretch($0.exerciseName) })?.id {
                             Label("Cool-down", systemImage: "leaf")
                                 .appFont(.title3)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -92,27 +98,11 @@ struct ActiveWorkoutView: View {
                                                             removal: .opacity))
                             } else if isDone(item) {
                                 doneCard(item)
-                                    .draggable(item.exerciseName) { dragPreview(item) }
                                     .transition(.opacity)
                             } else {
                                 upcomingCard(item)
-                                    .draggable(item.exerciseName) { dragPreview(item) }
                                     .transition(.opacity)
                             }
-                        }
-                        // Hold a card and drag it onto another to move it there.
-                        .overlay {
-                            if dropTarget == item.id {
-                                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                    .stroke(.white, lineWidth: 3)
-                            }
-                        }
-                        .dropDestination(for: String.self) { names, _ in
-                            dropTarget = nil
-                            guard let name = names.first else { return false }
-                            return move(name, onto: item)
-                        } isTargeted: { targeted in
-                            if targeted { dropTarget = item.id } else if dropTarget == item.id { dropTarget = nil }
                         }
                         .padding(.leading, item.supersetID == nil ? 0 : 14)
                         .overlay(alignment: .leading) {
@@ -120,6 +110,16 @@ struct ActiveWorkoutView: View {
                                 Capsule().fill(.white.opacity(0.8)).frame(width: 4)
                             }
                         }
+                        // Hold a finished or upcoming card to pick it up, then drag it up or down.
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.listSpace)) } action: {
+                            cardFrames[item.id] = $0
+                        }
+                        .scaleEffect(drag?.id == item.id ? 1.03 : 1)
+                        .shadow(color: .black.opacity(drag?.id == item.id ? 0.25 : 0), radius: 16, y: 8)
+                        .offset(y: dragOffset(for: item))
+                        .zIndex(drag?.id == item.id ? 1 : 0)
+                        .simultaneousGesture(reorderGesture(for: item),
+                                             including: item.exerciseName == currentName ? .none : .all)
                         .id(item.exerciseName)
                     }
 
@@ -138,9 +138,13 @@ struct ActiveWorkoutView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
+                .coordinateSpace(.named(Self.listSpace))
+                .sensoryFeedback(.impact(weight: .medium), trigger: drag?.id)
+                .sensoryFeedback(.selection, trigger: liveOrder?.map(\.id))
                 .animation(Self.focusSpring, value: currentName)
                 .animation(Self.focusSpring, value: loggedCount)
             }
+            .scrollDisabled(drag != nil)
             .background(Theme.background)
             .onAppear {
                 if let currentName { proxy.scrollTo(currentName, anchor: UnitPoint(x: 0.5, y: 0.28)) }
@@ -327,6 +331,7 @@ struct ActiveWorkoutView: View {
             && feelPrompt != item.exerciseName   // the pop-up is already asking
         return VStack(spacing: 0) {
         Button {
+            guard drag == nil, Date.now.timeIntervalSince(lastDrop) > 0.4 else { return }
             chosenName = item.exerciseName
         } label: {
             HStack(spacing: 12) {
@@ -369,6 +374,7 @@ struct ActiveWorkoutView: View {
     private func upcomingCard(_ item: PlanItem) -> some View {
         let done = session.sets(for: item.exerciseName).count
         return Button {
+            guard drag == nil, Date.now.timeIntervalSince(lastDrop) > 0.4 else { return }
             chosenName = item.exerciseName
         } label: {
             HStack(spacing: 12) {
@@ -491,28 +497,66 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    /// What follows your finger while dragging a card.
-    private func dragPreview(_ item: PlanItem) -> some View {
-        Text(item.exerciseName)
-            .font(.custom(AppFont.main, size: 17, relativeTo: .headline))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .background(Capsule().fill(.black))
+    // MARK: - Hold and drag to reorder
+
+    private static let listSpace = "workoutList"
+
+    /// The plan as shown: while a card is being dragged, the order it would drop into.
+    private var shownPlan: [PlanItem] { liveOrder ?? session.plan }
+
+    /// How far the dragged card sits from its place in the list, so it stays under your finger.
+    private func dragOffset(for item: PlanItem) -> CGFloat {
+        guard let drag, drag.id == item.id, let frame = cardFrames[item.id] else { return 0 }
+        return drag.startMinY + drag.translation - frame.minY
     }
 
-    /// Moves an exercise (dragged by its card) to where another one is: after it when dragged
-    /// down, before it when dragged up. It leaves any superset it was in, unless dropped within it.
-    private func move(_ name: String, onto target: PlanItem) -> Bool {
-        var plan = session.plan
-        guard let from = plan.firstIndex(where: { $0.exerciseName == name }),
-              let to = plan.firstIndex(where: { $0.id == target.id }), from != to else { return false }
-        var moving = plan.remove(at: from)
-        if moving.supersetID != target.supersetID { moving.supersetID = nil }
-        let index = plan.firstIndex(where: { $0.id == target.id }) ?? plan.count
-        plan.insert(moving, at: from < to ? index + 1 : index)
-        withAnimation(.snappy) { store.setPlan(plan, for: session) }
-        return true
+    /// Hold a card for a moment to pick it up, then drag it.
+    private func reorderGesture(for item: PlanItem) -> some Gesture {
+        LongPressGesture(minimumDuration: 0.3)
+            .sequenced(before: DragGesture(minimumDistance: 0))
+            .onChanged { value in
+                guard case .second(true, let movement) = value else { return }
+                if drag == nil, let frame = cardFrames[item.id] {
+                    liveOrder = session.plan
+                    drag = (item.id, frame.minY, 0)
+                }
+                if let movement {
+                    drag?.translation = movement.translation.height
+                    makeRoom()
+                }
+            }
+            .onEnded { _ in drop() }
+    }
+
+    /// Slides the other cards up or down so there's a gap where the dragged card's middle is.
+    private func makeRoom() {
+        guard let drag, var order = liveOrder,
+              let from = order.firstIndex(where: { $0.id == drag.id }),
+              let height = cardFrames[drag.id]?.height else { return }
+        let middle = drag.startMinY + drag.translation + height / 2
+        let to = order.filter { $0.id != drag.id && (cardFrames[$0.id]?.midY ?? .infinity) < middle }.count
+        guard to != from else { return }
+        order.insert(order.remove(at: from), at: to)
+        withAnimation(.snappy(duration: 0.25)) { liveOrder = order }
+    }
+
+    /// Puts the card down in its gap. It leaves a superset unless it's still next to one of its group.
+    private func drop() {
+        defer {
+            lastDrop = .now
+            withAnimation(.snappy(duration: 0.25)) {
+                self.drag = nil
+                self.liveOrder = nil
+            }
+        }
+        guard let drag, var order = liveOrder,
+              let i = order.firstIndex(where: { $0.id == drag.id }) else { return }
+        if let group = order[i].supersetID,
+           !(i > 0 && order[i - 1].supersetID == group),
+           !(i + 1 < order.count && order[i + 1].supersetID == group) {
+            order[i].supersetID = nil
+        }
+        if order != session.plan { store.setPlan(order, for: session) }
     }
 
     /// Closes the options pop-up, then (once it's gone) opens whatever was chosen in it.
