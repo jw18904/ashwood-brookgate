@@ -56,13 +56,12 @@ struct HistoryView: View {
 
                 // The Milo figure as a sign-off under the day's workouts.
                 Section {
-                    Image("LaunchLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 84)
+                    // Tap him: he turns round (see MiloLogo).
+                    MiloLogo()
+                        .frame(height: 76)
                         .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
                         .padding(.top, 8)
-                        .accessibilityLabel("Milo")
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
