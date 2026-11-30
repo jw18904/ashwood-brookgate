@@ -4,12 +4,16 @@ import SwiftUI
 struct ExerciseLibraryView: View {
     @EnvironmentObject private var store: WorkoutLogStore
     @State private var search = ""
+    /// Whether the search bar is active (so a tap elsewhere can close it, like its ✕).
+    @State private var searching = false
+
+    private var hasQuery: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
         NavigationStack {
             List {
                 Group {
-                if search.trimmingCharacters(in: .whitespaces).isEmpty {
+                if !hasQuery {
                     if !store.loggedExerciseNames.isEmpty {
                         Section {
                             ForEach(store.loggedExerciseNames, id: \.self) { name in
@@ -55,7 +59,16 @@ struct ExerciseLibraryView: View {
                 .listRowBackground(Theme.panel)
             }
             .themedList()
-            .searchable(text: $search, prompt: "Search name, muscle or equipment")
+            .overlay {
+                // Search bar open but nothing typed yet: tapping anywhere else closes it.
+                if searching && !hasQuery {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { searching = false }
+                        .accessibilityHidden(true)
+                }
+            }
+            .searchable(text: $search, isPresented: $searching, prompt: "Search name, muscle or equipment")
             .navigationTitle("Exercises")
             .navigationDestination(for: MuscleGroup.self) { group in
                 MuscleExercisesView(group: group)
