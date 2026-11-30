@@ -19,6 +19,10 @@ struct ActiveWorkoutView: View {
     @State private var confirmingFinish = false
     /// An exercise the user tapped to do (or edit) out of order.
     @State private var chosenName: String?
+    /// The exercise just finished, whose "How did that feel?" panel is showing.
+    @State private var feelPrompt: String?
+    /// Exercises whose panel was skipped (they can still be rated on their card).
+    @State private var skippedFeel: Set<String> = []
 
     private var loggedCount: Int { session.loggedSets.count }
     private var plannedCount: Int {
@@ -123,6 +127,10 @@ struct ActiveWorkoutView: View {
             }
         }
         .onChange(of: loggedCount) {
+            // As soon as an exercise's last set is logged (in a superset too), ask how it felt.
+            if let finished = justFinishedNeedingFeel() {
+                withAnimation(.snappy) { feelPrompt = finished }
+            }
             // Once the chosen exercise is finished, go back to the natural order.
             // (In a superset, let it carry on round the group.)
             if let chosenName, let item = session.plan.first(where: { $0.exerciseName == chosenName }),
@@ -134,10 +142,26 @@ struct ActiveWorkoutView: View {
         .navigationTitle(session.name)
         .hidesTabBar()
         .safeAreaInset(edge: .bottom) {
-            if holdTimer.current != nil {
-                HoldTimerBar()
-            } else if restTimer.isRunning {
-                RestTimerBar()
+            VStack(spacing: 0) {
+                if let name = feelPrompt, needsFeel(name) {
+                    FeelPrompt(exerciseName: name, onPick: { value in
+                        withAnimation(.snappy) {
+                            store.setFeel(value, in: session, exerciseName: name)
+                            feelPrompt = nil
+                        }
+                    }, onSkip: {
+                        withAnimation(.snappy) {
+                            skippedFeel.insert(name)
+                            feelPrompt = nil
+                        }
+                    })
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                if holdTimer.current != nil {
+                    HoldTimerBar()
+                } else if restTimer.isRunning {
+                    RestTimerBar()
+                }
             }
         }
         .sensoryFeedback(.success, trigger: restTimer.finishedCount)
@@ -330,6 +354,24 @@ struct ActiveWorkoutView: View {
     /// Planned sets, or more if extra sets were logged.
     private func rowCount(for item: PlanItem) -> Int {
         max(item.sets, session.sets(for: item.exerciseName).map(\.setNumber).max() ?? 0, 1)
+    }
+
+    // MARK: - How did that feel?
+
+    /// Whether an exercise is finished and still waiting for its 1–5 rating
+    /// (stretches and cardio aren't rated).
+    private func needsFeel(_ name: String) -> Bool {
+        guard !StretchLibrary.isStretch(name), !CardioLibrary.isCardio(name),
+              let item = session.plan.first(where: { $0.exerciseName == name }), isDone(item) else { return false }
+        return !session.sets(for: name).contains { $0.feel != nil }
+    }
+
+    /// The exercise whose last set was logged most recently, if it still needs rating.
+    private func justFinishedNeedingFeel() -> String? {
+        session.plan.map(\.exerciseName)
+            .filter { needsFeel($0) && !skippedFeel.contains($0) }
+            .max { (session.sets(for: $0).map(\.date).max() ?? .distantPast)
+                < (session.sets(for: $1).map(\.date).max() ?? .distantPast) }
     }
 
     // MARK: - Supersets

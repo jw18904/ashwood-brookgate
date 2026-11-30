@@ -85,3 +85,37 @@ struct AdviceLine: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Slides up as soon as an exercise's last set is logged: "How did Bench Press feel?" 1–5.
+struct FeelPrompt: View {
+    let exerciseName: String
+    let onPick: (Int) -> Void
+    let onSkip: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(exerciseName)
+                    .font(.custom(AppFont.main, size: 17, relativeTo: .headline))
+                    .foregroundStyle(Theme.mainText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer()
+                Button("Skip", action: onSkip)
+                    .font(.custom(AppFont.small, size: 17, relativeTo: .subheadline))
+                    .foregroundStyle(Theme.smallText)
+            }
+            FeelPicker(onPick: onPick)
+                .id(exerciseName)
+        }
+        .padding(16)
+        .background(
+            UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous)
+                .fill(Theme.background)
+                .shadow(color: .black.opacity(0.18), radius: 14, y: -4)
+        )
+        .overlay(alignment: .top) {
+            Capsule().fill(.white.opacity(0.6)).frame(width: 36, height: 4).padding(.top, 6)
+        }
+    }
+}
