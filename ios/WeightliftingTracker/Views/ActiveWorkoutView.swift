@@ -19,6 +19,8 @@ struct ActiveWorkoutView: View {
     @State private var confirmingFinish = false
     /// An exercise the user tapped to do (or edit) out of order.
     @State private var chosenName: String?
+    /// The "Workout done!" screen, shown after finishing a workout with sets logged.
+    @State private var showingComplete = false
     /// The exercise just finished, whose "How did that feel?" panel is showing.
     @State private var feelPrompt: String?
     /// Exercises whose panel was skipped (they can still be rated on their card).
@@ -228,6 +230,12 @@ struct ActiveWorkoutView: View {
             )
             .presentationBackground(.ultraThinMaterial)
         }
+        .fullScreenCover(isPresented: $showingComplete) {
+            WorkoutCompleteView(session: session) {
+                showingComplete = false
+                onFinish()
+            }
+        }
         .sheet(isPresented: $showingOrder) {
             PlanOrderSheet(items: session.plan, name: \.exerciseName, detail: { item in
                 let done = session.sets(for: item.exerciseName).count
@@ -425,8 +433,14 @@ struct ActiveWorkoutView: View {
 
     private func finish() {
         restTimer.skip()
+        holdTimer.cancel()
+        let hadSets = !(session.sets ?? []).isEmpty
         store.finish(session)
-        onFinish()
+        if hadSets {
+            showingComplete = true
+        } else {
+            onFinish()
+        }
     }
 }
 
