@@ -31,7 +31,7 @@ struct MuscleSelectView: View {
                             toggle(group)
                         } label: {
                             Text(group.title)
-                                .appFont(.body)
+                                .font(.appFont(.body))
                                 .foregroundStyle(isOn ? Color.black : Theme.mainText)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
