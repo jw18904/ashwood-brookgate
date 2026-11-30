@@ -11,6 +11,10 @@ struct CurrentExerciseCard: View {
     let session: WorkoutSession
     let item: PlanItem
     /// Called after saving a change to an exercise whose sets are all done, so it folds up again.
+    /// Where this exercise sits in its superset, if it's in one.
+    var superset: SupersetPosition? = nil
+    /// Whether to start resting after logging a set (false mid-way round a superset).
+    var restsAfter: (Int) -> Bool = { _ in true }
     let onDoneEditing: () -> Void
 
     /// The set tapped; nil means the next set still to do.
@@ -50,6 +54,12 @@ struct CurrentExerciseCard: View {
             if let advice = Progression.suggest(for: item.exerciseName, store: store, excluding: session,
                                                 plannedSets: item.sets) {
                 AdviceLine(suggestion: advice)
+            }
+
+            if let superset {
+                Label(superset.nextName.map { "Superset: next is \($0), then rest." } ?? "Superset: rest after this one.",
+                      systemImage: "arrow.turn.down.right")
+                    .appFont(.footnote)
             }
 
             setChips
@@ -100,6 +110,15 @@ struct CurrentExerciseCard: View {
     private var header: some View {
         HStack(spacing: 10) {
             NowBadge()
+            if let superset {
+                Text("\(superset.letter) · \(superset.position)/\(superset.count)")
+                    .font(.custom(AppFont.main, size: 13, relativeTo: .caption))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(.white.opacity(0.5)))
+                    .accessibilityLabel("Superset \(superset.letter), exercise \(superset.position) of \(superset.count)")
+            }
             Text("Set \(setNumber) of \(rowCount)")
                 .font(.custom(AppFont.main, size: 15, relativeTo: .subheadline))
                 .foregroundStyle(Theme.mainText)
@@ -206,6 +225,15 @@ struct CurrentExerciseCard: View {
         weightText = SetFormat.editable(source.map(\.weightKg) ?? item.weightKg)
     }
 
+    /// Rest after a set, unless more of the superset round is still to do.
+    private func restIfRoundDone(after setNumber: Int) {
+        if restsAfter(setNumber) {
+            restTimer.start(suggested: scheme?.restSeconds)
+        } else {
+            restTimer.skip()
+        }
+    }
+
     private func logSelectedSet() {
         weightFocused = false
         let number = setNumber
@@ -215,7 +243,7 @@ struct CurrentExerciseCard: View {
             holdTimer.start(exerciseName: item.exerciseName, setNumber: number, seconds: reps) { held in
                 store.logSet(in: session, exerciseName: item.exerciseName, setNumber: number,
                              reps: held, weightKg: weightKg)
-                restTimer.start(suggested: scheme?.restSeconds)
+                restIfRoundDone(after: number)
             }
         } else {
             withAnimation(.snappy) {
@@ -223,7 +251,7 @@ struct CurrentExerciseCard: View {
                              reps: reps, weightKg: weightKg)
                 selected = nil
             }
-            restTimer.start(suggested: scheme?.restSeconds)
+            restIfRoundDone(after: number)
         }
     }
 }
@@ -253,4 +281,13 @@ private struct SetChip: View {
         .overlay(Circle().stroke(.white, lineWidth: isSelected ? 2.5 : 0))
         .scaleEffect(isSelected ? 1.08 : 1)
     }
+}
+
+/// An exercise's place in its superset, for the NOW card.
+struct SupersetPosition {
+    let letter: String
+    let position: Int
+    let count: Int
+    /// The exercise to do next in this round, or nil when it's time to rest.
+    let nextName: String?
 }

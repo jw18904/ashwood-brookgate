@@ -4,6 +4,8 @@ import SwiftUI
 /// reps (or seconds) and weight, each with the value between a − and a + button.
 struct SetupExerciseCard: View {
     let number: Int
+    /// "A1", "A2"… for exercises in a superset (shown instead of the number).
+    var tag: String? = nil
     let exerciseName: String
     @Binding var sets: Int
     @Binding var reps: Int
@@ -19,7 +21,7 @@ struct SetupExerciseCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 12) {
-                Text("\(number)")
+                Text(tag ?? "\(number)")
                     .font(.custom(AppFont.main, size: 17))
                     .foregroundStyle(Theme.background)
                     .frame(width: 32, height: 32)

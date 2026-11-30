@@ -12,6 +12,7 @@ struct WorkoutSetupView: View {
     /// The routine changes are saved to (the one this came from, or one saved from here).
     @State private var routine: Routine?
     @State private var showingPicker = false
+    @State private var showingOrder = false
     @State private var showingNameAlert = false
     @State private var showingActiveAlert = false
     @State private var routineName = ""
@@ -34,8 +35,11 @@ struct WorkoutSetupView: View {
         List {
             Section {
                 ForEach($items) { $item in
+                    let index = items.firstIndex { $0.id == item.id } ?? 0
+                    VStack(spacing: 10) {
                     SetupExerciseCard(
-                        number: (items.firstIndex { $0.id == item.id } ?? 0) + 1,
+                        number: index + 1,
+                        tag: supersetTag(at: index),
                         exerciseName: item.exerciseName,
                         sets: $item.sets,
                         reps: $item.reps,
@@ -44,11 +48,21 @@ struct WorkoutSetupView: View {
                         advice: advice[item.exerciseName],
                         weightFocus: $weightFocused
                     )
+                    if index + 1 < items.count {
+                        let linked = items.isLinkedToNext(index)
+                        SupersetLinkChip(linked: linked, enabled: linked || items.canLink(after: index)) {
+                            withAnimation(.snappy) { items = items.togglingLink(after: index) }
+                        }
+                    }
+                    }
                     .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                 }
-                .onDelete { items.remove(atOffsets: $0) }
+                .onDelete {
+                    items.remove(atOffsets: $0)
+                    items = items.normalizedSupersets()
+                }
             }
 
             Group {
@@ -59,6 +73,13 @@ struct WorkoutSetupView: View {
                     Label("Add exercises", systemImage: "plus.circle")
                 }
                 .tint(.white)
+                Button {
+                    showingOrder = true
+                } label: {
+                    Label("Reorder & supersets", systemImage: "arrow.up.arrow.down")
+                }
+                .tint(.white)
+                .disabled(items.count < 2)
             } footer: {
                 Text("Reps and weights follow your goal and how your last session went; the note on each exercise says why. Tap a number to type your own. Leave the weight empty for bodyweight. Swipe left on an exercise to remove it.")
                     .appFont(.footnote)
@@ -128,6 +149,9 @@ struct WorkoutSetupView: View {
             )
             .presentationBackground(.ultraThinMaterial)
         }
+        .sheet(isPresented: $showingOrder) {
+            PlanOrderSheet(items: items, name: \.exerciseName, detail: { "\($0.sets) sets" }) { items = $0 }
+        }
         .sheet(isPresented: $showingPicker) {
             NavigationStack {
                 ExercisePickerView(buttonTitle: "Add") { selected in
@@ -186,6 +210,12 @@ struct WorkoutSetupView: View {
         }
     }
 
+    /// "A1", "A2"… for exercises in a superset, nil otherwise.
+    private func supersetTag(at index: Int) -> String? {
+        guard let id = items[index].supersetID, let letter = items.supersetLetters()[id] else { return nil }
+        return "\(letter)\(index - items.supersetRun(containing: index).lowerBound + 1)"
+    }
+
     private func start() {
         let name = routine?.name ?? draft.name
         let names = Set(plan.map(\.exerciseName))
@@ -203,22 +233,25 @@ struct WorkoutSetupView: View {
 }
 
 /// Editable row state; the weight is kept as text so typing isn't lost when tapping a button.
-private struct SetupItem: Identifiable {
+private struct SetupItem: Identifiable, SupersetLinkable {
     let id = UUID()
     let exerciseName: String
     var sets: Int
     var reps: Int
     var weightText: String
+    var supersetID: UUID?
 
     init(plan: PlanItem) {
         exerciseName = plan.exerciseName
         sets = plan.sets
         reps = plan.reps
         weightText = SetFormat.editable(plan.weightKg)
+        supersetID = plan.supersetID
     }
 
     var plan: PlanItem {
-        PlanItem(exerciseName: exerciseName, sets: sets, reps: reps, weightKg: SetFormat.parseKg(weightText))
+        PlanItem(exerciseName: exerciseName, sets: sets, reps: reps, weightKg: SetFormat.parseKg(weightText),
+                 supersetID: supersetID)
     }
 }
 

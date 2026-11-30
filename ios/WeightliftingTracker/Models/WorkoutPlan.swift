@@ -8,6 +8,8 @@ struct PlanItem: Codable, Hashable, Identifiable {
     var reps: Int
     /// nil means bodyweight / no added weight.
     var weightKg: Double?
+    /// Neighbouring items with the same ID are done as a superset (see Supersets.swift).
+    var supersetID: UUID? = nil
 
     /// Timed exercises (planks, carries) store seconds in `reps`.
     var isTimed: Bool { ExerciseLibrary.exercise(named: exerciseName)?.isTimed ?? false }

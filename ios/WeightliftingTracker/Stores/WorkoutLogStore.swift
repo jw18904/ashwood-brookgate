@@ -100,6 +100,12 @@ final class WorkoutLogStore: ObservableObject {
         saveAndReload()
     }
 
+    /// Replaces a workout's plan (after reordering or changing supersets); logged sets are kept.
+    func setPlan(_ plan: [PlanItem], for session: WorkoutSession) {
+        session.plan = plan.normalizedSupersets()
+        saveAndReload()
+    }
+
     func addSet(to session: WorkoutSession, exerciseName: String) {
         var plan = session.plan
         guard let index = plan.firstIndex(where: { $0.exerciseName == exerciseName }) else { return }

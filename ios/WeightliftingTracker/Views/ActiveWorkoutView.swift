@@ -14,6 +14,7 @@ struct ActiveWorkoutView: View {
     let onFinish: () -> Void
 
     @State private var showingPicker = false
+    @State private var showingOrder = false
     @State private var confirmingDiscard = false
     @State private var confirmingFinish = false
     /// An exercise the user tapped to do (or edit) out of order.
@@ -29,7 +30,14 @@ struct ActiveWorkoutView: View {
         if let chosenName, session.plan.contains(where: { $0.exerciseName == chosenName }) {
             return chosenName
         }
-        return session.plan.first { !isDone($0) }?.exerciseName
+        guard let next = session.plan.first(where: { !isDone($0) }) else { return nil }
+        // In a superset, go round the group: whichever exercise has done the fewest sets goes next.
+        if let id = next.supersetID {
+            return session.plan.filter { $0.supersetID == id && !isDone($0) }
+                .min { session.sets(for: $0.exerciseName).count < session.sets(for: $1.exerciseName).count }?
+                .exerciseName
+        }
+        return next.exerciseName
     }
 
     private static let focusSpring = Animation.spring(response: 0.55, dampingFraction: 0.82)
@@ -47,9 +55,18 @@ struct ActiveWorkoutView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.top, 12)
                         }
+                        if let header = supersetHeader(for: item) {
+                            Label(header, systemImage: "link")
+                                .appFont(.headline)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 6)
+                        }
                         Group {
                             if item.exerciseName == currentName {
-                                CurrentExerciseCard(session: session, item: item) { chosenName = nil }
+                                CurrentExerciseCard(session: session, item: item,
+                                                    superset: supersetPosition(for: item),
+                                                    restsAfter: { roundComplete(item: item, setNumber: $0) },
+                                                    onDoneEditing: { chosenName = nil })
                                     .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
                                                             removal: .opacity))
                             } else if isDone(item) {
@@ -58,6 +75,12 @@ struct ActiveWorkoutView: View {
                             } else {
                                 upcomingCard(item)
                                     .transition(.opacity)
+                            }
+                        }
+                        .padding(.leading, item.supersetID == nil ? 0 : 14)
+                        .overlay(alignment: .leading) {
+                            if item.supersetID != nil {
+                                Capsule().fill(.white.opacity(0.8)).frame(width: 4)
                             }
                         }
                         .id(item.exerciseName)
@@ -94,7 +117,9 @@ struct ActiveWorkoutView: View {
         }
         .onChange(of: loggedCount) {
             // Once the chosen exercise is finished, go back to the natural order.
-            if let chosenName, let item = session.plan.first(where: { $0.exerciseName == chosenName }), isDone(item) {
+            // (In a superset, let it carry on round the group.)
+            if let chosenName, let item = session.plan.first(where: { $0.exerciseName == chosenName }),
+               isDone(item) || item.supersetID != nil {
                 self.chosenName = nil
             }
         }
@@ -131,6 +156,9 @@ struct ActiveWorkoutView: View {
                         Label("Rest timer", systemImage: "timer")
                     }
                     .pickerStyle(.menu)
+                    Button("Order & supersets", systemImage: "arrow.up.arrow.down") {
+                        showingOrder = true
+                    }
                     Button("Discard workout", systemImage: "trash", role: .destructive) {
                         withoutAnimation { confirmingDiscard = true }
                     }
@@ -168,6 +196,17 @@ struct ActiveWorkoutView: View {
                 onResume: { withoutAnimation { confirmingDiscard = false } }
             )
             .presentationBackground(.ultraThinMaterial)
+        }
+        .sheet(isPresented: $showingOrder) {
+            PlanOrderSheet(items: session.plan, name: \.exerciseName, detail: { item in
+                let done = session.sets(for: item.exerciseName).count
+                return done == 0 ? "\(item.sets) sets" : "\(done) of \(rowCount(for: item)) sets done"
+            }) { plan in
+                withAnimation(Self.focusSpring) {
+                    chosenName = nil
+                    store.setPlan(plan, for: session)
+                }
+            }
         }
         .sheet(isPresented: $showingPicker) {
             NavigationStack {
@@ -283,6 +322,39 @@ struct ActiveWorkoutView: View {
     /// Planned sets, or more if extra sets were logged.
     private func rowCount(for item: PlanItem) -> Int {
         max(item.sets, session.sets(for: item.exerciseName).map(\.setNumber).max() ?? 0, 1)
+    }
+
+    // MARK: - Supersets
+
+    /// "Superset A" above the first exercise of each superset.
+    private func supersetHeader(for item: PlanItem) -> String? {
+        guard let id = item.supersetID,
+              session.plan.first(where: { $0.supersetID == id })?.id == item.id,
+              let letter = session.plan.supersetLetters()[id] else { return nil }
+        return "Superset \(letter)"
+    }
+
+    private func supersetPosition(for item: PlanItem) -> SupersetPosition? {
+        guard let id = item.supersetID else { return nil }
+        let group = session.plan.filter { $0.supersetID == id }
+        guard group.count > 1, let index = group.firstIndex(where: { $0.id == item.id }) else { return nil }
+        // Next: the next exercise round the group that still needs this round's set.
+        let round = session.sets(for: item.exerciseName).count + 1
+        let others = (group[(index + 1)...] + group[..<index]).filter { other in
+            rowCount(for: other) >= round && !session.sets(for: other.exerciseName).contains { $0.setNumber == round }
+        }
+        return SupersetPosition(letter: session.plan.supersetLetters()[id] ?? "A", position: index + 1,
+                                count: group.count, nextName: others.first?.exerciseName)
+    }
+
+    /// After logging `setNumber` of an exercise: rest only once every exercise in its superset
+    /// has done that set (always true outside a superset).
+    private func roundComplete(item: PlanItem, setNumber: Int) -> Bool {
+        guard let id = item.supersetID else { return true }
+        return session.plan.filter { $0.supersetID == id && $0.id != item.id }.allSatisfy { other in
+            rowCount(for: other) < setNumber
+                || session.sets(for: other.exerciseName).contains { $0.setNumber == setNumber }
+        }
     }
 
     private func isDone(_ item: PlanItem) -> Bool {
