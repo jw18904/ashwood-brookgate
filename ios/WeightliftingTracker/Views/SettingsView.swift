@@ -136,7 +136,9 @@ struct SettingsView: View {
                         .tint(.black)
                     if cooldownEnabled {
                         ForEach(cooldown) { stretch in
-                            NavigationLink(value: HomeRoute.progress(stretch.name)) {
+                            NavigationLink {
+                                ExerciseProgressView(exerciseName: stretch.name, chartFirst: true)
+                            } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(stretch.name)
@@ -247,7 +249,6 @@ struct SettingsView: View {
             )
             .presentationBackground(.ultraThinMaterial)
         }
-        .hidesTabBar()
     }
 
     private func toggle(_ weekday: Int) {

@@ -10,7 +10,6 @@ enum HomeRoute: Hashable {
     case setup(WorkoutDraft)
     case active(WorkoutSession)
     case progress(String)
-    case settings
 }
 
 struct HomeView: View {
@@ -40,14 +39,6 @@ struct HomeView: View {
                                 .appFont(.largeTitle)
                                 .accessibilityAddTraits(.isHeader)
                             Spacer(minLength: 12)
-                            NavigationLink(value: HomeRoute.settings) {
-                                Image(systemName: "gearshape.fill")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(.black)
-                                    .frame(width: 42, height: 42)
-                                    .background(Circle().fill(.white.opacity(0.4)))
-                            }
-                            .accessibilityLabel("Settings")
                         }
                         Text(HomeSummary.text(store: store))
                             .font(.custom(AppFont.small, size: 25, relativeTo: .title3))
@@ -179,8 +170,6 @@ struct HomeView: View {
                     }
                 case .progress(let name):
                     ExerciseProgressView(exerciseName: name, chartFirst: true)
-                case .settings:
-                    SettingsView()
                 }
             }
         }

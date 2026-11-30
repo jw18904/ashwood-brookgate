@@ -26,6 +26,11 @@ struct RootTabView: View {
             Tab("Exercises", systemImage: "list.bullet.rectangle") {
                 ExerciseLibraryView()
             }
+            Tab("Settings", systemImage: "gearshape") {
+                NavigationStack {
+                    SettingsView()
+                }
+            }
         }
         .appFont(.body)
         .tint(.white)
