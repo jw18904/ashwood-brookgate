@@ -137,13 +137,13 @@ struct MonthCalendarView: View {
                     .foregroundStyle(Theme.mainText)
                     .underline(isToday && !isSelected)
                 Circle()
-                    .fill(hasLog ? (isSelected ? Color.white : Color.red) : Color.clear)
+                    .fill(hasLog ? (isSelected ? Color.white : Color.black) : Color.clear)
                     .frame(width: 5, height: 5)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(isSelected ? Color.red : Color.clear)
+                    .fill(isSelected ? Color.black : Color.clear)
             )
             .contentShape(Rectangle())
         }
