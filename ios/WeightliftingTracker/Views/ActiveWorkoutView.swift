@@ -287,6 +287,7 @@ struct ActiveWorkoutView: View {
         let logs = session.sets(for: item.exerciseName)
         let needsFeel = !StretchLibrary.isStretch(item.exerciseName) && !CardioLibrary.isCardio(item.exerciseName)
             && !logs.contains { $0.feel != nil }
+            && feelPrompt != item.exerciseName   // the pop-up is already asking
         return VStack(spacing: 0) {
         Button {
             chosenName = item.exerciseName
