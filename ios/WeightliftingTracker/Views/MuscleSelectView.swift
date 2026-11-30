@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Step 1 of "Create my own workout": choose muscle groups on the body map (or the list below it).
+/// Step 1 of "Create my own workout": choose muscle groups on Milo and Flipped Milo (or the list
+/// below them).
 struct MuscleSelectView: View {
     let onNext: ([MuscleGroup]) -> Void
 
@@ -13,7 +14,7 @@ struct MuscleSelectView: View {
                     .appFont(.subheadline)
 
                 // Tapping any part of a group (e.g. the traps) selects the whole group (Back).
-                MuscleMapView(
+                MiloMuscleMap(
                     highlight: { muscle in
                         muscle.group.map(selected.contains) == true ? .primary : .none
                     },

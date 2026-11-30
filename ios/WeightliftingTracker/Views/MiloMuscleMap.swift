@@ -5,6 +5,8 @@ import SwiftUI
 /// muscle is a region laid over them, and only the parts of Milo inside it are coloured.
 struct MiloMuscleMap: View {
     let highlight: (Muscle) -> MuscleHighlight
+    /// Makes the muscles tappable (used to choose what to train).
+    var onTap: ((Muscle) -> Void)? = nil
 
     static let primaryColor = Color(red: 0.84, green: 0.15, blue: 0.24)
     static let secondaryColor = Color(red: 0.96, green: 0.52, blue: 0.55)
@@ -22,7 +24,7 @@ struct MiloMuscleMap: View {
 
     private func figure(_ side: MiloFigure.Side, title: String) -> some View {
         VStack(spacing: 8) {
-            MiloFigure(side: side, highlight: highlight)
+            MiloFigure(side: side, highlight: highlight, onTap: onTap)
             Text(title)
                 .appFont(.caption)
         }
@@ -73,7 +75,7 @@ struct MiloMuscleMap: View {
     private static let upperBack = [p([(372, 470), (515, 470), (515, 578), (340, 578), (340, 480)])]
     private static let lowerBack = [p([(340, 578), (515, 578), (515, 620), (340, 620)])]
     // Legs.
-    private static let glutes = [p([(320, 624), (520, 624), (520, 706), (320, 706)])]
+    private static let glutes = [p([(280, 624), (560, 624), (600, 706), (280, 706)])]
     private static let quads = [p([(285, 620), (356, 600), (446, 656), (430, 760), (300, 760), (285, 700)]),
                                 p([(482, 618), (560, 640), (630, 775), (520, 790), (470, 745)])]
     private static let hamstrings = [p([(240, 706), (640, 706), (640, 800), (240, 800)])]

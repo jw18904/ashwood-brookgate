@@ -55,6 +55,8 @@ struct MiloFigure: View {
     var color: Color = .black
     /// Colours the muscles an exercise works (see MiloMuscleMap); nil draws plain Milo.
     var highlight: ((Muscle) -> MuscleHighlight)? = nil
+    /// Makes each muscle's region tappable (used to choose what to train).
+    var onTap: ((Muscle) -> Void)? = nil
 
     var body: some View {
         Canvas { context, size in
@@ -96,8 +98,46 @@ struct MiloFigure: View {
                 }
             }
         }
+        .overlay {
+            if let onTap {
+                GeometryReader { geo in
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { location in
+                            if let muscle = muscle(at: location, in: geo.size) { onTap(muscle) }
+                        }
+                }
+            }
+        }
         .aspectRatio(Self.width / Self.height, contentMode: .fit)
         .accessibilityHidden(true)
+    }
+
+    /// The muscle under a tap, if any. Where regions overlap, the smallest one wins, so small
+    /// muscles stay easy to hit.
+    private func muscle(at location: CGPoint, in size: CGSize) -> Muscle? {
+        let scale = min(size.width / Self.width, size.height / Self.height)
+        let dx = (size.width - Self.width * scale) / 2
+        let dy = (size.height - Self.height * scale) / 2
+        var x = (location.x - dx) / scale
+        if side == .back { x = Self.width - x }
+        let point = CGPoint(x: x, y: (location.y - dy) / scale)
+
+        func polygon(_ points: [(Double, Double)]) -> Path {
+            var path = Path()
+            path.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
+            path.closeSubpath()
+            return path
+        }
+        func area(_ points: [(Double, Double)]) -> Double {
+            abs(zip(points, points.dropFirst() + points.prefix(1))
+                .reduce(0) { $0 + $1.0.0 * $1.1.1 - $1.1.0 * $1.0.1 }) / 2
+        }
+        return Muscle.allCases
+            .flatMap { muscle in MiloMuscleMap.regions(for: muscle, side: side).map { (muscle, $0) } }
+            .filter { polygon($0.1).contains(point) }
+            .min { area($0.1) < area($1.1) }?
+            .0
     }
 
     // MARK: The logo's shapes (from Design/Milo logo/milo_figure.json), front-facing
