@@ -44,7 +44,7 @@ struct ExerciseLibraryView: View {
                         }
                     }
                 } else {
-                    let results = ExerciseLibrary.all.filter { $0.matches(search) }
+                    let results = ExerciseLibrary.search(search, in: ExerciseLibrary.all)
                     if results.isEmpty {
                         Text("No exercises match “\(search)”")
                             .foregroundStyle(.secondary)

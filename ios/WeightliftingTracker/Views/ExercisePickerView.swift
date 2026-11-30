@@ -47,7 +47,7 @@ struct ExercisePickerView: View {
         List {
             Group {
                 if isSearching {
-                    let results = muscleGroups.flatMap { ExerciseLibrary.exercises(in: $0) }.filter { $0.matches(search) }
+                    let results = ExerciseLibrary.search(search, in: muscleGroups.flatMap { ExerciseLibrary.exercises(in: $0) })
                     if results.isEmpty {
                         Text("No exercises match “\(search)”")
                             .appFont(.subheadline)
@@ -134,7 +134,7 @@ private struct ExerciseChoiceList: View {
     @State private var search = ""
 
     var body: some View {
-        let matches = ExerciseLibrary.exercises(in: group).filter { $0.matches(search) }
+        let matches = ExerciseLibrary.search(search, in: ExerciseLibrary.exercises(in: group))
         List {
             Group {
                 Section {

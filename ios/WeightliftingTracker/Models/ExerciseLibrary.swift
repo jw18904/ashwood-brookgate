@@ -83,18 +83,47 @@ struct LibraryExercise: Codable, Identifiable, Hashable {
     }
 
     func matches(_ query: String) -> Bool {
+        searchRank(query) != nil
+    }
+
+    /// How well this exercise matches a search, lower is better; nil if it doesn't match.
+    /// Every word typed must match somewhere. Matches in the name come first (the name starting
+    /// with the search, then words in the name starting with it, then anywhere in the name), then
+    /// matches on the muscles worked, then matches only on the equipment (e.g. "machine" finds
+    /// Machine Chest Press before Cable Crossover, which uses a cable machine).
+    func searchRank(_ query: String) -> Int? {
         let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return true }
-        return name.localizedCaseInsensitiveContains(q)
-            || muscleGroup.title.localizedCaseInsensitiveContains(q)
-            || primaryMuscle.title.localizedCaseInsensitiveContains(q)
-            || secondaryMuscles.contains { $0.title.localizedCaseInsensitiveContains(q) }
-            || equipment.contains { $0.title.localizedCaseInsensitiveContains(q) }
-            || (equipment.isEmpty && "Bodyweight".localizedCaseInsensitiveContains(q))
+        guard !q.isEmpty else { return 0 }
+        let words = q.split(whereSeparator: \.isWhitespace).map(String.init)
+
+        let muscles = [muscleGroup.title, primaryMuscle.title] + secondaryMuscles.map(\.title)
+        let equipmentWords = equipment.isEmpty ? ["Bodyweight"] : equipment.map(\.title)
+        func inName(_ word: String) -> Bool { name.localizedCaseInsensitiveContains(word) }
+        func inMuscles(_ word: String) -> Bool { muscles.contains { $0.localizedCaseInsensitiveContains(word) } }
+        func inEquipment(_ word: String) -> Bool { equipmentWords.contains { $0.localizedCaseInsensitiveContains(word) } }
+
+        if words.allSatisfy(inName) {
+            if name.lowercased().hasPrefix(q.lowercased()) { return 0 }
+            let nameWords = name.lowercased().split { !$0.isLetter && !$0.isNumber }
+            let atWordStart = words.allSatisfy { word in nameWords.contains { $0.hasPrefix(word.lowercased()) } }
+            return atWordStart ? 1 : 2
+        }
+        if words.allSatisfy({ inName($0) || inMuscles($0) }) { return 3 }
+        if words.allSatisfy({ inName($0) || inMuscles($0) || inEquipment($0) }) { return 4 }
+        return nil
     }
 }
 
 enum ExerciseLibrary {
+    /// The exercises that match a search, best matches first (see `searchRank`); ties keep
+    /// their library order.
+    static func search(_ query: String, in exercises: [LibraryExercise]) -> [LibraryExercise] {
+        exercises.enumerated()
+            .compactMap { index, exercise in exercise.searchRank(query).map { (rank: $0, index: index, exercise: exercise) } }
+            .sorted { ($0.rank, $0.index) < ($1.rank, $1.index) }
+            .map(\.exercise)
+    }
+
     static let all: [LibraryExercise] = load()
 
     private static let byID: [String: LibraryExercise] =
