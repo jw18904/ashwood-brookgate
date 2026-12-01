@@ -32,6 +32,19 @@ struct WorkoutSetupView: View {
 
     var body: some View {
         List {
+            // Up top, so the order can be sorted before going through each exercise.
+            if items.count >= 2 {
+                Section {
+                    Button {
+                        showingOrder = true
+                    } label: {
+                        Label("Reorder & supersets", systemImage: "arrow.up.arrow.down")
+                    }
+                    .tint(.white)
+                }
+                .listRowBackground(Theme.panel)
+            }
+
             Section {
                 ForEach($items) { $item in
                     let index = items.firstIndex { $0.id == item.id } ?? 0
@@ -71,13 +84,6 @@ struct WorkoutSetupView: View {
                     Label("Add exercises", systemImage: "plus.circle")
                 }
                 .tint(.white)
-                Button {
-                    showingOrder = true
-                } label: {
-                    Label("Reorder & supersets", systemImage: "arrow.up.arrow.down")
-                }
-                .tint(.white)
-                .disabled(items.count < 2)
             } footer: {
                 Text("Reps and weights follow your goal and how your last session went; the note on each exercise says why. Tap a number to type your own. Leave the weight empty for bodyweight. Swipe left on an exercise to remove it.")
                     .appFont(.footnote)
