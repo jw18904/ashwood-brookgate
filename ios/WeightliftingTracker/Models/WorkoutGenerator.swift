@@ -111,6 +111,10 @@ enum EquipmentKit: String, Codable, CaseIterable, Identifiable, Hashable {
 enum WorkoutGenerator {
     static let minutesPerSet = 2
     static let setsPerExercise = 3
+    /// How often a preference lift is forced in when none was picked by chance. Not every time:
+    /// with only a few preference lifts, always forcing one would make them come up far more
+    /// than three times as often as other exercises.
+    static var preferenceTopUpChance = 0.5
 
     static func exerciseCount(minutes: Int) -> Int {
         max(1, minutes / (minutesPerSet * setsPerExercise))
@@ -171,9 +175,11 @@ enum WorkoutGenerator {
         for (group, _) in split.groupWeights {
             chosen[group] = Array((pools[group] ?? []).prefix(allocation[group] ?? 0))
         }
-        // At least one preference lift in every workout (when one fits the split and equipment):
-        // it takes the place of the last exercise picked in its group (or in the biggest group).
-        if !preferred.isEmpty, !chosen.values.joined().contains(where: { preferred.contains($0.id) }) {
+        // A preference lift in most workouts (when one fits the split and equipment): if none was
+        // picked by chance, sometimes one takes the place of the last exercise picked in its group
+        // (or in the biggest group).
+        if !preferred.isEmpty, !chosen.values.joined().contains(where: { preferred.contains($0.id) }),
+           Double.random(in: 0..<1, using: &rng) < preferenceTopUpChance {
             let candidates = split.groupWeights.flatMap { entry in
                 (pools[entry.group] ?? []).filter { preferred.contains($0.id) }.map { (group: entry.group, lift: $0) }
             }
