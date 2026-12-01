@@ -315,21 +315,51 @@ enum Progression {
         return Suggestion(sets: sets, reps: scheme.low, weightKg: nil, trend: .new, reason: reason)
     }
 
-    /// The best recent one-rep-max estimate from a similar exercise (same main muscle, same kind of
-    /// equipment and role).
+    /// A one-rep-max estimate for an exercise the user hasn't done, from what they lift on others
+    /// for the same muscle group: the most similar one (same main muscle, then same kind of lift,
+    /// then same kit), converted between kit (a dumbbell is about 40% of a barbell, per hand) and
+    /// between big and small lifts, and trimmed 10%, so a first go starts on the safe side.
     @MainActor
     private static func relatedOneRepMax(for exercise: LibraryExercise, store: WorkoutLogStore) -> (String, Double)? {
-        guard let kind = exercise.equipment.first else { return nil }
-        var best: (String, Double)?
+        guard let targetLoad = loadFactor(exercise) else { return nil }
+        var best: (name: String, e1rm: Double, score: Int)?
         for name in store.loggedExerciseNames where name != exercise.name {
-            guard let other = ExerciseLibrary.exercise(named: name),
-                  other.primaryMuscle == exercise.primaryMuscle, other.role == exercise.role,
-                  other.equipment.first == kind,
-                  let e1rm = store.lastPerformance(of: name).compactMap(\.estimatedOneRepMax).max()
+            guard !StretchLibrary.isStretch(name), !CardioLibrary.isCardio(name),
+                  let other = ExerciseLibrary.exercise(named: name), other.muscleGroup == exercise.muscleGroup,
+                  let otherLoad = loadFactor(other),
+                  let e1rm = store.lastPerformance(of: name).compactMap(\.estimatedOneRepMax).max(), e1rm > 0
             else { continue }
-            if e1rm > (best?.1 ?? 0) { best = (other.name, e1rm) }
+            let sameMuscle = other.primaryMuscle == exercise.primaryMuscle
+            let sameRole = other.role == exercise.role
+            let sameKit = other.equipment.first == exercise.equipment.first
+            let score = (sameMuscle ? 4 : 0) + (sameRole ? 2 : 0) + (sameKit ? 1 : 0)
+            var estimate = e1rm / otherLoad * targetLoad * roleFactor(exercise.role) / roleFactor(other.role)
+            estimate *= 0.9
+            if let current = best, current.score > score || (current.score == score && current.e1rm >= estimate) {
+                continue
+            }
+            best = (other.name, estimate, score)
         }
-        return best
+        return best.map { ($0.name, $0.e1rm) }
+    }
+
+    /// Roughly how much weight each kind of kit takes for the same effort, against a barbell
+    /// (dumbbells and kettlebells per hand). nil for bodyweight and band exercises.
+    private static func loadFactor(_ exercise: LibraryExercise) -> Double? {
+        let kit = Set(exercise.equipment)
+        if kit.contains(.dumbbell) || kit.contains(.kettlebell) { return 0.4 }
+        if kit.contains(.barbell) || kit.contains(.ezBar) || kit.contains(.trapBar) { return 1 }
+        if kit.contains(.smithMachine) { return 0.95 }
+        if kit.contains(.machine) || kit.contains(.sled) { return 1.1 }
+        if kit.contains(.cable) { return 0.65 }
+        if kit.contains(.landmine) { return 0.6 }
+        if kit.contains(.plate) { return 0.35 }
+        return nil
+    }
+
+    /// Smaller, single-joint lifts take about half the weight of the big lifts for the same muscles.
+    private static func roleFactor(_ role: ExerciseRole) -> Double {
+        role == .compound ? 1 : 0.5
     }
 
     /// Rounds a weight in kg to the nearest step in the user's unit.

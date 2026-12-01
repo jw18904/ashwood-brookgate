@@ -19,6 +19,10 @@ struct ActiveWorkoutView: View {
     /// The "Never give me this?" pop-up, and which exercise it's about.
     @State private var askingNever = false
     @State private var neverName = ""
+    /// Exercises with every set logged (to spot the one just finished), and the one getting a
+    /// quick well done for matching or beating last time.
+    @State private var finishedNames: Set<String> = []
+    @State private var cheering: String?
     /// Folded-away Cardio and Cool-down sections (remembered between workouts).
     @AppStorage("workoutCardioCollapsed") private var cardioCollapsed = false
     @AppStorage("workoutCooldownCollapsed") private var cooldownCollapsed = false
@@ -174,10 +178,13 @@ struct ActiveWorkoutView: View {
                isDone(item) || item.supersetID != nil {
                 self.chosenName = nil
             }
+            cheerNewlyFinished()
             offerFinishIfAllDone()
         }
         .onChange(of: feelPrompt) { offerFinishIfAllDone() }
+        .onAppear { finishedNames = Set(session.plan.filter { isDone($0) }.map(\.exerciseName)) }
         .sensoryFeedback(.impact(weight: .medium), trigger: currentName)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: cheering) { _, new in new != nil }
         .navigationTitle(session.name)
         .hidesTabBar()
         .safeAreaInset(edge: .bottom) {
@@ -390,6 +397,14 @@ struct ActiveWorkoutView: View {
         }
         }
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
+        // The quick well done: a glow and a little pop.
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(.white, lineWidth: 3)
+                .shadow(color: .white.opacity(0.8), radius: 8)
+                .opacity(cheering == item.exerciseName ? 1 : 0)
+        )
+        .scaleEffect(cheering == item.exerciseName ? 1.04 : 1)
     }
 
     /// An exercise still to come: smaller and faded. Tap to do it now instead.
@@ -542,6 +557,39 @@ struct ActiveWorkoutView: View {
     private func isDone(_ item: PlanItem) -> Bool {
         let logged = Set(session.sets(for: item.exerciseName).map(\.setNumber))
         return (1...rowCount(for: item)).allSatisfy(logged.contains)
+    }
+
+    // MARK: - A quick well done
+
+    /// After an exercise's last set: a quarter-second pop if nothing dropped since last time.
+    private func cheerNewlyFinished() {
+        let done = Set(session.plan.filter { isDone($0) }.map(\.exerciseName))
+        let newlyDone = done.subtracting(finishedNames)
+        finishedNames = done
+        guard let name = newlyDone.first(where: { heldOrImproved($0) }) else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))   // once the card has folded up
+            withAnimation(.easeOut(duration: 0.12)) { cheering = name }
+            try? await Task.sleep(for: .milliseconds(130))
+            withAnimation(.easeIn(duration: 0.13)) { cheering = nil }
+        }
+    }
+
+    /// Matched or beat last time: the same or a heavier top weight, and at the same top weight
+    /// at least as many reps (or seconds) in total. Not for a first go, stretches or cardio.
+    private func heldOrImproved(_ name: String) -> Bool {
+        guard !StretchLibrary.isStretch(name), !CardioLibrary.isCardio(name) else { return false }
+        let today = session.sets(for: name)
+        let before = store.lastPerformance(of: name, excluding: session)
+        guard !today.isEmpty, !before.isEmpty else { return false }
+        let topNow = today.compactMap(\.weightKg).max() ?? 0
+        let topBefore = before.compactMap(\.weightKg).max() ?? 0
+        if topNow > topBefore + 0.01 { return true }
+        if topNow < topBefore - 0.01 { return false }
+        func reps(_ sets: [ExerciseLog]) -> Int {
+            sets.filter { abs(($0.weightKg ?? 0) - topNow) < 0.01 }.map(\.reps).reduce(0, +)
+        }
+        return reps(today) >= reps(before)
     }
 
     /// What's left when finishing early. Cool-down stretches aren't counted as exercises: with

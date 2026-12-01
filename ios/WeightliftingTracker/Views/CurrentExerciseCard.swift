@@ -46,13 +46,22 @@ struct CurrentExerciseCard: View {
         VStack(alignment: .leading, spacing: 16) {
             header
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.exerciseName)
-                    .font(.custom(AppFont.main, size: 24, relativeTo: .title2))
-                    .foregroundStyle(Theme.mainText)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
+            // Tap the name for how to do it, the muscles it works and its history.
+            NavigationLink(value: HomeRoute.exerciseInfo(item.exerciseName)) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(item.exerciseName)
+                        .font(.custom(AppFont.main, size: 24, relativeTo: .title2))
+                        .foregroundStyle(Theme.mainText)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.leading)
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Theme.mainText.opacity(0.7))
+                }
             }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows how to do it and your history")
 
             if let advice = Progression.suggest(for: item.exerciseName, store: store, excluding: session,
                                                 plannedSets: item.sets) {

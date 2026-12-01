@@ -83,6 +83,7 @@ struct SetupTile<Content: View>: View {
             Text(label)
                 .appFont(.caption)
             content
+                .environment(\.keypadTitle, label)
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 8)
@@ -91,15 +92,16 @@ struct SetupTile<Content: View>: View {
     }
 }
 
-/// − value +, with the number centred between the buttons. Tap the number to type one
-/// on the keypad instead; it's kept within the range when the keypad closes.
+/// − value +, with the number centred between the buttons. Tap the number to type one on
+/// Milo's keypad instead (typing replaces it); it's kept within the range.
 struct NumberStepper: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
 
+    @Environment(\.keypadTitle) private var keypadTitle
     @State private var typed = ""
-    @FocusState private var typing: Bool
+    @State private var typing = false
 
     private let numberFont = Font.custom(AppFont.main, size: 30, relativeTo: .title)
 
@@ -108,63 +110,39 @@ struct NumberStepper: View {
             StepButton(systemImage: "minus", enabled: value > range.lowerBound) {
                 change(to: value - step)
             }
-            ZStack {
-                // The keypad field: empty with the current value as a faded hint, so typing replaces it.
-                TextField("", text: $typed, prompt: Text("\(value)").foregroundStyle(.white.opacity(0.5)))
-                    .font(numberFont)
-                    .foregroundStyle(Theme.mainText)
-                    .multilineTextAlignment(.center)
-                    .monospacedDigit()
-                    .focused($typing)
-                    #if os(iOS)
-                    .keyboardType(.numberPad)
-                    #endif
-                    .opacity(typing ? 1 : 0)
-                    .onChange(of: typed) { _, new in
-                        let digits = String(new.filter(\.isNumber).prefix(3))
-                        if digits != new { typed = digits; return }
-                        if let number = Int(digits) {
-                            value = min(max(number, range.lowerBound), range.upperBound)
-                        }
+            Text("\(value)")
+                .font(numberFont)
+                .foregroundStyle(Theme.mainText)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .contentTransition(.numericText(value: Double(value)))
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(Capsule().fill(.white.opacity(typing ? 0.25 : 0)))
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard !typing else { return }
+                    MiloKeypad.open {
+                        typed = ""
+                        typing = true
                     }
-
-                Text("\(value)")
-                    .font(numberFont)
-                    .foregroundStyle(Theme.mainText)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .contentTransition(.numericText(value: Double(value)))
-                    .opacity(typing ? 0 : 1)
-                    .frame(maxWidth: .infinity, minHeight: 36)
-                    .contentShape(Rectangle())
-                    .onTapGesture { typing = true }
-                    .allowsHitTesting(!typing)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityHint("Double-tap to type a number")
-            }
-            .frame(maxWidth: .infinity)
+                }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Double-tap to type a number")
             StepButton(systemImage: "plus", enabled: value < range.upperBound) {
                 change(to: value + step)
             }
         }
         .sensoryFeedback(.selection, trigger: value) { _, _ in !typing }
-        .onChange(of: typing) { _, isTyping in
-            if isTyping {
-                typed = ""
-            } else {
-                if let number = Int(typed) { change(to: number) }
-                typed = ""
+        // Kept up to date while typing, so logging a set with the keypad open uses it.
+        .onChange(of: typed) { _, new in
+            if let number = Int(new) {
+                value = min(max(number, range.lowerBound), range.upperBound)
             }
         }
-        .toolbar {
-            if typing {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { typing = false }
-                        .tint(.black)
-                }
-            }
+        .miloKeypad(isPresented: $typing, title: keypadTitle, hint: "\(value)", unit: nil,
+                    allowsDecimal: false, maxLength: 3, typed: $typed) {
+            typed = ""
         }
     }
 
@@ -176,14 +154,15 @@ struct NumberStepper: View {
 }
 
 /// − weight +, in 2.5kg or 5lb steps (from Settings). Like sets and reps, tap the number to type
-/// one on the keypad (typing replaces it; 0 means bodyweight). Empty means bodyweight.
+/// one on Milo's keypad (typing replaces it; 0 means bodyweight). Empty means bodyweight.
 struct WeightStepper: View {
     @Binding var text: String
     /// For half-width tiles: shows "BW" rather than "Bodyweight" when empty.
     var compact = false
 
+    @Environment(\.keypadTitle) private var keypadTitle
     @State private var typed = ""
-    @FocusState private var typing: Bool
+    @State private var typing = false
 
     private var placeholder: String { compact ? "BW" : "Bodyweight" }
     private var unit: WeightUnit { WeightUnit.current }
@@ -196,68 +175,49 @@ struct WeightStepper: View {
             StepButton(systemImage: "minus", enabled: amount > 0) {
                 change(up: false)
             }
-            ZStack {
-                // The keypad field: empty with the current weight as a faded hint, so typing replaces it.
-                TextField("", text: $typed, prompt: Text(text.isEmpty ? placeholder : text)
-                    .foregroundStyle(.white.opacity(0.5)))
+            HStack(alignment: .firstTextBaseline, spacing: compact ? 1 : 4) {
+                Text(text.isEmpty ? placeholder : text)
                     .font(numberFont)
-                    .foregroundStyle(Theme.mainText)
-                    .multilineTextAlignment(.center)
+                    .foregroundStyle(text.isEmpty ? Color.white.opacity(0.55) : Theme.mainText)
                     .monospacedDigit()
-                    .focused($typing)
-                    #if os(iOS)
-                    .keyboardType(.decimalPad)
-                    #endif
-                    .opacity(typing ? 1 : 0)
-                    .onChange(of: typed) { _, new in
-                        let cleaned = Self.clean(new)
-                        if cleaned != new { typed = cleaned; return }
-                        // Kept up to date while typing, so logging a set with the keypad open uses it.
-                        if !cleaned.isEmpty { text = cleaned }
-                    }
-
-                HStack(alignment: .firstTextBaseline, spacing: compact ? 1 : 4) {
-                    Text(text.isEmpty ? placeholder : text)
-                        .font(numberFont)
-                        .foregroundStyle(text.isEmpty ? Color.white.opacity(0.55) : Theme.mainText)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    if !text.isEmpty {
-                        Text(unit.symbol)
-                            .appFont(.subheadline)
-                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                if !text.isEmpty {
+                    Text(unit.symbol)
+                        .appFont(.subheadline)
                 }
-                .opacity(typing ? 0 : 1)
-                .frame(maxWidth: .infinity, minHeight: 36)
-                .contentShape(Rectangle())
-                .onTapGesture { typing = true }
-                .allowsHitTesting(!typing)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Double-tap to type a weight")
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .background(Capsule().fill(.white.opacity(typing ? 0.25 : 0)))
+            .contentShape(Rectangle())
+            .onTapGesture {
+                guard !typing else { return }
+                MiloKeypad.open {
+                    typed = ""
+                    typing = true
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Double-tap to type a weight")
             StepButton(systemImage: "plus", enabled: true) {
                 change(up: true)
             }
         }
         .sensoryFeedback(.selection, trigger: text) { _, _ in !typing }
-        .onChange(of: typing) { _, isTyping in
-            // On closing the keypad, tidy what was typed ("40." → 40, 0 → bodyweight).
-            if !isTyping, !typed.isEmpty {
+        // Kept up to date while typing, so logging a set with the keypad open uses it.
+        .onChange(of: typed) { _, new in
+            if !new.isEmpty { text = new }
+        }
+        .miloKeypad(isPresented: $typing, title: keypadTitle.isEmpty ? "Weight" : keypadTitle,
+                    hint: text.isEmpty ? "Bodyweight" : text,
+                    unit: text.isEmpty && typed.isEmpty ? nil : unit.symbol,
+                    allowsDecimal: true, maxLength: 6, typed: $typed) {
+            // Tidy what was typed ("40." → 40, 0 → bodyweight).
+            if !typed.isEmpty {
                 text = amount > 0 ? Self.format(amount) : ""
             }
             typed = ""
-        }
-        .toolbar {
-            if typing {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { typing = false }
-                        .tint(.black)
-                }
-            }
         }
     }
 
@@ -274,25 +234,11 @@ struct WeightStepper: View {
     private static func format(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
     }
-
-    /// Digits and at most one decimal point, up to 6 characters.
-    private static func clean(_ input: String) -> String {
-        var out = ""
-        var hasPoint = false
-        for c in input {
-            if c.isASCII, c.isNumber {
-                out.append(c)
-            } else if c == "." || c == ",", !hasPoint {
-                hasPoint = true
-                out.append(c)
-            }
-        }
-        return String(out.prefix(6))
-    }
 }
 
-/// Closes whichever keypad is open.
+/// Closes whichever keypad is open: Milo's, or the iOS keyboard.
 func dismissKeyboard() {
+    NotificationCenter.default.post(name: .miloKeypadShouldClose, object: nil)
     #if os(iOS)
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     #endif

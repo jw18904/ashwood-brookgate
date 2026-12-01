@@ -29,7 +29,7 @@ struct ExercisePickerView: View {
         Group {
             if muscleGroups.count == 1, let only = muscleGroups.first {
                 // Only one group chosen: go straight to its exercises.
-                ExerciseChoiceList(group: only, selectedIDs: $selectedIDs, detail: $detail)
+                ExerciseChoiceList(group: only, selectedIDs: $selectedIDs)
             } else {
                 groupList
             }
@@ -38,7 +38,7 @@ struct ExercisePickerView: View {
         .navigationTitle(muscleGroups.count == 1 ? muscleGroups[0].title : "Choose exercises")
         .safeAreaInset(edge: .bottom) { addButton }
         .navigationDestination(item: $openGroup) { group in
-            ExerciseChoiceList(group: group, selectedIDs: $selectedIDs, detail: $detail)
+            ExerciseChoiceList(group: group, selectedIDs: $selectedIDs)
                 .id(group)
                 .navigationTitle(group.title)
                 .safeAreaInset(edge: .bottom) { bottomButton(in: group) }
@@ -167,7 +167,8 @@ struct ExercisePickerView: View {
 private struct ExerciseChoiceList: View {
     let group: MuscleGroup
     @Binding var selectedIDs: [String]
-    @Binding var detail: LibraryExercise?
+    /// An exercise's page, opened on top of this list (so Back comes back here, not to the groups).
+    @State private var detail: LibraryExercise?
 
     @EnvironmentObject private var store: WorkoutLogStore
     @State private var search = ""
@@ -196,6 +197,9 @@ private struct ExerciseChoiceList: View {
         }
         .themedList()
         .searchable(text: $search, prompt: "Search \(group.title.lowercased())")
+        .navigationDestination(item: $detail) { exercise in
+            ExerciseDetailView(exercise: exercise)
+        }
     }
 }
 

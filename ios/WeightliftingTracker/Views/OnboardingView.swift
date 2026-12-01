@@ -47,10 +47,12 @@ struct OnboardingView: View {
             topBar
                 .frame(height: 44)
                 .padding(.top, 8)
+                .padding(.horizontal, 24)
 
             ScrollViewReader { proxy in
                 ScrollView {
                     content
+                        .padding(.horizontal, 24)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 28)
                         .padding(.bottom, 24)
@@ -78,8 +80,8 @@ struct OnboardingView: View {
             .buttonStyle(SolidWhiteButtonStyle())
             .disabled(!canContinue)
             .padding(.bottom, 12)
+            .padding(.horizontal, 24)
         }
-        .padding(.horizontal, 24)
         .background(Theme.background.ignoresSafeArea())
         .sensoryFeedback(.selection, trigger: step)
     }
@@ -149,8 +151,17 @@ struct OnboardingView: View {
                 TextField("", text: $firstName,
                           prompt: Text("First name").foregroundStyle(.black.opacity(0.3)))
                     .font(.custom(AppFont.small, size: 42, relativeTo: .largeTitle))
-                    .foregroundStyle(.black)
+                    // The text field clips the italic J's curl, so the name is drawn over it instead.
+                    .foregroundStyle(.clear)
                     .tint(.black)
+                    .overlay(alignment: .leading) {
+                        Text(firstName)
+                            .font(.custom(AppFont.small, size: 42, relativeTo: .largeTitle))
+                            .foregroundStyle(.black)
+                            .fixedSize()
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                     .textContentType(.givenName)
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()

@@ -10,6 +10,8 @@ enum HomeRoute: Hashable {
     case setup(WorkoutDraft)
     case active(WorkoutSession)
     case progress(String)
+    /// An exercise's page (how to do it, muscles, history), from its name in a live workout.
+    case exerciseInfo(String)
 }
 
 struct HomeView: View {
@@ -192,6 +194,10 @@ struct HomeView: View {
                     }
                 case .progress(let name):
                     ExerciseProgressView(exerciseName: name, chartFirst: true)
+                case .exerciseInfo(let name):
+                    if let exercise = ExerciseLibrary.exercise(named: name) {
+                        ExerciseDetailView(exercise: exercise, chartFirst: false)
+                    }
                 }
             }
         }
