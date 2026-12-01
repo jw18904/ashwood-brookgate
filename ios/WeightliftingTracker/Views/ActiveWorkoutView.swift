@@ -585,13 +585,21 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    /// Matched or beat last time: the same or a heavier top weight, and at the same top weight
-    /// at least as many reps (or seconds) in total. Not for a first go, stretches or cardio.
+    /// Smashed it: no set dropped from the one before (no less weight, and at the same weight no
+    /// fewer reps or seconds), and, if it's been done before, no worse than last time (the same or
+    /// a heavier top weight, and at that weight at least as many reps in total). Not for stretches
+    /// or cardio.
     private func heldOrImproved(_ name: String) -> Bool {
         guard !StretchLibrary.isStretch(name), !CardioLibrary.isCardio(name) else { return false }
-        let today = session.sets(for: name)
+        let today = session.sets(for: name).sorted { $0.setNumber < $1.setNumber }
+        guard !today.isEmpty else { return false }
+        for (previous, set) in zip(today, today.dropFirst()) {
+            let before = previous.weightKg ?? 0, now = set.weightKg ?? 0
+            if now < before - 0.01 { return false }
+            if abs(now - before) < 0.01 && set.reps < previous.reps { return false }
+        }
         let before = store.lastPerformance(of: name, excluding: session)
-        guard !today.isEmpty, !before.isEmpty else { return false }
+        guard !before.isEmpty else { return true }   // a first go with no drop counts
         let topNow = today.compactMap(\.weightKg).max() ?? 0
         let topBefore = before.compactMap(\.weightKg).max() ?? 0
         if topNow > topBefore + 0.01 { return true }
