@@ -34,6 +34,8 @@ struct OnboardingView: View {
     @State private var picks: [LiftDraft] = ExercisePreferences.lifts.compactMap { LiftDraft($0) }
     /// The muscle group whose exercises are listed on the favourites step.
     @State private var pickGroup = MuscleGroup.allCases[0]
+    /// On "What did you last do?": the group being filled in. Groups before it fold up to titles.
+    @State private var lastTimesGroup: MuscleGroup?
     @FocusState private var nameFocused: Bool
 
     private var name: String { firstName.trimmingCharacters(in: .whitespaces) }
@@ -44,18 +46,29 @@ struct OnboardingView: View {
                 .frame(height: 44)
                 .padding(.top, 8)
 
-            ScrollView {
-                content
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 28)
-                    .padding(.bottom, 24)
-                    .id(step)
-                    .transition(.asymmetric(
-                        insertion: .move(edge: movingBack ? .leading : .trailing).combined(with: .opacity),
-                        removal: .move(edge: movingBack ? .trailing : .leading).combined(with: .opacity)))
+            ScrollViewReader { proxy in
+                ScrollView {
+                    content
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 28)
+                        .padding(.bottom, 24)
+                        .id(step)
+                        .transition(.asymmetric(
+                            insertion: .move(edge: movingBack ? .leading : .trailing).combined(with: .opacity),
+                            removal: .move(edge: movingBack ? .trailing : .leading).combined(with: .opacity)))
+                }
+                .scrollIndicators(.hidden)
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: lastTimesGroup) { _, group in
+                    // Groups above fold up, so bring the one being filled in to the top.
+                    guard let group, group != MuscleGroup.allCases.first(where: { g in
+                        picks.contains { $0.exercise.muscleGroup == g } }) else { return }
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(80))
+                        withAnimation(.snappy) { proxy.scrollTo(Self.groupAnchor(group), anchor: .top) }
+                    }
+                }
             }
-            .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively)
 
             Button(action: next) {
                 BigButtonLabel(title: buttonTitle, color: .black)
@@ -334,13 +347,37 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 24) {
             question("What did you last do?",
                      detail: "Roughly is fine, like 3 sets of 10 at 18kg. Milo starts your weights from here. Can't remember one? Leave its switch off.")
-            VStack(spacing: 12) {
-                ForEach($picks) { $pick in
-                    LastTimeCard(pick: $pick)
+            let groups = MuscleGroup.allCases.filter { group in picks.contains { $0.exercise.muscleGroup == group } }
+            let current = lastTimesGroup.flatMap { groups.firstIndex(of: $0) } ?? 0
+            ForEach(Array(groups.enumerated()), id: \.element) { index, group in
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(group.title)
+                        .font(.custom(AppFont.small, size: 30, relativeTo: .title2))
+                        .foregroundStyle(.black)
+                        .id(Self.groupAnchor(group))
+                    ForEach($picks) { $pick in
+                        if pick.exercise.muscleGroup == group {
+                            if index < current {
+                                // A group already done: just the title and what was entered. Tap to reopen.
+                                LastTimeSummary(pick: pick) {
+                                    withAnimation(.snappy) { lastTimesGroup = group }
+                                }
+                                .transition(.opacity)
+                            } else {
+                                LastTimeCard(pick: $pick) {
+                                    guard lastTimesGroup != group else { return }
+                                    withAnimation(.snappy) { lastTimesGroup = group }
+                                }
+                                .transition(.opacity)
+                            }
+                        }
+                    }
                 }
             }
         }
     }
+
+    private static func groupAnchor(_ group: MuscleGroup) -> String { "lastTimes-\(group.id)" }
 
     private var cardioStep: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -621,6 +658,8 @@ private struct LiftDraft: Identifiable {
 /// One preference lift on "What did you last do?": a switch, then sets, reps and weight.
 private struct LastTimeCard: View {
     @Binding var pick: LiftDraft
+    /// Called when anything on the card changes (the switch, sets, reps or weight).
+    var onEdit: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -655,6 +694,39 @@ private struct LastTimeCard: View {
         }
         .padding(18)
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Theme.panel))
+        .onChange(of: "\(pick.remembers) \(pick.sets) \(pick.reps) \(pick.weightText)") { onEdit() }
+    }
+}
+
+/// A folded-up card on "What did you last do?": the exercise and what was entered. Tap to reopen its group.
+private struct LastTimeSummary: View {
+    let pick: LiftDraft
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(spacing: 12) {
+                Text(pick.exercise.name)
+                    .font(.custom(AppFont.main, size: 17, relativeTo: .headline))
+                    .foregroundStyle(Theme.mainText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 8)
+                Text(pick.lift.rememberedText ?? "Not sure")
+                    .font(.custom(AppFont.small, size: 18, relativeTo: .body))
+                    .foregroundStyle(.black)
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.black.opacity(0.6))
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.panel))
+            .contentShape(RoundedRectangle(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows this muscle group's lifts again")
     }
 }
 
