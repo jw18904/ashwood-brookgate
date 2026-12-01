@@ -177,7 +177,7 @@ struct HomeView: View {
                         path.append(.pickExercises(groups))
                     }
                 case .pickExercises(let groups):
-                    ExercisePickerView(muscleGroups: groups) { selected in
+                    ExercisePickerView(muscleGroups: groups, stepsThroughGroups: true) { selected in
                         path.append(.setup(WorkoutDraft(name: "Custom workout",
                                                         items: selected.map { PlanItem(exercise: $0) })))
                     }

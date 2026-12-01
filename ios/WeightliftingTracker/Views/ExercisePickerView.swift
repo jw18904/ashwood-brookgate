@@ -4,10 +4,15 @@ import SwiftUI
 /// and "Add exercises"). First tap a muscle group, then pick from its exercises; searching
 /// shows matches from every group at once. Selections carry across groups, and the button
 /// at the bottom adds them all.
+///
+/// For "Create my own workout" (`stepsThroughGroups`), it goes through the chosen groups in
+/// turn: the first group's list opens straight away, Next goes on to the next group, and Next
+/// on the last group's list finishes.
 struct ExercisePickerView: View {
     /// The muscle groups to offer.
     var muscleGroups: [MuscleGroup] = MuscleGroup.allCases
     var buttonTitle = "Next"
+    var stepsThroughGroups = false
     let onNext: ([LibraryExercise]) -> Void
 
     /// Selected exercise IDs, in the order they were picked.
@@ -15,6 +20,8 @@ struct ExercisePickerView: View {
     @State private var search = ""
     @State private var openGroup: MuscleGroup?
     @State private var detail: LibraryExercise?
+    /// The first group's list is opened automatically only once (Back returns to the groups).
+    @State private var openedFirstGroup = false
 
     private var isSearching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
 
@@ -32,9 +39,15 @@ struct ExercisePickerView: View {
         .safeAreaInset(edge: .bottom) { addButton }
         .navigationDestination(item: $openGroup) { group in
             ExerciseChoiceList(group: group, selectedIDs: $selectedIDs, detail: $detail)
+                .id(group)
                 .navigationTitle(group.title)
-                .safeAreaInset(edge: .bottom) { addButton }
+                .safeAreaInset(edge: .bottom) { bottomButton(in: group) }
                 .hidesTabBar()
+        }
+        .onAppear {
+            guard stepsThroughGroups, muscleGroups.count > 1, !openedFirstGroup else { return }
+            openedFirstGroup = true
+            openGroup = muscleGroups.first
         }
         .navigationDestination(item: $detail) { exercise in
             ExerciseDetailView(exercise: exercise)
@@ -108,6 +121,31 @@ struct ExercisePickerView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    /// While stepping through the chosen groups, the group after this one (nil on the last).
+    private func nextGroup(after group: MuscleGroup) -> MuscleGroup? {
+        guard stepsThroughGroups, let index = muscleGroups.firstIndex(of: group),
+              index + 1 < muscleGroups.count else { return nil }
+        return muscleGroups[index + 1]
+    }
+
+    /// On a group's list: "Next: Abs" to go on to the next chosen group, or (on the last one) the
+    /// button that finishes with everything picked.
+    @ViewBuilder
+    private func bottomButton(in group: MuscleGroup) -> some View {
+        if let next = nextGroup(after: group) {
+            Button {
+                withAnimation(.snappy) { openGroup = next }
+            } label: {
+                BigButtonLabel(title: "Next: \(next.title)", color: .black)
+            }
+            .buttonStyle(SolidWhiteButtonStyle())
+            .padding()
+            .background(Theme.background)
+        } else {
+            addButton
+        }
     }
 
     private var addButton: some View {
