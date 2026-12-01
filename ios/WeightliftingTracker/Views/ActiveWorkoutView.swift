@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// The exercise being done now is a large card with a glowing outline where each set is
 /// adjusted and logged in place (CurrentExerciseCard); finished exercises fold up with black text and a tick, and upcoming ones
-/// shrink and blur slightly. Finishing an exercise springs the next one into focus.
+/// shrink and fade slightly. Finishing an exercise springs the next one into focus.
 struct ActiveWorkoutView: View {
     @EnvironmentObject private var store: WorkoutLogStore
     @EnvironmentObject private var restTimer: RestTimer
@@ -373,7 +373,7 @@ struct ActiveWorkoutView: View {
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
     }
 
-    /// An exercise still to come: smaller, slightly blurred and faded. Tap to do it now instead.
+    /// An exercise still to come: smaller and faded. Tap to do it now instead.
     private func upcomingCard(_ item: PlanItem) -> some View {
         let done = session.sets(for: item.exerciseName).count
         return Button {
@@ -398,7 +398,6 @@ struct ActiveWorkoutView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .blur(radius: 0.8)
         .opacity(0.6)
         .scaleEffect(0.96)
         .accessibilityLabel("\(item.exerciseName), up next. Do it now")
