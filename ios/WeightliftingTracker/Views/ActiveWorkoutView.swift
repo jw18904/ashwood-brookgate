@@ -570,7 +570,7 @@ struct ActiveWorkoutView: View {
 
     // MARK: - A quick well done
 
-    /// After an exercise's last set: a quarter-second pop if nothing dropped since last time.
+    /// After an exercise's last set: a half-second pop if nothing dropped since last time.
     private func cheerNewlyFinished() {
         let done = Set(session.plan.filter { isDone($0) }.map(\.exerciseName))
         let newlyDone = done.subtracting(finishedNames)
@@ -578,9 +578,10 @@ struct ActiveWorkoutView: View {
         guard let name = newlyDone.first(where: { heldOrImproved($0) }) else { return }
         Task {
             try? await Task.sleep(for: .milliseconds(80))
-            withAnimation(.easeOut(duration: 0.12)) { cheering = name }
-            try? await Task.sleep(for: .milliseconds(130))
-            withAnimation(.easeIn(duration: 0.13)) { cheering = nil }
+            // In for 0.15s, held for 0.2s, out for 0.15s: half a second in all.
+            withAnimation(.easeOut(duration: 0.15)) { cheering = name }
+            try? await Task.sleep(for: .milliseconds(350))
+            withAnimation(.easeIn(duration: 0.15)) { cheering = nil }
         }
     }
 
