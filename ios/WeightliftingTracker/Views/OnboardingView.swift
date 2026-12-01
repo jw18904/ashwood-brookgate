@@ -18,7 +18,7 @@ struct OnboardingView: View {
     @AppStorage(UserProfile.cooldownKey) private var cooldownIDs = ""
 
     private enum Step: Int, CaseIterable {
-        case hello, name, frequency, days, goal, favourites, lastTimes, cardio, cooldown, done
+        case hello, name, frequency, days, goal, bodyweight, favourites, lastTimes, cardio, cooldown, done
     }
 
     @State private var step = Step.hello
@@ -34,6 +34,8 @@ struct OnboardingView: View {
     @State private var cooldown: [LibraryExercise] = StretchLibrary.randomCooldown()
     /// Preference lifts picked so far (starting from any saved ones), in the order picked.
     @State private var picks: [LiftDraft] = ExercisePreferences.lifts.compactMap { LiftDraft($0) }
+    /// Bodyweight, typed in the chosen unit (empty: not given).
+    @State private var bodyweightText = SetFormat.editable(Strength.bodyweightKg)
     /// The muscle group whose exercises are listed on the favourites step.
     @State private var pickGroup = MuscleGroup.allCases[0]
     /// On "What did you last do?": the group being filled in. Groups before it fold up to titles.
@@ -122,6 +124,7 @@ struct OnboardingView: View {
         case .frequency: frequencyStep
         case .days: daysStep
         case .goal: goalStep
+        case .bodyweight: bodyweightStep
         case .favourites: favouritesStep
         case .lastTimes: lastTimesStep
         case .cardio: cardioStep
@@ -264,6 +267,16 @@ struct OnboardingView: View {
             .tint(.black)
             .padding(18)
             .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.45)))
+        }
+    }
+
+    private var bodyweightStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            question("What do you weigh, roughly?",
+                     detail: "For relative strength: how strong you are for your size. It stays on your phone, and you can skip it.")
+            SetupTile(label: "Your weight") {
+                WeightStepper(text: $bodyweightText)
+            }
         }
     }
 
@@ -570,6 +583,7 @@ struct OnboardingView: View {
     private var buttonTitle: String {
         switch step {
         case .hello: return "Let's go"
+        case .bodyweight where bodyweightText.isEmpty: return "Skip for now"
         case .favourites where picks.isEmpty: return "Skip for now"
         case .done: return "Start training"
         default: return "Next"
@@ -629,6 +643,7 @@ struct OnboardingView: View {
         cooldownEnabled = wantsCooldown == true
         cardioEnabled = wantsCardio == true
         cooldownIDs = cooldown.map(\.id).joined(separator: ",")
+        UserDefaults.standard.set(SetFormat.parseKg(bodyweightText) ?? 0, forKey: Strength.bodyweightKey)
         for pick in picks { ExercisePreferences.setNever(false, pick.exercise) }
         ExercisePreferences.saveLifts(picks.map(\.lift))
         onFinish()

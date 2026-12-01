@@ -21,6 +21,7 @@ struct SettingsView: View {
 
     @State private var confirmingReplay = false
     @FocusState private var nameFocused: Bool
+    @AppStorage(Strength.bodyweightKey) private var bodyweightKg = 0.0
 
     private var selectedGoal: TrainingGoal? { goalRaw.isEmpty ? nil : TrainingGoal.from(goalRaw) }
 
@@ -46,6 +47,14 @@ struct SettingsView: View {
                             .autocorrectionDisabled()
                             .submitLabel(.done)
                             .focused($nameFocused)
+                    }
+                    // For relative strength on History.
+                    LabeledContent("Bodyweight") {
+                        WeightStepper(text: Binding(get: { SetFormat.editable(bodyweightKg > 0 ? bodyweightKg : nil) },
+                                                    set: { bodyweightKg = SetFormat.parseKg($0) ?? 0 }),
+                                      compact: true)
+                            .frame(maxWidth: 190)
+                            .environment(\.keypadTitle, "Bodyweight")
                     }
                 }
 

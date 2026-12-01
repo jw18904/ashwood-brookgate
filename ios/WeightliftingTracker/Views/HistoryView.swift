@@ -54,6 +54,8 @@ struct HistoryView: View {
                             }
                 .listRowBackground(Theme.panel)
 
+                StrengthSections()
+
                 // The Milo figure as a sign-off under the day's workouts.
                 Section {
                     // Tap him: he turns round (see MiloLogo).

@@ -345,20 +345,24 @@ enum Progression {
 
     /// Roughly how much weight each kind of kit takes for the same effort, against a barbell
     /// (dumbbells and kettlebells per hand). nil for bodyweight and band exercises.
-    private static func loadFactor(_ exercise: LibraryExercise) -> Double? {
+    static func loadFactor(_ exercise: LibraryExercise) -> Double? {
         let kit = Set(exercise.equipment)
         if kit.contains(.dumbbell) || kit.contains(.kettlebell) { return 0.4 }
         if kit.contains(.barbell) || kit.contains(.ezBar) || kit.contains(.trapBar) { return 1 }
         if kit.contains(.smithMachine) { return 0.95 }
-        if kit.contains(.machine) || kit.contains(.sled) { return 1.1 }
-        if kit.contains(.cable) { return 0.65 }
+        // Leg presses, hack squats and sleds move far more than a squat; upper-body machines about the same.
+        if kit.contains(.machine) || kit.contains(.sled) {
+            return exercise.isLowerBody && exercise.role == .compound ? 1.6 : 1.1
+        }
+        // A pulldown or cable row takes about the stack a barbell lift would; a fly or crossover, per handle, less.
+        if kit.contains(.cable) { return exercise.role == .compound ? 1 : 0.65 }
         if kit.contains(.landmine) { return 0.6 }
         if kit.contains(.plate) { return 0.35 }
         return nil
     }
 
     /// Smaller, single-joint lifts take about half the weight of the big lifts for the same muscles.
-    private static func roleFactor(_ role: ExerciseRole) -> Double {
+    static func roleFactor(_ role: ExerciseRole) -> Double {
         role == .compound ? 1 : 0.5
     }
 
