@@ -129,6 +129,12 @@ struct HomeView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
+
+                    // The Milo figure as a sign-off at the bottom, as on History. Tap him: he turns round.
+                    MiloLogo()
+                        .frame(height: 76)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8)
                 }
                 .padding()
             }
