@@ -544,15 +544,18 @@ struct ActiveWorkoutView: View {
         return (1...rowCount(for: item)).allSatisfy(logged.contains)
     }
 
-    /// "You've only logged 2 of 4 exercises." (or sets, once every exercise has been started).
+    /// What's left when finishing early. Cool-down stretches aren't counted as exercises: with
+    /// 2 exercises left it's "another 2 exercises to do"; with only stretches left, it says so.
     private var finishMessage: String {
-        let started = session.plan.filter { !session.sets(for: $0.exerciseName).isEmpty }.count
-        let total = session.plan.count
-        if started == 0 { return "You haven't logged any exercises yet." }
-        if started < total {
-            return "You've only logged \(started) of \(total) \(total == 1 ? "exercise" : "exercises")."
+        if loggedCount == 0 { return "You haven't logged any exercises yet." }
+        let exercisesLeft = session.plan.filter { !StretchLibrary.isStretch($0.exerciseName) && !isDone($0) }.count
+        if exercisesLeft > 0 {
+            return exercisesLeft == 1 ? "You've still got 1 more exercise to do."
+                : "You've still got another \(exercisesLeft) exercises to do."
         }
-        return "You've only logged \(loggedCount) of \(plannedCount) sets."
+        let stretchesLeft = session.plan.filter { StretchLibrary.isStretch($0.exerciseName) && !isDone($0) }.count
+        return stretchesLeft == 1 ? "You've still got 1 stretch left in your cool-down."
+            : "You've still got \(stretchesLeft) stretches left in your cool-down."
     }
 
     /// Every exercise in the plan has all its sets logged.
