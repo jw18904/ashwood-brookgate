@@ -50,10 +50,6 @@ struct CurrentExerciseCard: View {
                     .foregroundStyle(Theme.mainText)
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
-                if let exercise = ExerciseLibrary.exercise(named: item.exerciseName) {
-                    Text(exercise.primaryMuscle.title)
-                        .appFont(.subheadline)
-                }
             }
 
             if let advice = Progression.suggest(for: item.exerciseName, store: store, excluding: session,
