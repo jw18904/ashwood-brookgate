@@ -643,7 +643,7 @@ struct OnboardingView: View {
         cooldownEnabled = wantsCooldown == true
         cardioEnabled = wantsCardio == true
         cooldownIDs = cooldown.map(\.id).joined(separator: ",")
-        UserDefaults.standard.set(SetFormat.parseKg(bodyweightText) ?? 0, forKey: Strength.bodyweightKey)
+        Strength.setBodyweight(SetFormat.parseKg(bodyweightText) ?? 0)
         for pick in picks { ExercisePreferences.setNever(false, pick.exercise) }
         ExercisePreferences.saveLifts(picks.map(\.lift))
         onFinish()

@@ -13,6 +13,7 @@ struct StrengthSections: View {
     var body: some View {
         let lifts = Strength.trackedLifts(store: store)
         let scores = Strength.groupScores(store: store)
+        let indices = Strength.groupIndices(store: store).filter { $0.points.count >= 2 }
         if lifts.isEmpty && scores.isEmpty {
             Section {
                 Text("Log a weighted exercise on two different days to see your strength here.")
@@ -28,6 +29,10 @@ struct StrengthSections: View {
             }
             if !scores.isEmpty {
                 scoresSection(scores)
+                    .listRowBackground(Theme.panel)
+            }
+            if !indices.isEmpty {
+                indexSection(indices)
                     .listRowBackground(Theme.panel)
             }
             if !lifts.isEmpty {
@@ -70,7 +75,7 @@ struct StrengthSections: View {
             .buttonStyle(.plain)
             .miloKeypad(isPresented: $typing, title: "Bodyweight", hint: "0", unit: WeightUnit.current.symbol,
                         allowsDecimal: true, maxLength: 5, typed: $typed) {
-                if let kg = SetFormat.parseKg(typed) { bodyweightKg = kg }
+                if let kg = SetFormat.parseKg(typed) { Strength.setBodyweight(kg) }
                 typed = ""
             }
         }
@@ -137,6 +142,80 @@ struct StrengthSections: View {
                 .font(.custom(AppFont.small, size: 17, relativeTo: .subheadline))
         }
         .foregroundStyle(.black)
+    }
+
+    // MARK: - Index per muscle group
+
+    private func indexSection(_ indices: [Strength.GroupIndex]) -> some View {
+        // Every chart runs from the first workout logged, so they line up.
+        let start = store.logs.map(\.date).min().map { Calendar.current.startOfDay(for: $0) } ?? .now
+        return Section {
+            ForEach(indices) { index in
+                let latest = index.points.last?.value ?? 100
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(index.group.title)
+                            .font(.appFont(.headline))
+                            .foregroundStyle(Theme.mainText)
+                        Spacer(minLength: 8)
+                        changeLabel((latest - 100) / 100)
+                        Text("\(Int(latest.rounded()))")
+                            .font(.custom(AppFont.main, size: 20, relativeTo: .title3))
+                            .foregroundStyle(Theme.mainText)
+                            .monospacedDigit()
+                    }
+                    indexChart(index.points, from: start)
+                        .frame(height: 96)
+                    if let first = index.points.first {
+                        Text("Since " + first.day.formatted(.dateTime.day().month(.abbreviated).year()))
+                            .appFont(.caption)
+                    }
+                }
+                .padding(.vertical, 4)
+                .accessibilityElement(children: .combine)
+            }
+        } header: {
+            Text(bodyweightKg > 0 ? "Relative strength index" : "Strength index")
+        } footer: {
+            Text("100 is where you started. Each muscle group moves with the change in its lifts' estimated one-rep max"
+                 + (bodyweightKg > 0 ? " relative to your bodyweight" : "")
+                 + " from one session to the next, so adding new exercises doesn't move it. Legs weigh quads 30%, glutes and hamstrings 25% each, calves and inner thighs 10% each; back weighs lats 60%, traps and lower back 20% each.")
+                .appFont(.footnote)
+        }
+    }
+
+    private func indexChart(_ points: [Strength.IndexPoint], from start: Date) -> some View {
+        let end = max(Date.now, points.last?.day ?? .now)
+        return Chart {
+            RuleMark(y: .value("Start", 100))
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                .foregroundStyle(.white.opacity(0.7))
+            ForEach(points) { point in
+                LineMark(x: .value("Date", point.day, unit: .day), y: .value("Index", point.value))
+                    .interpolationMethod(.monotone)
+                    .foregroundStyle(.black)
+                PointMark(x: .value("Date", point.day, unit: .day), y: .value("Index", point.value))
+                    .symbolSize(18)
+                    .foregroundStyle(.black)
+            }
+        }
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(domain: start...end)
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 3)) { _ in
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: false)
+                    .font(.custom(AppFont.small, size: 13))
+                    .foregroundStyle(Theme.smallText)
+            }
+        }
+        .chartYAxis {
+            AxisMarks(values: .automatic(desiredCount: 3)) { _ in
+                AxisGridLine()
+                AxisValueLabel()
+                    .font(.custom(AppFont.small, size: 13))
+                    .foregroundStyle(Theme.smallText)
+            }
+        }
     }
 
     // MARK: - Per lift

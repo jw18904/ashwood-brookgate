@@ -51,7 +51,7 @@ struct SettingsView: View {
                     // For relative strength on History.
                     LabeledContent("Bodyweight") {
                         WeightStepper(text: Binding(get: { SetFormat.editable(bodyweightKg > 0 ? bodyweightKg : nil) },
-                                                    set: { bodyweightKg = SetFormat.parseKg($0) ?? 0 }),
+                                                    set: { Strength.setBodyweight(SetFormat.parseKg($0) ?? 0) }),
                                       compact: true)
                             .frame(maxWidth: 190)
                             .environment(\.keypadTitle, "Bodyweight")
