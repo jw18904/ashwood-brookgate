@@ -126,11 +126,15 @@ struct CurrentExerciseCard: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(.white.opacity(0.5)))
+                    .fixedSize()
                     .accessibilityLabel("Superset \(superset.letter), exercise \(superset.position) of \(superset.count)")
             }
+            // If the row is tight (in a superset), this shrinks a little rather than the badges.
             Text("Set \(setNumber) of \(rowCount)")
                 .font(.custom(AppFont.main, size: 15, relativeTo: .subheadline))
                 .foregroundStyle(Theme.mainText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .contentTransition(.numericText(value: Double(setNumber)))
             Spacer()
             if let onNever {

@@ -785,6 +785,8 @@ struct NowBadge: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(Capsule().fill(.black))
+        // Never squeezed by whatever shares its row (e.g. a superset's chip).
+        .fixedSize()
     }
 }
 
