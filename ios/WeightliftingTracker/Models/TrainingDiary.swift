@@ -46,6 +46,12 @@ struct DiaryFacts {
     /// Picks between phrasings, so entries vary but stay the same if rewritten.
     var seed: Int
 
+    /// What the notes are built from: the one best thing on a single exercise, one concrete target
+    /// for next time, and (after a short or tough workout) a word about showing up.
+    var highlight: String?
+    var nextTime: String?
+    var showingUp: String?
+
     @MainActor
     init(session: WorkoutSession, store: WorkoutLogStore, now: Date = .now) {
         let calendar = Calendar.current
@@ -133,6 +139,76 @@ struct DiaryFacts {
             funFact = "Your biggest workout yet: \(volumeText)"
                 + (Self.comparison(for: volume, seed: seed).map { ", about the weight of \($0)." } ?? ".")
         }
+
+        // The highlight: the best thing that happened on one exercise.
+        var highlightExercise: String?
+        if let milestone = milestones.first {
+            highlight = "Your first time ever lifting \(milestone.weight) on \(milestone.exercise)."
+            highlightExercise = milestone.exercise
+        } else if let pr = prs.first {
+            highlight = "A new personal record on \(pr)."
+            highlightExercise = pr
+        } else if let up = weightUps.first {
+            highlight = "\(up.exercise) went up from \(up.from) to \(up.to)."
+            highlightExercise = up.exercise
+        } else if let up = repsUps.first {
+            highlight = "\(up.count) more \(up.count == 1 ? "rep" : "reps") on \(up.exercise) than last time at the same weight."
+            highlightExercise = up.exercise
+        } else if let first = firstTimes.first {
+            highlight = "Your first go at \(first)."
+            highlightExercise = first
+        } else if let top = session.loggedSets.filter({ isLift($0.exerciseName) })
+                    .max(by: { ($0.weightKg ?? 0) < ($1.weightKg ?? 0) }),
+                  let kg = top.weightKg, kg > 0 {
+            highlight = "Top lift today: \(top.exerciseName) at \(SetFormat.kg(kg)) for \(top.reps) reps."
+            highlightExercise = top.exerciseName
+        }
+
+        // One target for next time: put right what fell short, otherwise Milo's next step on a
+        // lift that's ready to move on (a different one from the highlight where possible).
+        if let down = weightDowns.first {
+            nextTime = "Next time on \(down.exercise), aim to get back to \(down.from) (\(down.to) today)."
+        } else if let down = repsDowns.first {
+            nextTime = "Next time on \(down.exercise), keep the weight and aim to match last time's reps."
+        } else if let skipped = skippedExercises.first {
+            nextTime = "Next time, make \(skipped) a priority: it was skipped today."
+        } else {
+            let steps = lifted.compactMap { name -> (name: String, advice: Suggestion)? in
+                guard ExerciseLibrary.exercise(named: name)?.isTimed == false,
+                      let advice = Progression.suggest(for: name, store: store) else { return nil }
+                return (name, advice)
+            }
+            let ready = steps.filter { $0.advice.trend == .weightUp } + steps.filter { $0.advice.trend == .repsUp }
+            if let step = ready.first(where: { $0.name != highlightExercise }) ?? ready.first {
+                let reps = step.advice.reps
+                if step.advice.trend == .weightUp, let kg = step.advice.weightKg {
+                    nextTime = "Next time on \(step.name), go up to \(SetFormat.kg(kg)) and aim for \(reps) reps."
+                } else if let kg = step.advice.weightKg {
+                    nextTime = "Next time on \(step.name), stay at \(SetFormat.kg(kg)) and aim for \(reps) reps."
+                } else {
+                    nextTime = "Next time on \(step.name), aim for \(reps) reps."
+                }
+            } else if let easiest {
+                nextTime = "\(easiest) felt easy, so try a little more weight on it next time."
+            }
+        }
+
+        // A tough session (a max-effort rating, or below last time) or a short one: showing up counts.
+        let tough = hardest != nil || !weightDowns.isEmpty || !repsDowns.isEmpty
+        let short = minutes < 20 || setCount <= 6
+        if tough {
+            showingUp = [
+                "You weren't feeling it, but you still showed up. That's where progress comes from.",
+                "A tough one today, and you still got it done. That's where progress comes from.",
+                "Not your easiest session, but you showed up anyway. That's how progress gets made.",
+            ][abs(seed) % 3]
+        } else if short {
+            showingUp = [
+                "You were short on time and still showed up.",
+                "Not much time today, and you still showed up. That counts.",
+                "A quick one, but you made it in. That counts.",
+            ][abs(seed) % 3]
+        }
     }
 
     /// All-time totals worth celebrating, smallest first: passing one is a moment.
@@ -189,78 +265,52 @@ struct DiaryFacts {
         return count <= 1 ? thing.one : "\(words[count]) \(thing.many)"
     }
 
-    /// The facts as labelled sentences for the on-device model, best first in each group.
+    /// The facts as labelled sentences for the on-device model.
     var lines: [String] {
         var lines: [String] = []
-        func good(_ text: String) { lines.append("Went well: \(text)") }
-        func short(_ text: String) { lines.append("Fell short: \(text)") }
-        func context(_ text: String) { lines.append("Context: \(text)") }
-
-        milestones.forEach { good("First time ever lifting \($0.weight) on \($0.exercise).") }
-        prs.forEach { good("New personal record on \($0).") }
-        weightUps.forEach { good("\($0.exercise): the weight went up by \($0.by), from \($0.from) last time to \($0.to) today.") }
-        repsUps.forEach { good("\($0.exercise): \($0.count) more \($0.count == 1 ? "rep" : "reps") than last time at the same weight.") }
-        if streakDays >= 3 { good("Training streak: \(streakDays) days in a row.") }
-        if let hardest { good("\(hardest) was rated 5 out of 5: a full-effort session on it.") }
-        if let change = volumeChange, change >= 5 {
-            good("Total weight lifted was \(change)% more than the last \(workoutName) workout with the same exercises.")
-        }
-        firstTimes.forEach { good("First time ever doing \($0).") }
-        if let easiest { good("\(easiest) felt easy (rated 1 or 2 out of 5), so there's room to go heavier next time.") }
-
-        weightDowns.forEach { short("\($0.exercise): top weight was \($0.to) today, down from \($0.from) last time.") }
-        repsDowns.forEach { short("\($0.exercise): \($0.count) fewer \($0.count == 1 ? "rep" : "reps") than last time at the same weight.") }
-        skippedExercises.forEach { short("\($0) was planned but skipped.") }
-        if skippedSets > 0, skippedExercises.isEmpty {
-            short("\(skippedSets) of the \(plannedSets) planned sets weren't done.")
-        }
-        if let change = volumeChange, change <= -5 {
-            short("Total weight lifted was \(-change)% less than the last \(workoutName) workout with the same exercises.")
-        }
-
+        if let highlight { lines.append("Best: \(highlight)") }
+        if let nextTime { lines.append("Next time: \(nextTime)") }
+        if let showingUp { lines.append("Showing up: \(showingUp)") }
         if let funFact { lines.append("Fun fact: \(funFact)") }
-
-        context("\(workoutName) workout on a \(weekday): " + (minutes >= 5 ? "\(minutes) minutes, " : "")
-                + "\(setCount) \(setCount == 1 ? "set" : "sets").")
-        if !exercises.isEmpty { context("Exercises: \(exercises.joined(separator: ", ")).") }
-        if sameWorkoutCount >= 2 { context("\(workoutName) workout number \(sameWorkoutCount) in the last 30 days.") }
-        if startHour < 7 { context("Started early, before 7am.") }
-        if startHour >= 21 { context("Started late, after 9pm.") }
-        if !firstName.isEmpty { context("The lifter's first name is \(firstName).") }
+        lines.append("Context: \(workoutName) on a \(weekday), \(setCount) \(setCount == 1 ? "set" : "sets").")
+        if !firstName.isEmpty { lines.append("Context: The lifter's first name is \(firstName).") }
         return lines
     }
 }
 
-/// Milo's notes on a finished workout: a few warm, specific lines that celebrate what went well,
-/// say plainly (and kindly) what fell short, and end with a fun fact. Written by Apple's
-/// on-device model when the phone has Apple Intelligence (private, free and offline), otherwise
-/// put together from the same facts.
+/// Milo's notes on a finished workout: short and dense. The best exercise, one target for next
+/// time, a word about showing up after a short or tough session, and (rarely) a fun fact.
+/// Written by Apple's on-device model when the phone has Apple Intelligence (private, free and
+/// offline), otherwise put together from the same facts.
 enum TrainingDiary {
     static func write(_ facts: DiaryFacts) async -> String {
-        if SystemLanguageModel.default.isAvailable,
-           let text = try? await aiEntry(facts), !text.isEmpty {
-            return text
+        if SystemLanguageModel.default.isAvailable {
+            // The small model sometimes slips; one more go, then the template.
+            for _ in 0..<2 {
+                if let text = try? await aiEntry(facts), !text.isEmpty { return text }
+            }
         }
         return templateEntry(facts)
     }
 
     private static let instructions = """
-        You write Milo's notes: a short diary entry about one gym workout, in the voice of an upbeat, \
-        encouraging coach who is genuinely pleased for the lifter. Be warm, positive and sincere. Never be \
-        sarcastic, ironic, weary or mocking, and never joke at the lifter's expense. Write 3 or 4 short \
-        sentences, under 75 words, talking to the lifter as "you". Start with the best thing under \
-        "Highlights". If there is anything under "To work on", say it plainly and kindly, with a \
-        short, practical pointer for next time; if there is no "To work on", don't add advice or mention it. End \
-        with the fun fact if there is one, worded as given; if there isn't one, don't add any trivia or fun \
-        facts of your own. Use only the facts given, exactly as stated: never \
-        invent or work out numbers, exercises, feelings, advice or events. Write plain flowing prose: no \
-        headings or labels such as "Went well" or "Fun fact", and no emojis, hashtags, lists or quotation marks.
+        You write Milo's notes: a short diary entry about one gym workout, from an upbeat, sincere coach, \
+        talking to the lifter as "you" (if you use their name, only once, as in "Jack, you…"). Keep it dense: 2 to 4 short sentences, under 60 words. First, the \
+        best exercise today, with its numbers. Then the target for next time, as a clear, practical step. \
+        If there is a "Showing up" line, include it, kept close to as written. If there is a fun fact, finish \
+        with it, worded as given; otherwise add no trivia. No filler verdicts: never end a sentence or clause \
+        with "is" or "was" plus an adjective (like "is incredible", "was impressive", "is such a win"), and \
+        don't add lines like "showing how strong you are". Let the facts do the praising. Never be \
+        sarcastic, ironic, weary or mocking. Use only the facts given, exactly as stated: never invent or \
+        work out numbers, exercises, feelings, advice or events. Plain flowing prose: no headings or labels, \
+        no emojis, lists or quotation marks.
         """
 
     /// The facts under headings, in the order the notes should follow.
     static func prompt(for facts: DiaryFacts) -> String {
-        let sections = [("Highlights", "Went well: "), ("To work on", "Fell short: "),
-                        ("Fun fact to end on", "Fun fact: "), ("Background, only if useful", "Context: ")]
+        let sections = [("Best exercise today", "Best: "), ("Target for next time", "Next time: "),
+                        ("Showing up", "Showing up: "), ("Fun fact to finish on", "Fun fact: "),
+                        ("Background, only if useful", "Context: ")]
         var prompt = "Facts about today's workout.\n"
         for (heading, label) in sections {
             let items = facts.lines.filter { $0.hasPrefix(label) }.map { "- " + $0.dropFirst(label.count) }
@@ -275,24 +325,71 @@ enum TrainingDiary {
         let session = LanguageModelSession(instructions: instructions)
         let prompt = prompt(for: facts)
         let response = try await session.respond(to: prompt)
-        let text = withoutMadeUpTrivia(tidy(response.content), funFact: facts.funFact)
-        return trustworthy(text, prompt: prompt, facts: facts) ? text : ""   // empty: use the template
+        let text = grounded(withoutMadeUpTrivia(withoutTackedOnPraise(tidy(response.content)), funFact: facts.funFact),
+                            facts: facts)
+        return trustworthy(text, prompt: prompt, facts: facts) ? text : ""   // empty: try again or use the template
     }
 
-    /// Rejects an entry that uses a number we didn't give it, or gives advice when nothing fell short:
-    /// the small on-device model occasionally does both.
+    /// Drops praise tacked on with a dash: "…a new personal record—strong work." → "…a new personal record."
+    static func withoutTackedOnPraise(_ text: String) -> String {
+        guard let regex = try? Regex("(?i)\\s*[—–-]+\\s*(?:that's\\s+|that is\\s+)?(?:strong|great|nice|solid|good|brilliant|amazing)"
+                                     + "(?:\\s+(?:work|job|stuff|going|effort))?(?=[.!?])") else { return text }
+        return text.replacing(regex, with: "")
+    }
+
+    /// Keeps only sentences tied to the facts: ones naming an exercise or the lifter, using a number,
+    /// or repeating one of the given lines. The small model likes to tack on general claims of its
+    /// own ("Your body adapts fastest when…") or copy the background.
+    static func grounded(_ text: String, facts: DiaryFacts) -> String {
+        let given = facts.lines.filter { !$0.hasPrefix("Context: ") }.joined(separator: " ").lowercased()
+        let names = (facts.exercises + facts.skippedExercises).map { $0.lowercased() }
+            + (facts.firstName.isEmpty ? [] : [facts.firstName.lowercased()])
+        var kept: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sentence, _, _, _ in
+            guard let sentence = sentence?.trimmingCharacters(in: .whitespaces), !sentence.isEmpty else { return }
+            let lower = sentence.lowercased()
+            let core = lower.trimmingCharacters(in: CharacterSet(charactersIn: ".!? "))
+            guard !core.contains(" on a \(facts.weekday.lowercased())") else { return }   // the background, copied
+            if names.contains(where: lower.contains) || given.contains(core) || lower.contains(where: \.isNumber) {
+                kept.append(sentence)
+            }
+        }
+        return kept.joined(separator: " ")
+    }
+
+    /// Rejects an entry that uses a number we didn't give it, pads with verdicts like "is incredible",
+    /// runs long, or gives advice when there's no target for next time: the small on-device model
+    /// occasionally does each.
     static func trustworthy(_ text: String, prompt: String, facts: DiaryFacts) -> Bool {
         func numbers(_ string: String) -> Set<String> {
             guard let regex = try? Regex("[0-9]+(?:[.,][0-9]+)*") else { return [] }
             return Set(string.matches(of: regex).map { String(string[$0.range]) })
         }
-        guard numbers(text).isSubset(of: numbers(prompt)) else { return false }
-        if !facts.lines.contains(where: { $0.hasPrefix("Fell short: ") }) {
+        guard numbers(text).isSubset(of: numbers(prompt)), !hasFiller(text) else { return false }
+        guard text.split(whereSeparator: \.isWhitespace).count <= 80 else { return false }
+        // Nothing important left out: the target for next time, and the showing-up line.
+        let lower = text.lowercased()
+        if facts.nextTime != nil, !lower.contains("next time") { return false }
+        if let showingUp = facts.showingUp, let first = showingUp.split(separator: ".").first,
+           !lower.contains(first.lowercased()) { return false }
+        if facts.nextTime == nil {
             let lower = text.lowercased()
             let advice = ["next time", "next session", "try ", "could have", "focus on", "remember to", "work on"]
             if advice.contains(where: lower.contains) { return false }
         }
         return true
+    }
+
+    /// Empty verdicts that waste space: "is incredible", "was such a win", "showing how strong you are".
+    static func hasFiller(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        let praise = "incredible|amazing|awesome|impressive|fantastic|great|huge|brilliant|remarkable|outstanding|"
+            + "excellent|wonderful|phenomenal|superb|massive|special|tremendous|stunning|epic|win|big deal|"
+            + "inspiring|admirable|commendable|notable|significant"
+        let pattern = "\\b(is|was|are|were)\\s+(so\\s+|really\\s+|truly\\s+|very\\s+|absolutely\\s+|such\\s+|quite\\s+)*"
+            + "(a\\s+|an\\s+)?(\(praise))\\b"
+        if let regex = try? Regex(pattern), lower.contains(regex) { return true }
+        return ["showing how", "shows how", "testament to", "speaks volumes"].contains(where: lower.contains)
     }
 
     /// Drops "Did you know…" sentences the model added itself (the fun fact we give it is kept).
@@ -311,8 +408,8 @@ enum TrainingDiary {
     /// One paragraph, without any section labels the model copied over, sentences capitalised.
     static func tidy(_ text: String) -> String {
         var text = text
-        for label in ["Highlights:", "To work on:", "Fun fact to end on:", "What went well:", "What fell short:",
-                      "Went well:", "Fell short:", "Fun fact:", "Background:"] {
+        for label in ["Best exercise today:", "Target for next time:", "Showing up:", "Fun fact to finish on:",
+                      "Best:", "Next time:", "Fun fact:", "Background:"] {
             text = text.replacingOccurrences(of: label, with: "", options: .caseInsensitive)
         }
         text = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
@@ -331,48 +428,9 @@ enum TrainingDiary {
         return result
     }
 
-    /// The same facts, put together without the model.
+    /// The same facts, put together without the model (they're written as sentences for this).
     static func templateEntry(_ f: DiaryFacts) -> String {
-        func pick(_ options: [String], _ salt: Int = 0) -> String {
-            options[abs(f.seed &+ salt) % options.count]
-        }
-        func more(_ n: Int) -> String { n == 1 ? "1 more rep" : "\(n) more reps" }
-        func fewer(_ n: Int) -> String { n == 1 ? "1 fewer rep" : "\(n) fewer reps" }
-
-        var sentences: [String] = []
-
-        // The best thing that happened.
-        if let milestone = f.milestones.first {
-            sentences.append("Big moment: your first time ever lifting \(milestone.weight) on \(milestone.exercise).")
-        } else if let pr = f.prs.first {
-            sentences.append(pick(["New personal record on \(pr). Brilliant work.",
-                                   "You set a new personal record on \(pr) today. Well done."]))
-        } else if let up = f.weightUps.first {
-            sentences.append("You moved up to \(up.to) on \(up.exercise), \(up.by) more than last time. Great progress.")
-        } else if let up = f.repsUps.first {
-            sentences.append("You got \(more(up.count)) on \(up.exercise) at the same weight. That's real progress.")
-        } else if let first = f.firstTimes.first {
-            sentences.append("Great to see you take on \(first) for the first time.")
-        } else {
-            sentences.append("Solid session: \(f.setCount) sets of \(f.workoutName) done.")
-        }
-
-        // What fell short, with a pointer; otherwise more good news.
-        if let down = f.weightDowns.first {
-            sentences.append("\(down.exercise) was a little lighter today, \(down.to) against \(down.from) last time, so aim to get back to \(down.from) next session.")
-        } else if let down = f.repsDowns.first {
-            sentences.append("You got \(fewer(down.count)) on \(down.exercise) than last time at the same weight, so keep the weight and aim to match it next session.")
-        } else if let skipped = f.skippedExercises.first {
-            sentences.append("\(skipped) was skipped today, so make it a priority next time.")
-        } else if f.skippedSets > 0 {
-            sentences.append("\(f.skippedSets) of the \(f.plannedSets) planned sets weren't done; finishing them next time will keep you progressing.")
-        } else if f.streakDays >= 3 {
-            sentences.append("That's \(f.streakDays) days in a row. Brilliant consistency.")
-        } else if let hardest = f.hardest {
-            sentences.append("You gave \(hardest) everything you had.")
-        }
-
-        if let funFact = f.funFact { sentences.append(funFact) }
-        return sentences.joined(separator: " ")
+        let sentences = [f.highlight, f.nextTime, f.showingUp, f.funFact].compactMap { $0 }
+        return sentences.isEmpty ? "Workout logged: \(f.setCount) \(f.setCount == 1 ? "set" : "sets")." : sentences.joined(separator: " ")
     }
 }
