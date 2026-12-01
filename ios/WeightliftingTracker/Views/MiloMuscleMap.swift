@@ -52,6 +52,7 @@ struct MiloMuscleMap: View {
         case (.glutes, .back): return glutes
         case (.hamstrings, .back): return hamstrings
         case (.calves, .back): return calves
+        case (.calves, .front): return shins
         default: return []
         }
     }
@@ -76,12 +77,15 @@ struct MiloMuscleMap: View {
     private static let lowerBack = [p([(340, 578), (515, 578), (515, 620), (340, 620)])]
     // Legs.
     private static let glutes = [p([(280, 624), (560, 624), (600, 706), (280, 706)])]
-    private static let quads = [p([(285, 620), (356, 600), (446, 656), (430, 760), (300, 760), (285, 700)]),
+    private static let quads = [p([(285, 620), (356, 600), (446, 656), (430, 760), (200, 760), (200, 690)]),
                                 p([(482, 618), (560, 640), (630, 775), (520, 790), (470, 745)])]
     private static let hamstrings = [p([(240, 706), (640, 706), (640, 800), (240, 800)])]
     private static let adductors = [p([(400, 652), (446, 654), (482, 620), (500, 650), (496, 720), (472, 748),
                                        (396, 742)])]
-    private static let calves = [p([(120, 800), (640, 800), (640, 960), (120, 960)])]
+    // The whole lower leg, feet included: from behind below the hamstrings, and from the front
+    // below the knee, so choosing Legs colours Milo's legs from hip to toe.
+    private static let calves = [p([(80, 800), (760, 800), (760, 1000), (80, 1000)])]
+    private static let shins = [p([(80, 760), (760, 760), (760, 1000), (80, 1000)])]
 }
 
 #Preview {
