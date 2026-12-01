@@ -5,9 +5,8 @@ import SwiftUI
 /// shows matches from every group at once. Selections carry across groups, and the button
 /// at the bottom adds them all.
 ///
-/// For "Create my own workout" (`stepsThroughGroups`), it goes through the chosen groups in
-/// turn: the first group's list opens straight away, Next goes on to the next group, and Next
-/// on the last group's list finishes.
+/// For "Create my own workout" (`stepsThroughGroups`), a group's list leads on to the next
+/// chosen group ("Next: Abs"), and Next on the last group's list finishes.
 struct ExercisePickerView: View {
     /// The muscle groups to offer.
     var muscleGroups: [MuscleGroup] = MuscleGroup.allCases
@@ -20,8 +19,6 @@ struct ExercisePickerView: View {
     @State private var search = ""
     @State private var openGroup: MuscleGroup?
     @State private var detail: LibraryExercise?
-    /// The first group's list is opened automatically only once (Back returns to the groups).
-    @State private var openedFirstGroup = false
 
     private var isSearching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
 
@@ -43,11 +40,6 @@ struct ExercisePickerView: View {
                 .navigationTitle(group.title)
                 .safeAreaInset(edge: .bottom) { bottomButton(in: group) }
                 .hidesTabBar()
-        }
-        .onAppear {
-            guard stepsThroughGroups, muscleGroups.count > 1, !openedFirstGroup else { return }
-            openedFirstGroup = true
-            openGroup = muscleGroups.first
         }
         .navigationDestination(item: $detail) { exercise in
             ExerciseDetailView(exercise: exercise)
