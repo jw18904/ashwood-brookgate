@@ -23,6 +23,7 @@ struct HomeView: View {
     }
 
     @EnvironmentObject private var store: WorkoutLogStore
+    @Environment(\.showTab) private var showTab
     @State private var path: [HomeRoute] = []
     /// The routine being held down to delete.
     @State private var routineToDelete: Routine?
@@ -47,8 +48,15 @@ struct HomeView: View {
                         Text(HomeSummary.text(store: store))
                             .font(.custom(AppFont.small, size: 25, relativeTo: .title3))
                             .foregroundStyle(Theme.smallText)
-                        StreakBadge(days: Streak.days(logDates: store.logs.map(\.date)))
-                            .padding(.top, 2)
+                        // Tap the streak to see the days behind it in History.
+                        Button {
+                            showTab(.history)
+                        } label: {
+                            StreakBadge(days: Streak.days(logDates: store.logs.map(\.date)))
+                        }
+                        .buttonStyle(PopupButtonStyle())
+                        .accessibilityHint("Opens History")
+                        .padding(.top, 2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 12)
