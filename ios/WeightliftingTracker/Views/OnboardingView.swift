@@ -244,7 +244,7 @@ struct OnboardingView: View {
     private var favouritesStep: some View {
         VStack(alignment: .leading, spacing: 24) {
             question("Which lifts do you love?",
-                     detail: "Pick your favourites for each muscle group. Milo puts at least one in every workout he makes you, and they come up more often.")
+                     detail: "Pick your favourites for each muscle group. Milo puts one in most workouts he makes you, and they come up more often.")
 
             if !picks.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {

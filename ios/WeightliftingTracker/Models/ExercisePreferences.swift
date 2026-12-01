@@ -1,6 +1,6 @@
 import Foundation
 
-/// A favourite lift (a "preference lift"). Milo puts at least one in every workout he makes, and
+/// A favourite lift (a "preference lift"). Milo puts one in most workouts he makes, and
 /// they come up three times as often as other exercises. It can carry what the user remembers
 /// doing last time, which sets their first suggestion before they've logged it in Milo.
 struct PreferenceLift: Codable, Hashable, Identifiable {

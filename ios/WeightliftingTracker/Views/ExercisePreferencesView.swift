@@ -1,10 +1,13 @@
 import SwiftUI
 
 /// Settings › Exercise preferences: the preference lifts (with what you remember of last time)
-/// and the exercises Milo should never give you. Swipe to remove; tap for the exercise's page.
+/// and the exercises Milo should never give you. Add to either with its + row; swipe to remove;
+/// tap for the exercise's page.
 struct ExercisePreferencesView: View {
     @AppStorage(ExercisePreferences.liftsKey) private var liftsText = ""
     @AppStorage(ExercisePreferences.neverKey) private var neverText = ""
+    /// Which list the picker is adding to, while it's open.
+    @State private var picking: PreferencePicker.Kind?
 
     private var lifts: [(lift: PreferenceLift, exercise: LibraryExercise)] {
         ExercisePreferences.lifts(from: liftsText).compactMap { lift in lift.exercise.map { (lift, $0) } }
@@ -19,9 +22,6 @@ struct ExercisePreferencesView: View {
         List {
             Group {
                 Section {
-                    if lifts.isEmpty {
-                        Text("None yet")
-                    }
                     ForEach(lifts, id: \.lift.id) { entry in
                         NavigationLink {
                             ExerciseDetailView(exercise: entry.exercise)
@@ -39,17 +39,15 @@ struct ExercisePreferencesView: View {
                             }
                         }
                     }
+                    addRow(lifts.isEmpty ? "Choose preference lifts" : "Add or remove", kind: .preferred)
                 } header: {
                     Label("Preference lifts", systemImage: "star")
                 } footer: {
-                    Text("Milo puts at least one of these in every workout he makes you, and they come up three times as often as other exercises. Star more in the Exercises tab. Swipe to remove one.")
+                    Text("Milo puts one of these in most workouts he makes you, and they come up three times as often as other exercises. Swipe to remove one.")
                         .appFont(.footnote)
                 }
 
                 Section {
-                    if never.isEmpty {
-                        Text("None")
-                    }
                     ForEach(never) { exercise in
                         NavigationLink {
                             ExerciseDetailView(exercise: exercise)
@@ -67,6 +65,7 @@ struct ExercisePreferencesView: View {
                             .tint(.black)
                         }
                     }
+                    addRow(never.isEmpty ? "Choose exercises to avoid" : "Add or remove", kind: .never)
                 } header: {
                     Label("Never give me", systemImage: "nosign")
                 } footer: {
@@ -78,6 +77,109 @@ struct ExercisePreferencesView: View {
         }
         .themedList()
         .navigationTitle("Exercise preferences")
+        .sheet(item: $picking) { kind in
+            PreferencePicker(kind: kind)
+        }
+    }
+
+    private func addRow(_ title: String, kind: PreferencePicker.Kind) -> some View {
+        Button {
+            picking = kind
+        } label: {
+            Label(title, systemImage: "plus.circle")
+        }
+        .tint(.white)
+    }
+}
+
+/// Picks exercises for the preference lifts or the never list: every exercise by muscle group,
+/// or search. Tap one to tick it on or off. An exercise can't be on both lists, so ticking one
+/// that's on the other list moves it (its row says so).
+struct PreferencePicker: View {
+    enum Kind: String, Identifiable {
+        case preferred, never
+        var id: String { rawValue }
+    }
+
+    let kind: Kind
+
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(ExercisePreferences.liftsKey) private var liftsText = ""
+    @AppStorage(ExercisePreferences.neverKey) private var neverText = ""
+    @State private var search = ""
+
+    private var preferredIDs: Set<String> { Set(ExercisePreferences.lifts(from: liftsText).map(\.exerciseID)) }
+    private var neverIDs: Set<String> { ExercisePreferences.never(from: neverText) }
+    private var hasQuery: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Group {
+                    if hasQuery {
+                        let results = ExerciseLibrary.search(search, in: ExerciseLibrary.all)
+                        if results.isEmpty {
+                            Text("No exercises match \u{201C}\(search)\u{201D}")
+                        }
+                        ForEach(results) { exercise in
+                            row(exercise, showsMuscle: true)
+                        }
+                    } else {
+                        ForEach(MuscleGroup.allCases) { group in
+                            Section(group.title) {
+                                ForEach(ExerciseLibrary.exercises(in: group)) { exercise in
+                                    row(exercise, showsMuscle: group == .legs)
+                                }
+                            }
+                        }
+                    }
+                }
+                .listRowBackground(Theme.panel)
+            }
+            .themedList()
+            .searchable(text: $search, prompt: "Search name, muscle or equipment")
+            .navigationTitle(kind == .preferred ? "Preference lifts" : "Never give me")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .sensoryFeedback(.selection, trigger: kind == .preferred ? liftsText : neverText)
+    }
+
+    private func row(_ exercise: LibraryExercise, showsMuscle: Bool) -> some View {
+        let isOn = kind == .preferred ? preferredIDs.contains(exercise.id) : neverIDs.contains(exercise.id)
+        let onOtherList = kind == .preferred ? neverIDs.contains(exercise.id) : preferredIDs.contains(exercise.id)
+        var detail = showsMuscle ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)" : exercise.equipmentSummary
+        if onOtherList { detail += kind == .preferred ? " · on your never list" : " · a preference lift" }
+        return Button {
+            withAnimation(.snappy) {
+                if kind == .preferred {
+                    ExercisePreferences.setPreferred(!isOn, exercise)
+                } else {
+                    ExercisePreferences.setNever(!isOn, exercise)
+                }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(exercise.name)
+                    Text(detail)
+                        .appFont(.caption)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: isOn ? (kind == .preferred ? "star.circle.fill" : "nosign") : "circle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(Theme.mainText)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
