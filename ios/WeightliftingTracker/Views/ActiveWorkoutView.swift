@@ -145,8 +145,9 @@ struct ActiveWorkoutView: View {
                             .shadow(color: .black.opacity(drag?.id == item.id ? 0.25 : 0), radius: 16, y: 8)
                             .offset(y: dragOffset(for: item))
                             .zIndex(drag?.id == item.id ? 1 : 0)
-                            .simultaneousGesture(reorderGesture(for: item),
-                                                 including: item.exerciseName == currentName ? .none : .all)
+                            .gesture(HoldAndDrag(isEnabled: item.exerciseName != currentName,
+                                                 onChanged: { dragged(item, by: $0) },
+                                                 onEnded: { if drag != nil { drop() } }))
                             .id(item.exerciseName)
                         }
                     }
@@ -659,22 +660,16 @@ struct ActiveWorkoutView: View {
         return drag.startMinY + drag.translation - frame.minY
     }
 
-    /// Hold a card for a moment to pick it up, then drag it.
-    private func reorderGesture(for item: PlanItem) -> some Gesture {
-        LongPressGesture(minimumDuration: 0.3)
-            .sequenced(before: DragGesture(minimumDistance: 0))
-            .onChanged { value in
-                guard case .second(true, let movement) = value else { return }
-                if drag == nil, let frame = cardFrames[item.id] {
-                    liveOrder = session.plan
-                    drag = (item.id, frame.minY, 0)
-                }
-                if let movement {
-                    drag?.translation = movement.translation.height
-                    makeRoom()
-                }
-            }
-            .onEnded { _ in drop() }
+    /// Hold a card for a moment to pick it up, then drag it (see HoldAndDrag: a quick swipe on a
+    /// card still scrolls the page).
+    private func dragged(_ item: PlanItem, by translation: CGFloat) {
+        if drag == nil, let frame = cardFrames[item.id] {
+            liveOrder = session.plan
+            drag = (item.id, frame.minY, 0)
+        }
+        guard drag?.id == item.id else { return }
+        drag?.translation = translation
+        makeRoom()
     }
 
     /// Slides the other cards up or down so there's a gap where the dragged card's middle is.
