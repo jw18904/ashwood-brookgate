@@ -57,10 +57,6 @@ struct MiloFigure: View {
     var highlight: ((Muscle) -> MuscleHighlight)? = nil
     /// Makes each muscle's region tappable (used to choose what to train).
     var onTap: ((Muscle) -> Void)? = nil
-    /// Colours whole muscles in any colour (e.g. by strength progress); nil leaves a muscle as it is.
-    var fill: ((Muscle) -> Color?)? = nil
-    /// Muscles to outline in white (e.g. the one selected).
-    var outline: ((Muscle) -> Bool)? = nil
 
     var body: some View {
         Canvas { context, size in
@@ -83,38 +79,6 @@ struct MiloFigure: View {
             let figure = side == .back ? Self.backPieces + Self.backFill : Self.pieces
             for piece in figure {
                 context.fill(shape(piece), with: .color(color))
-            }
-
-            // Muscles in their own colours: each colour's regions merged, coloured where they cover Milo.
-            if let fill {
-                var byColor: [Color: [Muscle]] = [:]
-                for muscle in Muscle.allCases {
-                    if let color = fill(muscle) { byColor[color, default: []].append(muscle) }
-                }
-                for (color, muscles) in byColor {
-                    let area = muscles.flatMap { MiloMuscleMap.regions(for: $0, side: side) }
-                        .reduce(Path()) { $0.union(shape($1)) }
-                    guard !area.isEmpty else { continue }
-                    context.drawLayer { layer in
-                        layer.clip(to: area)
-                        for piece in figure {
-                            layer.fill(shape(piece), with: .color(color))
-                        }
-                    }
-                }
-            }
-            if let outline {
-                let area = Muscle.allCases.filter { outline($0) }
-                    .flatMap { MiloMuscleMap.regions(for: $0, side: side) }
-                    .reduce(Path()) { $0.union(shape($1)) }
-                if !area.isEmpty {
-                    context.drawLayer { layer in
-                        layer.clip(to: area)
-                        for piece in figure {
-                            layer.stroke(shape(piece), with: .color(.white), lineWidth: 2.5)
-                        }
-                    }
-                }
             }
 
             // Muscles worked: each muscle's region, coloured only where it covers Milo's own shapes.
