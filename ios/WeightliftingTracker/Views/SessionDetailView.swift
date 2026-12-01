@@ -38,6 +38,11 @@ struct SessionDetailView: View {
 
     let session: WorkoutSession
     @State private var confirmingDelete = false
+    /// The ⋯ pop-up, then "Save as routine" (asking for a name) and its confirmation.
+    @State private var showingOptions = false
+    @State private var namingRoutine = false
+    @State private var routineName = ""
+    @State private var savedRoutineName: String?
 
     var body: some View {
         List {
@@ -93,15 +98,50 @@ struct SessionDetailView: View {
         .navigationTitle(session.name)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button("Delete workout", systemImage: "trash", role: .destructive) {
-                        withoutAnimation { confirmingDelete = true }
-                    }
+                Button {
+                    withoutAnimation { showingOptions = true }
                 } label: {
-                    Label("More", systemImage: "ellipsis")
+                    Label("Workout options", systemImage: "ellipsis")
                 }
                 .tint(.white)
             }
+        }
+        .fullScreenCover(isPresented: $showingOptions) {
+            MiloActionsPopup(title: "Workout options", actions: [
+                .init(title: "Save as routine", systemImage: "square.and.arrow.down", perform: {
+                    closeOptions {
+                        routineName = session.name
+                        withoutAnimation { namingRoutine = true }
+                    }
+                }),
+                .init(title: "Delete workout", systemImage: "trash", isDestructive: true, perform: {
+                    closeOptions { withoutAnimation { confirmingDelete = true } }
+                }),
+            ], onClose: { withoutAnimation { showingOptions = false } })
+            .presentationBackground(.ultraThinMaterial)
+        }
+        .fullScreenCover(isPresented: $namingRoutine) {
+            ConfirmPopup(
+                title: "Save as routine",
+                message: "Give it a name. It'll be in My routines on the Workout tab, ready to do again.",
+                field: (placeholder: "Routine name", text: $routineName),
+                confirmTitle: "Save",
+                confirmIsDestructive: false,
+                cancelTitle: "Cancel",
+                onConfirm: saveRoutine,
+                onResume: { withoutAnimation { namingRoutine = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
+        }
+        .fullScreenCover(isPresented: Binding(get: { savedRoutineName != nil },
+                                              set: { if !$0 { savedRoutineName = nil } })) {
+            ConfirmPopup(
+                title: "Saved",
+                message: "\u{201C}\(savedRoutineName ?? "")\u{201D} is in My routines on the Workout tab.",
+                cancelTitle: "OK",
+                onResume: { withoutAnimation { savedRoutineName = nil } }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
         .fullScreenCover(isPresented: $confirmingDelete) {
             ConfirmPopup(
@@ -117,6 +157,43 @@ struct SessionDetailView: View {
                 onResume: { withoutAnimation { confirmingDelete = false } }
             )
             .presentationBackground(.ultraThinMaterial)
+        }
+    }
+
+    /// Closes the ⋯ pop-up, then (once it's gone) opens whatever was chosen in it.
+    private func closeOptions(then next: @escaping () -> Void) {
+        withoutAnimation { showingOptions = false }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            next()
+        }
+    }
+
+    /// The exercises actually done, in order (supersets kept), each with the sets done and the
+    /// reps and top weight of its last set. The cool-down and cardio are left out: they're added
+    /// to every workout anyway.
+    private var routineItems: [PlanItem] {
+        session.plan.compactMap { planned -> PlanItem? in
+            let logs = session.sets(for: planned.exerciseName)
+            guard !logs.isEmpty, !StretchLibrary.isStretch(planned.exerciseName),
+                  !CardioLibrary.isCardio(planned.exerciseName) else { return nil }
+            var item = planned
+            item.sets = logs.count
+            item.reps = logs.max { $0.setNumber < $1.setNumber }?.reps ?? planned.reps
+            item.weightKg = logs.compactMap(\.weightKg).max()
+            return item
+        }
+        .normalizedSupersets()
+    }
+
+    private func saveRoutine() {
+        let name = routineName.trimmingCharacters(in: .whitespaces)
+        let finalName = name.isEmpty ? session.name : name
+        store.saveRoutine(name: finalName, items: routineItems)
+        withoutAnimation { namingRoutine = false }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            withoutAnimation { savedRoutineName = finalName }
         }
     }
 }

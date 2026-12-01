@@ -122,6 +122,21 @@ struct ActiveWorkoutView: View {
                                     SupersetBracket(part: part)
                                 }
                             }
+                            // The quick well done: a flash and glow round the card, and a little pop.
+                            // On the row, so it shows while the card folds up from the big one.
+                            .overlay {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                        .fill(.white.opacity(0.22))
+                                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                        .stroke(.white, lineWidth: 3)
+                                        .shadow(color: .white.opacity(0.9), radius: 10)
+                                }
+                                .padding(.leading, item.supersetID == nil ? 0 : 16)
+                                .opacity(cheering == item.exerciseName ? 1 : 0)
+                                .allowsHitTesting(false)
+                            }
+                            .scaleEffect(cheering == item.exerciseName ? 1.05 : 1)
                             // Hold a finished or upcoming card to pick it up, then drag it up or down.
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.listSpace)) } action: {
                                 cardFrames[item.id] = $0
@@ -399,14 +414,6 @@ struct ActiveWorkoutView: View {
         }
         }
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
-        // The quick well done: a glow and a little pop.
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(.white, lineWidth: 3)
-                .shadow(color: .white.opacity(0.8), radius: 8)
-                .opacity(cheering == item.exerciseName ? 1 : 0)
-        )
-        .scaleEffect(cheering == item.exerciseName ? 1.04 : 1)
     }
 
     /// An exercise still to come: smaller and faded. Tap to do it now instead.
@@ -570,7 +577,7 @@ struct ActiveWorkoutView: View {
         finishedNames = done
         guard let name = newlyDone.first(where: { heldOrImproved($0) }) else { return }
         Task {
-            try? await Task.sleep(for: .milliseconds(350))   // once the card has folded up
+            try? await Task.sleep(for: .milliseconds(80))
             withAnimation(.easeOut(duration: 0.12)) { cheering = name }
             try? await Task.sleep(for: .milliseconds(130))
             withAnimation(.easeIn(duration: 0.13)) { cheering = nil }
