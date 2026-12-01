@@ -114,10 +114,12 @@ struct ActiveWorkoutView: View {
                                         .transition(.opacity)
                                 }
                             }
-                            .padding(.leading, item.supersetID == nil ? 0 : 14)
+                            .padding(.leading, item.supersetID == nil ? 0 : 16)
                             .overlay(alignment: .leading) {
-                                if item.supersetID != nil {
-                                    Capsule().fill(.white.opacity(0.8)).frame(width: 4)
+                                // One white bracket down the side of the superset's cards.
+                                if let index = shownPlan.firstIndex(where: { $0.id == item.id }),
+                                   let part = shownPlan.bracketPart(at: index) {
+                                    SupersetBracket(part: part)
                                 }
                             }
                             // Hold a finished or upcoming card to pick it up, then drag it up or down.

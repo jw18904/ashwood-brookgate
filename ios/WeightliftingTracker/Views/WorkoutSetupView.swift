@@ -48,7 +48,6 @@ struct WorkoutSetupView: View {
             Section {
                 ForEach($items) { $item in
                     let index = items.firstIndex { $0.id == item.id } ?? 0
-                    VStack(spacing: 10) {
                     SetupExerciseCard(
                         number: index + 1,
                         tag: supersetTag(at: index),
@@ -59,12 +58,12 @@ struct WorkoutSetupView: View {
                         lastTime: store.lastTimeText(for: item.exerciseName),
                         advice: advice[item.exerciseName]
                     )
-                    if index + 1 < items.count {
-                        let linked = items.isLinkedToNext(index)
-                        SupersetLinkChip(linked: linked, enabled: linked || items.canLink(after: index)) {
-                            withAnimation(.snappy) { items = items.togglingLink(after: index) }
+                    // Supersets get a white bracket down the side (set them up in Reorder & supersets).
+                    .padding(.leading, items.bracketPart(at: index) == nil ? 0 : 16)
+                    .overlay(alignment: .leading) {
+                        if let part = items.bracketPart(at: index) {
+                            SupersetBracket(part: part)
                         }
-                    }
                     }
                     .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
                     .listRowBackground(Color.clear)

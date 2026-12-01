@@ -8,6 +8,12 @@ protocol SupersetLinkable {
 
 extension PlanItem: SupersetLinkable {}
 
+/// Which piece of a superset's white bracket an exercise's card gets: the first card's piece has
+/// the top tick, the last card's the bottom tick, and any between are just the line.
+enum SupersetBracketPart {
+    case top, middle, bottom
+}
+
 extension Array where Element: SupersetLinkable {
     static var maxSupersetSize: Int { 4 }
 
@@ -65,6 +71,39 @@ extension Array where Element: SupersetLinkable {
             }
             i = j + 1
         }
+        return result
+    }
+
+    /// The bracket piece for the item at `index` (nil if it isn't in a superset).
+    func bracketPart(at index: Int) -> SupersetBracketPart? {
+        guard self[index].supersetID != nil else { return nil }
+        let run = supersetRun(containing: index)
+        guard run.count > 1 else { return nil }
+        if index == run.lowerBound { return .top }
+        return index == run.upperBound ? .bottom : .middle
+    }
+
+    /// Makes the items at `indices` (2–4 of them) one superset, moved together to where the first
+    /// of them was, in their current order. They leave any superset they were in.
+    func groupedIntoSuperset(_ indices: Set<Int>) -> [Element] {
+        guard (2...Self.maxSupersetSize).contains(indices.count), let first = indices.min() else { return self }
+        let id = UUID()
+        var picked = indices.sorted().map { self[$0] }
+        for k in picked.indices { picked[k].supersetID = id }
+        var rest: [Element] = []
+        var insertAt = 0
+        for (i, item) in enumerated() where !indices.contains(i) {
+            if i < first { insertAt += 1 }
+            rest.append(item)
+        }
+        rest.insert(contentsOf: picked, at: insertAt)
+        return rest.normalizedSupersets()
+    }
+
+    /// Undoes the superset the item at `index` is in (they stay where they are).
+    func splittingSuperset(containing index: Int) -> [Element] {
+        var result = self
+        for k in supersetRun(containing: index) { result[k].supersetID = nil }
         return result
     }
 
