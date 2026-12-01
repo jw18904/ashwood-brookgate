@@ -7,6 +7,8 @@ import SwiftUI
 struct OnboardingView: View {
     let onFinish: () -> Void
 
+    @EnvironmentObject private var store: WorkoutLogStore
+
     @AppStorage(UserProfile.firstNameKey) private var firstName = ""
     @AppStorage(UserProfile.daysPerWeekKey) private var daysPerWeek = 3
     @AppStorage(UserProfile.trainingDaysKey) private var trainingDaysText = ""
@@ -311,7 +313,7 @@ struct OnboardingView: View {
             .scrollClipDisabled()
 
             VStack(spacing: 8) {
-                ForEach(ExerciseLibrary.exercises(in: pickGroup)) { exercise in
+                ForEach(ExerciseLibrary.ranked(ExerciseLibrary.exercises(in: pickGroup), store: store)) { exercise in
                     let isOn = picks.contains { $0.id == exercise.id }
                     Button {
                         withAnimation(.snappy) { togglePick(exercise) }
@@ -732,4 +734,5 @@ private struct LastTimeSummary: View {
 
 #Preview {
     OnboardingView {}
+        .environmentObject(WorkoutLogStore())
 }

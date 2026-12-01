@@ -131,10 +131,12 @@ private struct ExerciseChoiceList: View {
     @Binding var selectedIDs: [String]
     @Binding var detail: LibraryExercise?
 
+    @EnvironmentObject private var store: WorkoutLogStore
     @State private var search = ""
 
     var body: some View {
-        let matches = ExerciseLibrary.search(search, in: ExerciseLibrary.exercises(in: group))
+        let ranked = ExerciseLibrary.ranked(ExerciseLibrary.exercises(in: group), store: store)
+        let matches = search.trimmingCharacters(in: .whitespaces).isEmpty ? ranked : ExerciseLibrary.search(search, in: ranked)
         List {
             Group {
                 Section {

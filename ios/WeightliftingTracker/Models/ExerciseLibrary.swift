@@ -146,6 +146,25 @@ enum ExerciseLibrary {
         all.filter { $0.muscleGroup == group }
     }
 
+    /// Exercises in the order to browse them: preference lifts first, then the ones done most
+    /// (total reps logged; for timed exercises each set counts as one), then A to Z. With no
+    /// preference lifts or history, that's simply A to Z.
+    @MainActor
+    static func ranked(_ exercises: [LibraryExercise], store: WorkoutLogStore) -> [LibraryExercise] {
+        let preferred = Set(ExercisePreferences.lifts.map(\.exerciseID))
+        var done: [String: Int] = [:]
+        for log in store.logs {
+            done[log.exerciseName, default: 0] += log.isTimed ? 1 : log.reps
+        }
+        return exercises.sorted { a, b in
+            let aPreferred = preferred.contains(a.id), bPreferred = preferred.contains(b.id)
+            if aPreferred != bPreferred { return aPreferred }
+            let aDone = done[a.name] ?? 0, bDone = done[b.name] ?? 0
+            if aDone != bDone { return aDone > bDone }
+            return a.name.localizedStandardCompare(b.name) == .orderedAscending
+        }
+    }
+
     private static func load() -> [LibraryExercise] {
         guard let url = Bundle.main.url(forResource: "exercises", withExtension: "json"),
               let data = try? Data(contentsOf: url),

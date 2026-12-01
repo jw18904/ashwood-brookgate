@@ -87,8 +87,12 @@ struct ExerciseLibraryView: View {
 struct MuscleExercisesView: View {
     let group: MuscleGroup
 
+    @EnvironmentObject private var store: WorkoutLogStore
+    /// Read so the order updates when a preference lift is starred or unstarred.
+    @AppStorage(ExercisePreferences.liftsKey) private var liftsText = ""
+
     var body: some View {
-        List(ExerciseLibrary.exercises(in: group)) { exercise in
+        List(ExerciseLibrary.ranked(ExerciseLibrary.exercises(in: group), store: store)) { exercise in
             NavigationLink(value: exercise) {
                 LibraryExerciseRow(exercise: exercise, showsMuscle: group == .legs)
             }
