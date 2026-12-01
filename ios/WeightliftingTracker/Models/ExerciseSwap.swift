@@ -70,6 +70,7 @@ enum ExerciseSwap {
         let candidates = ExerciseLibrary.exercises(in: original.muscleGroup).filter {
             $0.primaryMuscle == original.primaryMuscle && !skip.contains($0.name)
                 && $0.isTimed == original.isTimed && busy.isDisjoint(with: $0.equipment)
+                && !ExercisePreferences.isNever($0)
         }
         return candidates.enumerated()
             .sorted { (score($0.element), -$0.offset) > (score($1.element), -$1.offset) }

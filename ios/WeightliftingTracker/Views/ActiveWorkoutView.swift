@@ -16,6 +16,9 @@ struct ActiveWorkoutView: View {
     @State private var showingPicker = false
     @State private var showingOrder = false
     @State private var confirmingDiscard = false
+    /// The "Never give me this?" pop-up, and which exercise it's about.
+    @State private var askingNever = false
+    @State private var neverName = ""
     /// Folded-away Cardio and Cool-down sections (remembered between workouts).
     @AppStorage("workoutCardioCollapsed") private var cardioCollapsed = false
     @AppStorage("workoutCooldownCollapsed") private var cooldownCollapsed = false
@@ -95,6 +98,7 @@ struct ActiveWorkoutView: View {
                                                         superset: supersetPosition(for: item),
                                                         restsAfter: { CardioLibrary.isCardio(item.exerciseName) ? false
                                                                       : roundComplete(item: item, setNumber: $0) },
+                                                        onNever: canNever(item.exerciseName) ? { askNever(item.exerciseName) } : nil,
                                                         onDoneEditing: { chosenName = nil })
                                         .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
                                                                 removal: .opacity))
@@ -274,6 +278,17 @@ struct ActiveWorkoutView: View {
             )
             .presentationBackground(.ultraThinMaterial)
         }
+        .fullScreenCover(isPresented: $askingNever) {
+            ConfirmPopup(
+                title: "Never give me this?",
+                message: neverMessage,
+                confirmTitle: "Never again",
+                cancelTitle: "Keep it",
+                onConfirm: confirmNever,
+                onResume: { withoutAnimation { askingNever = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
+        }
         .fullScreenCover(isPresented: $showingComplete) {
             WorkoutCompleteView(session: session) {
                 showingComplete = false
@@ -333,6 +348,7 @@ struct ActiveWorkoutView: View {
             && !logs.contains { $0.feel != nil }
             && feelPrompt != item.exerciseName   // the pop-up is already asking
         return VStack(spacing: 0) {
+        HStack(spacing: 0) {
         Button {
             guard drag == nil, Date.now.timeIntervalSince(lastDrop) > 0.4 else { return }
             chosenName = item.exerciseName
@@ -355,12 +371,15 @@ struct ActiveWorkoutView: View {
                     PRBadge()
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.leading, 16)
+            .padding(.trailing, canNever(item.exerciseName) ? 4 : 16)
             .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(item.exerciseName), done. Edit sets")
+        neverButton(item, color: .black)
+        }
         if needsFeel {
             FeelPicker { value in
                 withAnimation(.snappy) { store.setFeel(value, in: session, exerciseName: item.exerciseName) }
@@ -376,31 +395,90 @@ struct ActiveWorkoutView: View {
     /// An exercise still to come: smaller and faded. Tap to do it now instead.
     private func upcomingCard(_ item: PlanItem) -> some View {
         let done = session.sets(for: item.exerciseName).count
-        return Button {
-            guard drag == nil, Date.now.timeIntervalSince(lastDrop) > 0.4 else { return }
-            chosenName = item.exerciseName
-        } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(item.exerciseName)
-                        .font(.custom(AppFont.main, size: 18, relativeTo: .headline))
-                        .foregroundStyle(Theme.mainText)
-                    Text("\(item.sets) × \(item.setSummary)")
-                        .appFont(.caption)
+        return HStack(spacing: 0) {
+            Button {
+                guard drag == nil, Date.now.timeIntervalSince(lastDrop) > 0.4 else { return }
+                chosenName = item.exerciseName
+            } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(item.exerciseName)
+                            .font(.custom(AppFont.main, size: 18, relativeTo: .headline))
+                            .foregroundStyle(Theme.mainText)
+                        Text("\(item.sets) × \(item.setSummary)")
+                            .appFont(.caption)
+                    }
+                    Spacer()
+                    Text("\(done)/\(rowCount(for: item))")
+                        .appFont(.subheadline)
                 }
-                Spacer()
-                Text("\(done)/\(rowCount(for: item))")
-                    .appFont(.subheadline)
+                .padding(.leading, 16)
+                .padding(.trailing, canNever(item.exerciseName) ? 4 : 16)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(item.exerciseName), up next. Do it now")
+            neverButton(item, color: Theme.mainText)
         }
-        .buttonStyle(.plain)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
         .opacity(0.6)
         .scaleEffect(0.96)
-        .accessibilityLabel("\(item.exerciseName), up next. Do it now")
+    }
+
+    // MARK: - Never give me this
+
+    /// Whether a card gets the ⊘ button: library exercises not already on the never list.
+    private func canNever(_ name: String) -> Bool {
+        guard ExercisePreferences.applies(to: name), let exercise = ExerciseLibrary.exercise(named: name) else { return false }
+        return !ExercisePreferences.isNever(exercise)
+    }
+
+    /// The ⊘ button on a finished or upcoming card.
+    @ViewBuilder
+    private func neverButton(_ item: PlanItem, color: Color) -> some View {
+        if canNever(item.exerciseName) {
+            Button {
+                guard drag == nil, Date.now.timeIntervalSince(lastDrop) > 0.4 else { return }
+                askNever(item.exerciseName)
+            } label: {
+                Image(systemName: "nosign")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(color.opacity(0.7))
+                    .frame(width: 40, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 4)
+            .accessibilityLabel("Never give me \(item.exerciseName)")
+        }
+    }
+
+    private func askNever(_ name: String) {
+        neverName = name
+        withoutAnimation { askingNever = true }
+    }
+
+    /// Sets logged today are kept; an exercise with none comes out of the workout.
+    private var neverMessage: String {
+        let logged = !session.sets(for: neverName).isEmpty
+        return "\(neverName) won't come up in Milo's workouts again"
+            + (logged ? ". Your sets today are kept." : ", and it'll come out of this one.")
+            + " You can undo this in the Exercises tab."
+    }
+
+    private func confirmNever() {
+        withoutAnimation { askingNever = false }
+        guard let exercise = ExerciseLibrary.exercise(named: neverName) else { return }
+        ExercisePreferences.setNever(true, exercise)
+        if session.sets(for: neverName).isEmpty {
+            let name = neverName
+            if chosenName == name { chosenName = nil }
+            withAnimation(Self.focusSpring) {
+                store.setPlan(session.plan.filter { $0.exerciseName != name }, for: session)
+            }
+            offerFinishIfAllDone()
+        }
     }
 
     // MARK: - Sets

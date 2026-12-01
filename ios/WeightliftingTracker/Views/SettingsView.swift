@@ -200,6 +200,17 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        ExercisePreferencesView()
+                    } label: {
+                        Label("Exercise preferences", systemImage: "star")
+                    }
+                } footer: {
+                    Text("Your preference lifts, and the exercises Milo should never give you.")
+                        .appFont(.footnote)
+                }
+
+                Section {
                     Picker("Rest between sets", selection: $restTimer.choice) {
                         ForEach(RestTimer.choiceOptions, id: \.self) { seconds in
                             Text(RestTimer.label(for: seconds)).tag(seconds)

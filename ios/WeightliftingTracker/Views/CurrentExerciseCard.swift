@@ -15,6 +15,8 @@ struct CurrentExerciseCard: View {
     var superset: SupersetPosition? = nil
     /// Whether to start resting after logging a set (false mid-way round a superset).
     var restsAfter: (Int) -> Bool = { _ in true }
+    /// Shows the ⊘ button to tell Milo never to give you this exercise.
+    var onNever: (() -> Void)? = nil
     let onDoneEditing: () -> Void
 
     /// The set tapped; nil means the next set still to do.
@@ -122,6 +124,17 @@ struct CurrentExerciseCard: View {
                 .foregroundStyle(Theme.mainText)
                 .contentTransition(.numericText(value: Double(setNumber)))
             Spacer()
+            if let onNever {
+                Button(action: onNever) {
+                    Image(systemName: "nosign")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(.white.opacity(0.2)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Never give me \(item.exerciseName)")
+            }
             NavigationLink(value: HomeRoute.progress(item.exerciseName)) {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .font(.system(size: 15, weight: .bold))

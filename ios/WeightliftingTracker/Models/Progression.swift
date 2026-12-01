@@ -167,6 +167,8 @@ enum Progression {
         } else if let last = history.first, !last.isEmpty {
             suggestion = progress(exercise, scheme: scheme, last: last, before: history.dropFirst().first,
                                   sets: sets, unit: unit, store: store)
+        } else if let memory = ExercisePreferences.remembered(name) {
+            suggestion = fromMemory(exercise, memory: memory, scheme: scheme, sets: sets, unit: unit)
         } else {
             suggestion = firstTime(exercise, scheme: scheme, sets: sets, unit: unit, store: store)
         }
@@ -247,6 +249,10 @@ enum Progression {
                               store: WorkoutLogStore) -> Suggestion {
         let base = exercise.durationSeconds ?? 30
         guard let last = history.first, !last.isEmpty else {
+            if let memory = ExercisePreferences.remembered(exercise.name), let seconds = memory.reps {
+                return Suggestion(sets: sets, reps: seconds, weightKg: memory.weightKg, trend: .hold,
+                                  reason: "You told Milo you last held \(seconds) seconds. Same again to start.")
+            }
             return Suggestion(sets: sets, reps: base, weightKg: nil, trend: .new,
                               reason: "First time: hold for \(base) seconds a set.")
         }
@@ -260,6 +266,36 @@ enum Progression {
         }
         return Suggestion(sets: sets, reps: max(base, shortest), weightKg: weight, trend: .hold,
                           reason: "Last time \(last.setsSummary). Same again.")
+    }
+
+    /// Not logged in Milo yet, but it's a preference lift and the user said what they last did
+    /// (e.g. 3 × 10 at 18kg): progress from that as if it had been logged.
+    private static func fromMemory(_ exercise: LibraryExercise, memory: PreferenceLift, scheme: RepScheme,
+                                   sets: Int, unit: WeightUnit) -> Suggestion {
+        let reps = memory.reps ?? scheme.low
+        let lastText = memory.rememberedText ?? "\(reps) reps"
+        let increment = exercise.weightIncrement(in: unit)
+        guard let weight = memory.weightKg, weight > 0 else {
+            let target = min(reps + 1, 50)
+            return Suggestion(sets: sets, reps: target, weightKg: nil, trend: .repsUp,
+                              reason: "You told Milo you last did \(lastText). Aim for \(target) reps.")
+        }
+        if reps >= scheme.high {
+            let gridSteps = (unit.fromKg(weight) / increment + 0.001).rounded(.down)
+            let next = unit.toKg((gridSteps + 1) * increment)
+            return Suggestion(sets: sets, reps: scheme.low, weightKg: next, trend: .weightUp,
+                              reason: "You told Milo you last did \(lastText). Up to \(SetFormat.kg(next)); aim for \(scheme.low)+ reps.")
+        }
+        if reps < scheme.low {
+            // Pick the weight that fits the goal's range, with about 2 reps to spare.
+            let e1rm = SetFormat.estimatedOneRepMax(reps: reps, weightKg: weight)
+            let next = min(weight, round(e1rm / (1 + Double(scheme.low + 2) / 30), to: increment, unit: unit))
+            return Suggestion(sets: sets, reps: scheme.low, weightKg: next, trend: next < weight ? .weightDown : .hold,
+                              reason: "You told Milo you last did \(lastText). \(SetFormat.kg(next)) should let you reach \(scheme.rangeText) reps.")
+        }
+        let target = min(scheme.high, reps + 1)
+        return Suggestion(sets: sets, reps: target, weightKg: weight, trend: .repsUp,
+                          reason: "You told Milo you last did \(lastText). Same weight; aim for \(target) reps.")
     }
 
     /// No history: estimate from a similar lift the user has done, otherwise ask them to pick a weight.

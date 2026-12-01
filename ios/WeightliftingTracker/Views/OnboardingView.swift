@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The newbie flow, shown once on first launch: name, how often and on which days they
-/// train, their goal, and whether to add a cool-down (five stretches picked for them).
+/// train, their goal, their favourite lifts (and what they last did on them), cardio, and
+/// whether to add a cool-down (five stretches picked for them).
 /// Big Instrument Serif questions on the orange background.
 struct OnboardingView: View {
     let onFinish: () -> Void
@@ -15,7 +16,7 @@ struct OnboardingView: View {
     @AppStorage(UserProfile.cooldownKey) private var cooldownIDs = ""
 
     private enum Step: Int, CaseIterable {
-        case hello, name, frequency, days, goal, cardio, cooldown, done
+        case hello, name, frequency, days, goal, favourites, lastTimes, cardio, cooldown, done
     }
 
     @State private var step = Step.hello
@@ -29,6 +30,10 @@ struct OnboardingView: View {
     @AppStorage(UserProfile.cardioMinutesKey) private var cardioMinutes = CardioLibrary.defaultMinutes
     @AppStorage(UserProfile.cardioPlacementKey) private var cardioPlacement = CardioPlacement.after.rawValue
     @State private var cooldown: [LibraryExercise] = StretchLibrary.randomCooldown()
+    /// Preference lifts picked so far (starting from any saved ones), in the order picked.
+    @State private var picks: [LiftDraft] = ExercisePreferences.lifts.compactMap { LiftDraft($0) }
+    /// The muscle group whose exercises are listed on the favourites step.
+    @State private var pickGroup = MuscleGroup.allCases[0]
     @FocusState private var nameFocused: Bool
 
     private var name: String { firstName.trimmingCharacters(in: .whitespaces) }
@@ -100,6 +105,8 @@ struct OnboardingView: View {
         case .frequency: frequencyStep
         case .days: daysStep
         case .goal: goalStep
+        case .favourites: favouritesStep
+        case .lastTimes: lastTimesStep
         case .cardio: cardioStep
         case .cooldown: cooldownStep
         case .done: doneStep
@@ -231,6 +238,107 @@ struct OnboardingView: View {
             .tint(.black)
             .padding(18)
             .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.45)))
+        }
+    }
+
+    private var favouritesStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            question("Which lifts do you love?",
+                     detail: "Pick your favourites for each muscle group. Milo puts at least one in every workout he makes you, and they come up more often.")
+
+            if !picks.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Your preference lifts")
+                        .font(.custom(AppFont.small, size: 24, relativeTo: .title3))
+                        .foregroundStyle(.black)
+                    FlowLayout(spacing: 8) {
+                        ForEach(picks) { pick in
+                            Button {
+                                withAnimation(.snappy) { togglePick(pick.exercise) }
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Text(pick.exercise.name)
+                                        .font(.custom(AppFont.main, size: 15, relativeTo: .subheadline))
+                                    Image(systemName: "xmark")
+                                        .font(.system(size: 10, weight: .heavy))
+                                }
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 9)
+                                .background(Capsule().fill(.black))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Remove \(pick.exercise.name)")
+                        }
+                    }
+                }
+                .transition(.opacity)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(MuscleGroup.allCases) { group in
+                        let isOn = group == pickGroup
+                        let count = picks.filter { $0.exercise.muscleGroup == group }.count
+                        Button {
+                            withAnimation(.snappy) { pickGroup = group }
+                        } label: {
+                            Text(count > 0 ? "\(group.title) · \(count)" : group.title)
+                                .font(.custom(AppFont.main, size: 16, relativeTo: .subheadline))
+                                .foregroundStyle(isOn ? .white : .black)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .background(Capsule().fill(isOn ? Color.black : Color.white.opacity(0.45)))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
+                    }
+                }
+            }
+            .scrollClipDisabled()
+
+            VStack(spacing: 8) {
+                ForEach(ExerciseLibrary.exercises(in: pickGroup)) { exercise in
+                    let isOn = picks.contains { $0.id == exercise.id }
+                    Button {
+                        withAnimation(.snappy) { togglePick(exercise) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(exercise.name)
+                                    .font(.custom(AppFont.main, size: 17, relativeTo: .headline))
+                                Text(exercise.equipmentSummary)
+                                    .font(.custom(AppFont.small, size: 17, relativeTo: .subheadline))
+                                    .opacity(0.75)
+                            }
+                            Spacer()
+                            Image(systemName: isOn ? "checkmark.circle.fill" : "plus.circle")
+                                .font(.system(size: 22))
+                        }
+                        .foregroundStyle(isOn ? .white : .black)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(isOn ? Color.black : Color.white.opacity(0.45)))
+                        .contentShape(RoundedRectangle(cornerRadius: 22))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+            .id(pickGroup)
+        }
+    }
+
+    private var lastTimesStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            question("What did you last do?",
+                     detail: "Roughly is fine, like 3 sets of 10 at 18kg. Milo starts your weights from here. Can't remember one? Leave its switch off.")
+            VStack(spacing: 12) {
+                ForEach($picks) { $pick in
+                    LastTimeCard(pick: $pick)
+                }
+            }
         }
     }
 
@@ -412,6 +520,7 @@ struct OnboardingView: View {
     private var buttonTitle: String {
         switch step {
         case .hello: return "Let's go"
+        case .favourites where picks.isEmpty: return "Skip for now"
         case .done: return "Start training"
         default: return "Next"
         }
@@ -428,10 +537,25 @@ struct OnboardingView: View {
         }
     }
 
+    /// "What did you last do?" only comes up once some lifts are picked.
+    private func isSkipped(_ candidate: Step) -> Bool {
+        candidate == .lastTimes && picks.isEmpty
+    }
+
+    private func togglePick(_ exercise: LibraryExercise) {
+        if let index = picks.firstIndex(where: { $0.id == exercise.id }) {
+            picks.remove(at: index)
+        } else {
+            picks.append(LiftDraft(exercise))
+        }
+    }
+
     private func next() {
         guard canContinue else { return }
         nameFocused = false
-        guard let following = Step(rawValue: step.rawValue + 1) else {
+        var candidate = Step(rawValue: step.rawValue + 1)
+        while let skipped = candidate, isSkipped(skipped) { candidate = Step(rawValue: skipped.rawValue + 1) }
+        guard let following = candidate else {
             finish()
             return
         }
@@ -440,7 +564,9 @@ struct OnboardingView: View {
     }
 
     private func back() {
-        guard let previous = Step(rawValue: step.rawValue - 1) else { return }
+        var candidate = Step(rawValue: step.rawValue - 1)
+        while let skipped = candidate, isSkipped(skipped) { candidate = Step(rawValue: skipped.rawValue - 1) }
+        guard let previous = candidate else { return }
         nameFocused = false
         movingBack = true
         withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { step = previous }
@@ -453,7 +579,82 @@ struct OnboardingView: View {
         cooldownEnabled = wantsCooldown == true
         cardioEnabled = wantsCardio == true
         cooldownIDs = cooldown.map(\.id).joined(separator: ",")
+        for pick in picks { ExercisePreferences.setNever(false, pick.exercise) }
+        ExercisePreferences.saveLifts(picks.map(\.lift))
         onFinish()
+    }
+}
+
+/// A preference lift being picked in the welcome flow, with what the user remembers of last time.
+private struct LiftDraft: Identifiable {
+    let exercise: LibraryExercise
+    var remembers = false
+    var sets = 3
+    var reps: Int
+    var weightText = ""
+
+    var id: String { exercise.id }
+
+    init(_ exercise: LibraryExercise) {
+        self.exercise = exercise
+        reps = exercise.durationSeconds ?? 10
+    }
+
+    /// From a saved preference lift (e.g. when the welcome screens are shown again).
+    init?(_ lift: PreferenceLift) {
+        guard let exercise = lift.exercise else { return nil }
+        self.init(exercise)
+        if let sets = lift.sets, let reps = lift.reps {
+            remembers = true
+            self.sets = sets
+            self.reps = reps
+            weightText = SetFormat.editable(lift.weightKg)
+        }
+    }
+
+    var lift: PreferenceLift {
+        remembers ? PreferenceLift(exerciseID: exercise.id, sets: sets, reps: reps, weightKg: SetFormat.parseKg(weightText))
+            : PreferenceLift(exerciseID: exercise.id)
+    }
+}
+
+/// One preference lift on "What did you last do?": a switch, then sets, reps and weight.
+private struct LastTimeCard: View {
+    @Binding var pick: LiftDraft
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Toggle(isOn: $pick.remembers.animation(.snappy)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(pick.exercise.name)
+                        .font(.custom(AppFont.main, size: 19, relativeTo: .headline))
+                        .foregroundStyle(Theme.mainText)
+                    Text(pick.remembers ? "Last time I did:" : "I remember what I did")
+                        .font(.custom(AppFont.small, size: 18, relativeTo: .body))
+                        .foregroundStyle(.black)
+                }
+            }
+            .tint(.black)
+
+            if pick.remembers {
+                HStack(spacing: 10) {
+                    SetupTile(label: "Sets") {
+                        NumberStepper(value: $pick.sets, range: 1...10, step: 1)
+                    }
+                    SetupTile(label: pick.exercise.isTimed ? "Seconds" : "Reps") {
+                        NumberStepper(value: $pick.reps, range: pick.exercise.isTimed ? 5...600 : 1...50,
+                                      step: pick.exercise.isTimed ? 5 : 1)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                SetupTile(label: "Weight") {
+                    WeightStepper(text: $pick.weightText)
+                }
+                .transition(.opacity)
+            }
+        }
+        .padding(18)
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Theme.panel))
     }
 }
 

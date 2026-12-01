@@ -53,6 +53,7 @@ struct ExerciseLibraryView: View {
                         NavigationLink(value: exercise) {
                             LibraryExerciseRow(exercise: exercise, showsMuscle: true)
                         }
+                        .modifier(PreferenceSwipes(exercise: exercise))
                     }
                 }
                             }
@@ -91,6 +92,7 @@ struct MuscleExercisesView: View {
             NavigationLink(value: exercise) {
                 LibraryExerciseRow(exercise: exercise, showsMuscle: group == .legs)
             }
+            .modifier(PreferenceSwipes(exercise: exercise))
             .listRowBackground(Theme.panel)
         }
         .themedList()
@@ -102,14 +104,28 @@ struct LibraryExerciseRow: View {
     let exercise: LibraryExercise
     let showsMuscle: Bool
 
+    @AppStorage(ExercisePreferences.liftsKey) private var liftsText = ""
+    @AppStorage(ExercisePreferences.neverKey) private var neverText = ""
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(exercise.name)
-            Text(showsMuscle
-                 ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
-                 : exercise.equipmentSummary)
-                .appFont(.caption)
-                .foregroundStyle(.secondary)
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(exercise.name)
+                Text(showsMuscle
+                     ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
+                     : exercise.equipmentSummary)
+                    .appFont(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            // A star for a preference lift, ⊘ for one Milo should never give you.
+            if ExercisePreferences.never(from: neverText).contains(exercise.id) {
+                Image(systemName: "nosign")
+                    .accessibilityLabel("Never give me this")
+            } else if ExercisePreferences.lifts(from: liftsText).contains(where: { $0.exerciseID == exercise.id }) {
+                Image(systemName: "star.fill")
+                    .accessibilityLabel("Preference lift")
+            }
         }
     }
 }
@@ -120,6 +136,20 @@ struct ExerciseDetailView: View {
     let exercise: LibraryExercise
     /// Progress chart and records first (the default everywhere); false puts the muscle map first.
     var chartFirst = true
+
+    @AppStorage(ExercisePreferences.liftsKey) private var liftsText = ""
+    @AppStorage(ExercisePreferences.neverKey) private var neverText = ""
+
+    private var isPreferred: Bool {
+        ExercisePreferences.lifts(from: liftsText).contains { $0.exerciseID == exercise.id }
+    }
+    private var isNever: Bool { ExercisePreferences.never(from: neverText).contains(exercise.id) }
+
+    private var preferencesFooter: String {
+        if isPreferred { return "Comes up three times as often, and every workout Milo makes you has at least one preference lift." }
+        if isNever { return "Milo won't put this in the workouts he makes you. You can still add it yourself." }
+        return "Star it to get it more often, or tell Milo to leave it out."
+    }
 
     private func highlight(_ muscle: Muscle) -> MuscleHighlight {
         if muscle == exercise.primaryMuscle { return .primary }
@@ -155,6 +185,27 @@ struct ExerciseDetailView: View {
             .listRowBackground(Color.clear)
 
             Group {
+                if ExercisePreferences.applies(to: exercise.name) {
+                    Section {
+                        Toggle(isOn: Binding(get: { isPreferred }, set: { on in
+                            withAnimation { ExercisePreferences.setPreferred(on, exercise) }
+                        })) {
+                            Label("Preference lift", systemImage: "star")
+                        }
+                        .tint(.black)
+                        Toggle(isOn: Binding(get: { isNever }, set: { on in
+                            withAnimation { ExercisePreferences.setNever(on, exercise) }
+                        })) {
+                            Label("Never give me this", systemImage: "nosign")
+                        }
+                        .tint(.black)
+                    } header: {
+                        Text("Your preferences")
+                    } footer: {
+                        Text(preferencesFooter)
+                            .appFont(.footnote)
+                    }
+                }
                 Section("Muscles worked") {
                     muscleRow(color: MiloMuscleMap.primaryColor, title: "Primary", value: exercise.primaryMuscle.title)
                     muscleRow(color: MiloMuscleMap.secondaryColor, title: "Secondary", value: secondaryText)

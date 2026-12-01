@@ -116,10 +116,26 @@ enum WorkoutGenerator {
         max(1, minutes / (minutesPerSet * setsPerExercise))
     }
 
-    /// Exercises in a group that can be done with the chosen equipment (bodyweight ones always can).
+    /// Exercises in a group that can be done with the chosen equipment (bodyweight ones always can),
+    /// leaving out any the user never wants.
     static func available(in group: MuscleGroup, kits: Set<EquipmentKit>) -> [LibraryExercise] {
         let covered = kits.reduce(into: Set<Equipment>()) { $0.formUnion($1.covers) }
-        return ExerciseLibrary.exercises(in: group).filter { Set($0.equipment).isSubset(of: covered) }
+        let never = ExercisePreferences.neverIDs
+        return ExerciseLibrary.exercises(in: group).filter {
+            Set($0.equipment).isSubset(of: covered) && !never.contains($0.id)
+        }
+    }
+
+    /// A random order in which preference lifts are three times as likely as other exercises to
+    /// come early (and so be picked): each gets a key u^(1/weight), highest first.
+    static func weightedShuffle<R: RandomNumberGenerator>(_ exercises: [LibraryExercise], preferred: Set<String>,
+                                                          using rng: inout R) -> [LibraryExercise] {
+        exercises.map { exercise -> (key: Double, exercise: LibraryExercise) in
+            let weight = preferred.contains(exercise.id) ? ExercisePreferences.weight : 1
+            return (pow(Double.random(in: Double.ulpOfOne..<1, using: &rng), 1 / weight), exercise)
+        }
+        .sorted { $0.key > $1.key }
+        .map(\.exercise)
     }
 
     /// nil when no exercise in the split fits the equipment.
@@ -128,10 +144,11 @@ enum WorkoutGenerator {
                          store: WorkoutLogStore, now: Date = Date()) -> WorkoutDraft? {
         var rng = SystemRandomNumberGenerator()
         let readiness = Readiness.byGroup(store: store, now: now)
+        let preferred = Set(ExercisePreferences.lifts.map(\.exerciseID))
 
         var pools: [MuscleGroup: [LibraryExercise]] = [:]
         for (group, _) in split.groupWeights {
-            var pool = interleaved(available(in: group, kits: kits).shuffled(using: &rng))
+            var pool = interleaved(weightedShuffle(available(in: group, kits: kits), preferred: preferred, using: &rng))
             // Lead with a big lift where there is one.
             if let first = pool.firstIndex(where: { $0.role == .compound }) { pool.insert(pool.remove(at: first), at: 0) }
             pools[group] = pool
@@ -150,9 +167,27 @@ enum WorkoutGenerator {
         let allocation = allocate(min(exerciseCount(minutes: minutes), total), shares: shares,
                                   limits: pools.mapValues(\.count))
 
+        var chosen: [MuscleGroup: [LibraryExercise]] = [:]
+        for (group, _) in split.groupWeights {
+            chosen[group] = Array((pools[group] ?? []).prefix(allocation[group] ?? 0))
+        }
+        // At least one preference lift in every workout (when one fits the split and equipment):
+        // it takes the place of the last exercise picked in its group (or in the biggest group).
+        if !preferred.isEmpty, !chosen.values.joined().contains(where: { preferred.contains($0.id) }) {
+            let candidates = split.groupWeights.flatMap { entry in
+                (pools[entry.group] ?? []).filter { preferred.contains($0.id) }.map { (group: entry.group, lift: $0) }
+            }
+            if let pick = candidates.randomElement(using: &rng) {
+                let target = chosen[pick.group]?.isEmpty == false
+                    ? pick.group : chosen.max { $0.value.count < $1.value.count }?.key ?? pick.group
+                if chosen[target]?.isEmpty == false { chosen[target]?.removeLast() }
+                chosen[pick.group, default: []].append(pick.lift)
+            }
+        }
+
         var items: [PlanItem] = []
         for (group, _) in split.groupWeights {
-            for exercise in (pools[group] ?? []).prefix(allocation[group] ?? 0) {
+            for exercise in chosen[group] ?? [] {
                 let scheme = Progression.scheme(for: exercise)
                 let advice = Progression.suggest(for: exercise.name, store: store)
                 items.append(PlanItem(exerciseName: exercise.name, sets: advice?.sets ?? scheme.sets,
