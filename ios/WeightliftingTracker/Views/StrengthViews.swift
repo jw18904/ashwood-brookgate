@@ -13,7 +13,7 @@ struct StrengthSections: View {
     var body: some View {
         let lifts = Strength.trackedLifts(store: store)
         let scores = Strength.groupScores(store: store)
-        let indices = Strength.groupIndices(store: store).filter { $0.points.count >= 2 }
+        let indices = Strength.groupIndices(store: store)
         if lifts.isEmpty && scores.isEmpty {
             Section {
                 Text("Log a weighted exercise on two different days to see your strength here.")
@@ -22,6 +22,9 @@ struct StrengthSections: View {
                 Text("Strength")
             }
             .listRowBackground(Theme.panel)
+            // The index charts show from the start, empty, saying how many more days each needs.
+            indexSection(indices)
+                .listRowBackground(Theme.panel)
         } else {
             if bodyweightKg <= 0 {
                 bodyweightPrompt
@@ -31,10 +34,8 @@ struct StrengthSections: View {
                 scoresSection(scores)
                     .listRowBackground(Theme.panel)
             }
-            if !indices.isEmpty {
-                indexSection(indices)
-                    .listRowBackground(Theme.panel)
-            }
+            indexSection(indices)
+                .listRowBackground(Theme.panel)
             if !lifts.isEmpty {
                 trendSection(lifts)
                     .listRowBackground(Theme.panel)
@@ -146,33 +147,21 @@ struct StrengthSections: View {
 
     // MARK: - Index per muscle group
 
+    /// Every muscle group, always: its index chart once it's been trained with weights on two
+    /// days, otherwise the same empty axes saying how many more days it needs.
     private func indexSection(_ indices: [Strength.GroupIndex]) -> some View {
         // Every chart runs from the first workout logged, so they line up.
-        let start = store.logs.map(\.date).min().map { Calendar.current.startOfDay(for: $0) } ?? .now
+        let first = store.logs.map(\.date).min().map { Calendar.current.startOfDay(for: $0) }
+        let start = min(first ?? .now, Date.now.addingTimeInterval(-28 * 86_400))
+        let byGroup = Dictionary(uniqueKeysWithValues: indices.map { ($0.group, $0) })
         return Section {
-            ForEach(indices) { index in
-                let latest = index.points.last?.value ?? 100
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(index.group.title)
-                            .font(.appFont(.headline))
-                            .foregroundStyle(Theme.mainText)
-                        Spacer(minLength: 8)
-                        changeLabel((latest - 100) / 100)
-                        Text("\(Int(latest.rounded()))")
-                            .font(.custom(AppFont.main, size: 20, relativeTo: .title3))
-                            .foregroundStyle(Theme.mainText)
-                            .monospacedDigit()
-                    }
-                    indexChart(index.points, from: start)
-                        .frame(height: 96)
-                    if let first = index.points.first {
-                        Text("Since " + first.day.formatted(.dateTime.day().month(.abbreviated).year()))
-                            .appFont(.caption)
-                    }
+            ForEach(MuscleGroup.allCases) { group in
+                let points = byGroup[group]?.points ?? []
+                if points.count >= 2 {
+                    indexRow(group, points: points, from: start)
+                } else {
+                    emptyIndexRow(group, daysLogged: points.count, from: start)
                 }
-                .padding(.vertical, 4)
-                .accessibilityElement(children: .combine)
             }
         } header: {
             Text(bodyweightKg > 0 ? "Relative strength index" : "Strength index")
@@ -182,6 +171,62 @@ struct StrengthSections: View {
                  + " from one session to the next, so adding new exercises doesn't move it. Legs weigh quads 30%, glutes and hamstrings 25% each, calves and inner thighs 10% each; back weighs lats 60%, traps and lower back 20% each.")
                 .appFont(.footnote)
         }
+    }
+
+    private func indexRow(_ group: MuscleGroup, points: [Strength.IndexPoint], from start: Date) -> some View {
+        let latest = points.last?.value ?? 100
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(group.title)
+                    .font(.appFont(.headline))
+                    .foregroundStyle(Theme.mainText)
+                Spacer(minLength: 8)
+                changeLabel((latest - 100) / 100)
+                Text("\(Int(latest.rounded()))")
+                    .font(.custom(AppFont.main, size: 20, relativeTo: .title3))
+                    .foregroundStyle(Theme.mainText)
+                    .monospacedDigit()
+            }
+            indexChart(points, from: start)
+                .frame(height: 96)
+            if let first = points.first {
+                Text("Since " + first.day.formatted(.dateTime.day().month(.abbreviated).year()))
+                    .appFont(.caption)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// No chart yet: the axes and the line at 100, and how many more days of training it needs.
+    private func emptyIndexRow(_ group: MuscleGroup, daysLogged: Int, from start: Date) -> some View {
+        let more = max(1, 2 - daysLogged)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(group.title)
+                    .font(.appFont(.headline))
+                    .foregroundStyle(Theme.mainText)
+                Spacer(minLength: 8)
+                Text("–")
+                    .font(.custom(AppFont.main, size: 20, relativeTo: .title3))
+                    .foregroundStyle(Theme.mainText.opacity(0.6))
+            }
+            indexChart([], from: start)
+                .frame(height: 96)
+                .overlay {
+                    Text("Log a weighted \(group.title.lowercased()) exercise on \(more) more \(more == 1 ? "day" : "days") to start this chart")
+                        .font(.custom(AppFont.small, size: 16, relativeTo: .footnote))
+                        .foregroundStyle(.black)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.background))
+                        .padding(.horizontal, 24)
+                        .padding(.trailing, 24)
+                }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 
     private func indexChart(_ points: [Strength.IndexPoint], from start: Date) -> some View {
@@ -199,7 +244,7 @@ struct StrengthSections: View {
                     .foregroundStyle(.black)
             }
         }
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartYScale(domain: points.isEmpty ? 95...105 : yRange(points))
         .chartXScale(domain: start...end)
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 3)) { _ in
@@ -216,6 +261,14 @@ struct StrengthSections: View {
                     .foregroundStyle(Theme.smallText)
             }
         }
+    }
+
+    /// The index's range with a little room above and below, always including 100.
+    private func yRange(_ points: [Strength.IndexPoint]) -> ClosedRange<Double> {
+        let values = points.map(\.value) + [100]
+        let low = values.min() ?? 100, high = values.max() ?? 100
+        let pad = max(1, (high - low) * 0.15)
+        return (low - pad)...(high + pad)
     }
 
     // MARK: - Per lift
