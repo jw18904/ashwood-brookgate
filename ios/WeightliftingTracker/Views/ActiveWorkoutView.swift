@@ -16,6 +16,9 @@ struct ActiveWorkoutView: View {
     @State private var showingPicker = false
     @State private var showingOrder = false
     @State private var confirmingDiscard = false
+    /// Folded-away Cardio and Cool-down sections (remembered between workouts).
+    @AppStorage("workoutCardioCollapsed") private var cardioCollapsed = false
+    @AppStorage("workoutCooldownCollapsed") private var cooldownCollapsed = false
     /// The ⋯ "Workout options" pop-up.
     @State private var showingOptions = false
     @State private var confirmingFinish = false
@@ -70,57 +73,57 @@ struct ActiveWorkoutView: View {
 
                     ForEach(shownPlan) { item in
                         if item.id == shownPlan.first(where: { CardioLibrary.isCardio($0.exerciseName) })?.id {
-                            Label("Cardio", systemImage: "heart")
-                                .appFont(.title3)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.top, 12)
+                            sectionHeader("Cardio", systemImage: "heart",
+                                          items: shownPlan.filter { CardioLibrary.isCardio($0.exerciseName) },
+                                          collapsed: $cardioCollapsed)
                         }
                         if item.id == shownPlan.first(where: { StretchLibrary.isStretch($0.exerciseName) })?.id {
-                            Label("Cool-down", systemImage: "leaf")
-                                .appFont(.title3)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.top, 12)
+                            sectionHeader("Cool-down", systemImage: "leaf",
+                                          items: shownPlan.filter { StretchLibrary.isStretch($0.exerciseName) },
+                                          collapsed: $cooldownCollapsed)
                         }
-                        if let header = supersetHeader(for: item) {
-                            Label(header, systemImage: "link")
-                                .appFont(.headline)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.top, 6)
-                        }
-                        Group {
-                            if item.exerciseName == currentName {
-                                CurrentExerciseCard(session: session, item: item,
-                                                    superset: supersetPosition(for: item),
-                                                    restsAfter: { CardioLibrary.isCardio(item.exerciseName) ? false
-                                                                  : roundComplete(item: item, setNumber: $0) },
-                                                    onDoneEditing: { chosenName = nil })
-                                    .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
-                                                            removal: .opacity))
-                            } else if isDone(item) {
-                                doneCard(item)
-                                    .transition(.opacity)
-                            } else {
-                                upcomingCard(item)
-                                    .transition(.opacity)
+                        if !isFolded(item) {
+                            if let header = supersetHeader(for: item) {
+                                Label(header, systemImage: "link")
+                                    .appFont(.headline)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 6)
                             }
-                        }
-                        .padding(.leading, item.supersetID == nil ? 0 : 14)
-                        .overlay(alignment: .leading) {
-                            if item.supersetID != nil {
-                                Capsule().fill(.white.opacity(0.8)).frame(width: 4)
+                            Group {
+                                if item.exerciseName == currentName {
+                                    CurrentExerciseCard(session: session, item: item,
+                                                        superset: supersetPosition(for: item),
+                                                        restsAfter: { CardioLibrary.isCardio(item.exerciseName) ? false
+                                                                      : roundComplete(item: item, setNumber: $0) },
+                                                        onDoneEditing: { chosenName = nil })
+                                        .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity),
+                                                                removal: .opacity))
+                                } else if isDone(item) {
+                                    doneCard(item)
+                                        .transition(.opacity)
+                                } else {
+                                    upcomingCard(item)
+                                        .transition(.opacity)
+                                }
                             }
+                            .padding(.leading, item.supersetID == nil ? 0 : 14)
+                            .overlay(alignment: .leading) {
+                                if item.supersetID != nil {
+                                    Capsule().fill(.white.opacity(0.8)).frame(width: 4)
+                                }
+                            }
+                            // Hold a finished or upcoming card to pick it up, then drag it up or down.
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.listSpace)) } action: {
+                                cardFrames[item.id] = $0
+                            }
+                            .scaleEffect(drag?.id == item.id ? 1.03 : 1)
+                            .shadow(color: .black.opacity(drag?.id == item.id ? 0.25 : 0), radius: 16, y: 8)
+                            .offset(y: dragOffset(for: item))
+                            .zIndex(drag?.id == item.id ? 1 : 0)
+                            .simultaneousGesture(reorderGesture(for: item),
+                                                 including: item.exerciseName == currentName ? .none : .all)
+                            .id(item.exerciseName)
                         }
-                        // Hold a finished or upcoming card to pick it up, then drag it up or down.
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.listSpace)) } action: {
-                            cardFrames[item.id] = $0
-                        }
-                        .scaleEffect(drag?.id == item.id ? 1.03 : 1)
-                        .shadow(color: .black.opacity(drag?.id == item.id ? 0.25 : 0), radius: 16, y: 8)
-                        .offset(y: dragOffset(for: item))
-                        .zIndex(drag?.id == item.id ? 1 : 0)
-                        .simultaneousGesture(reorderGesture(for: item),
-                                             including: item.exerciseName == currentName ? .none : .all)
-                        .id(item.exerciseName)
                     }
 
                     Button {
@@ -530,14 +533,56 @@ struct ActiveWorkoutView: View {
 
     /// Slides the other cards up or down so there's a gap where the dragged card's middle is.
     private func makeRoom() {
-        guard let drag, var order = liveOrder,
-              let from = order.firstIndex(where: { $0.id == drag.id }),
+        guard let drag, let order = liveOrder,
+              let moving = order.first(where: { $0.id == drag.id }),
               let height = cardFrames[drag.id]?.height else { return }
         let middle = drag.startMinY + drag.translation + height / 2
-        let to = order.filter { $0.id != drag.id && (cardFrames[$0.id]?.midY ?? .infinity) < middle }.count
-        guard to != from else { return }
-        order.insert(order.remove(at: from), at: to)
-        withAnimation(.snappy(duration: 0.25)) { liveOrder = order }
+        // Only cards on screen count; folded-away ones keep their place among them.
+        var others = order.filter { $0.id != drag.id }
+        let shown = others.filter { !isFolded($0) }
+        let above = shown.filter { (cardFrames[$0.id]?.midY ?? .infinity) < middle }.count
+        let to: Int
+        if above == 0 {
+            to = shown.first.flatMap { first in others.firstIndex { $0.id == first.id } } ?? others.count
+        } else {
+            to = (others.firstIndex { $0.id == shown[above - 1].id } ?? others.count - 1) + 1
+        }
+        others.insert(moving, at: to)
+        guard others.map(\.id) != order.map(\.id) else { return }
+        withAnimation(.snappy(duration: 0.25)) { liveOrder = others }
+    }
+
+    /// Whether a card is hidden in a folded Cardio or Cool-down section (the one you're on still shows).
+    private func isFolded(_ item: PlanItem) -> Bool {
+        guard item.exerciseName != currentName else { return false }
+        if CardioLibrary.isCardio(item.exerciseName) { return cardioCollapsed }
+        if StretchLibrary.isStretch(item.exerciseName) { return cooldownCollapsed }
+        return false
+    }
+
+    /// "Cardio" or "Cool-down", with how many are done; tap to fold the section away or open it.
+    private func sectionHeader(_ title: String, systemImage: String, items: [PlanItem],
+                               collapsed: Binding<Bool>) -> some View {
+        Button {
+            withAnimation(Self.focusSpring) { collapsed.wrappedValue.toggle() }
+        } label: {
+            HStack(spacing: 10) {
+                Label(title, systemImage: systemImage)
+                    .appFont(.title3)
+                Spacer(minLength: 8)
+                Text("\(items.filter { isDone($0) }.count) of \(items.count) done")
+                    .appFont(.subheadline)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Theme.mainText)
+                    .rotationEffect(.degrees(collapsed.wrappedValue ? -90 : 0))
+            }
+            .padding(.top, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: collapsed.wrappedValue)
+        .accessibilityHint(collapsed.wrappedValue ? "Shows this section" : "Hides this section")
     }
 
     /// Puts the card down in its gap. It leaves a superset unless it's still next to one of its group.
