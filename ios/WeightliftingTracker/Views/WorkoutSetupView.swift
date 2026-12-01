@@ -20,6 +20,9 @@ struct WorkoutSetupView: View {
     @State private var prefilled = false
     /// The progression suggestion behind each exercise's reps and weight.
     @State private var advice: [String: Suggestion] = [:]
+    /// The card swiped open to show Change and Remove, and the exercise being changed.
+    @State private var openSwipe: UUID?
+    @State private var replacing: ReplaceTarget?
 
     init(draft: WorkoutDraft, onStart: @escaping (WorkoutSession) -> Void) {
         self.draft = draft
@@ -48,6 +51,19 @@ struct WorkoutSetupView: View {
             Section {
                 ForEach($items) { $item in
                     let index = items.firstIndex { $0.id == item.id } ?? 0
+                    // Swipe left for Change and Remove.
+                    MiloSwipeRow(id: item.id, openID: $openSwipe, actions: [
+                        .init(title: "Change", systemImage: "arrow.triangle.2.circlepath", fill: .white, iconColor: .black) {
+                            replacing = ReplaceTarget(id: item.id, exerciseName: item.exerciseName)
+                        },
+                        .init(title: "Remove", systemImage: "trash", fill: MiloMuscleMap.primaryColor, iconColor: .white) {
+                            let id = item.id
+                            withAnimation(.snappy) {
+                                items.removeAll { $0.id == id }
+                                items = items.normalizedSupersets()
+                            }
+                        },
+                    ]) {
                     SetupExerciseCard(
                         number: index + 1,
                         tag: supersetTag(at: index),
@@ -65,13 +81,10 @@ struct WorkoutSetupView: View {
                             SupersetBracket(part: part)
                         }
                     }
+                    }
                     .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-                }
-                .onDelete {
-                    items.remove(atOffsets: $0)
-                    items = items.normalizedSupersets()
                 }
             }
 
@@ -84,7 +97,7 @@ struct WorkoutSetupView: View {
                 }
                 .tint(.white)
             } footer: {
-                Text("Reps and weights follow your goal and how your last session went; the note on each exercise says why. Tap a number to type your own. Leave the weight empty for bodyweight. Swipe left on an exercise to remove it.")
+                Text("Reps and weights follow your goal and how your last session went; the note on each exercise says why. Tap a number to type your own. Leave the weight empty for bodyweight. Swipe left on an exercise to change it for another or remove it.")
                     .appFont(.footnote)
             }
             }
@@ -141,6 +154,12 @@ struct WorkoutSetupView: View {
                 onResume: { withoutAnimation { showingActiveAlert = false } }
             )
             .presentationBackground(.ultraThinMaterial)
+        }
+        .navigationDestination(item: $replacing) { target in
+            ReplaceExerciseView(current: target.exerciseName, exclude: Set(items.map(\.exerciseName))) { exercise in
+                replace(target.id, with: exercise)
+                replacing = nil
+            }
         }
         .sheet(isPresented: $showingOrder) {
             PlanOrderSheet(items: items, name: \.exerciseName, detail: { "\($0.sets) sets" }) { items = $0 }
@@ -203,6 +222,17 @@ struct WorkoutSetupView: View {
         }
     }
 
+    /// Swaps an exercise for another in the same place, keeping its set count and superset, with
+    /// fresh reps and weight from the progression rules.
+    private func replace(_ id: UUID, with exercise: LibraryExercise) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        var item = SetupItem(plan: PlanItem(exercise: exercise))
+        item.sets = items[index].sets
+        item.supersetID = items[index].supersetID
+        items[index] = item
+        applySuggestion(at: index, keepSets: true)
+    }
+
     /// "A1", "A2"… for exercises in a superset, nil otherwise.
     private func supersetTag(at index: Int) -> String? {
         guard let id = items[index].supersetID, let letter = items.supersetLetters()[id] else { return nil }
@@ -227,6 +257,12 @@ struct WorkoutSetupView: View {
             justSaved = false
         }
     }
+}
+
+/// The exercise whose Change page is open.
+private struct ReplaceTarget: Hashable, Identifiable {
+    let id: UUID
+    let exerciseName: String
 }
 
 /// Editable row state; the weight is kept as text so typing isn't lost when tapping a button.
