@@ -13,7 +13,6 @@ struct SetupExerciseCard: View {
     let lastTime: String?
     /// Why the reps and weight are what they are.
     var advice: Suggestion?
-    var weightFocus: FocusState<Bool>.Binding
 
     private var exercise: LibraryExercise? { ExerciseLibrary.exercise(named: exerciseName) }
     private var isTimed: Bool { exercise?.isTimed ?? false }
@@ -51,7 +50,7 @@ struct SetupExerciseCard: View {
             }
 
             SetupTile(label: "Weight") {
-                WeightStepper(text: $weightText, focus: weightFocus)
+                WeightStepper(text: $weightText)
             }
 
             if let lastTime {
@@ -123,7 +122,10 @@ struct NumberStepper: View {
                     .opacity(typing ? 1 : 0)
                     .onChange(of: typed) { _, new in
                         let digits = String(new.filter(\.isNumber).prefix(3))
-                        if digits != new { typed = digits }
+                        if digits != new { typed = digits; return }
+                        if let number = Int(digits) {
+                            value = min(max(number, range.lowerBound), range.upperBound)
+                        }
                     }
 
                 Text("\(value)")
@@ -146,7 +148,7 @@ struct NumberStepper: View {
                 change(to: value + step)
             }
         }
-        .sensoryFeedback(.selection, trigger: value)
+        .sensoryFeedback(.selection, trigger: value) { _, _ in !typing }
         .onChange(of: typing) { _, isTyping in
             if isTyping {
                 typed = ""
@@ -173,55 +175,90 @@ struct NumberStepper: View {
     }
 }
 
-/// − weight +, in 2.5kg or 5lb steps (from Settings); the number can also be tapped and typed.
-/// Empty means bodyweight.
+/// − weight +, in 2.5kg or 5lb steps (from Settings). Like sets and reps, tap the number to type
+/// one on the keypad (typing replaces it; 0 means bodyweight). Empty means bodyweight.
 struct WeightStepper: View {
     @Binding var text: String
-    var focus: FocusState<Bool>.Binding
     /// For half-width tiles: shows "BW" rather than "Bodyweight" when empty.
     var compact = false
 
-    private var placeholder: String { compact ? "BW" : "Bodyweight" }
+    @State private var typed = ""
+    @FocusState private var typing: Bool
 
+    private var placeholder: String { compact ? "BW" : "Bodyweight" }
     private var unit: WeightUnit { WeightUnit.current }
-    /// The typed number, in the chosen unit.
+    /// The weight, in the chosen unit.
     private var amount: Double { Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0 }
+    private var numberFont: Font { .custom(AppFont.main, size: compact ? 24 : 30, relativeTo: .title) }
 
     var body: some View {
         HStack(spacing: 4) {
             StepButton(systemImage: "minus", enabled: amount > 0) {
                 change(up: false)
             }
-            HStack(alignment: .firstTextBaseline, spacing: compact ? 1 : 4) {
-                // An invisible copy of the text sizes the field, so the unit sits right after the number.
-                Text(text.isEmpty ? placeholder : text)
-                    .font(.custom(AppFont.main, size: compact ? 24 : 30, relativeTo: .title))
+            ZStack {
+                // The keypad field: empty with the current weight as a faded hint, so typing replaces it.
+                TextField("", text: $typed, prompt: Text(text.isEmpty ? placeholder : text)
+                    .foregroundStyle(.white.opacity(0.5)))
+                    .font(numberFont)
+                    .foregroundStyle(Theme.mainText)
+                    .multilineTextAlignment(.center)
                     .monospacedDigit()
-                    .hidden()
-                    .overlay {
-                        TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(.white.opacity(0.55)))
-                            .font(.custom(AppFont.main, size: compact ? 24 : 30, relativeTo: .title))
-                            .foregroundStyle(Theme.mainText)
-                            .multilineTextAlignment(.center)
-                            .monospacedDigit()
-                            .focused(focus)
-                            #if os(iOS)
-                            .keyboardType(.decimalPad)
-                            #endif
+                    .focused($typing)
+                    #if os(iOS)
+                    .keyboardType(.decimalPad)
+                    #endif
+                    .opacity(typing ? 1 : 0)
+                    .onChange(of: typed) { _, new in
+                        let cleaned = Self.clean(new)
+                        if cleaned != new { typed = cleaned; return }
+                        // Kept up to date while typing, so logging a set with the keypad open uses it.
+                        if !cleaned.isEmpty { text = cleaned }
                     }
-                if !text.isEmpty {
-                    Text(unit.symbol)
-                        .appFont(.subheadline)
+
+                HStack(alignment: .firstTextBaseline, spacing: compact ? 1 : 4) {
+                    Text(text.isEmpty ? placeholder : text)
+                        .font(numberFont)
+                        .foregroundStyle(text.isEmpty ? Color.white.opacity(0.55) : Theme.mainText)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    if !text.isEmpty {
+                        Text(unit.symbol)
+                            .appFont(.subheadline)
+                    }
                 }
+                .opacity(typing ? 0 : 1)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .contentShape(Rectangle())
+                .onTapGesture { typing = true }
+                .allowsHitTesting(!typing)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Double-tap to type a weight")
             }
             .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture { focus.wrappedValue = true }
             StepButton(systemImage: "plus", enabled: true) {
                 change(up: true)
             }
         }
-        .sensoryFeedback(.selection, trigger: text)
+        .sensoryFeedback(.selection, trigger: text) { _, _ in !typing }
+        .onChange(of: typing) { _, isTyping in
+            // On closing the keypad, tidy what was typed ("40." → 40, 0 → bodyweight).
+            if !isTyping, !typed.isEmpty {
+                text = amount > 0 ? Self.format(amount) : ""
+            }
+            typed = ""
+        }
+        .toolbar {
+            if typing {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { typing = false }
+                        .tint(.black)
+                }
+            }
+        }
     }
 
     private func change(up: Bool) {
@@ -230,9 +267,35 @@ struct WeightStepper: View {
         let steps = up ? (amount / step).rounded(.down) + 1 : (amount / step).rounded(.up) - 1
         let value = max(steps * step, 0)
         withAnimation(.snappy(duration: 0.2)) {
-            text = value > 0 ? value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never)) : ""
+            text = value > 0 ? Self.format(value) : ""
         }
     }
+
+    private static func format(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
+    }
+
+    /// Digits and at most one decimal point, up to 6 characters.
+    private static func clean(_ input: String) -> String {
+        var out = ""
+        var hasPoint = false
+        for c in input {
+            if c.isASCII, c.isNumber {
+                out.append(c)
+            } else if c == "." || c == ",", !hasPoint {
+                hasPoint = true
+                out.append(c)
+            }
+        }
+        return String(out.prefix(6))
+    }
+}
+
+/// Closes whichever keypad is open.
+func dismissKeyboard() {
+    #if os(iOS)
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    #endif
 }
 
 /// A solid white circle with a black − or +, matching the app's white buttons.

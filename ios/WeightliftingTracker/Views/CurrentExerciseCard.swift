@@ -21,7 +21,6 @@ struct CurrentExerciseCard: View {
     @State private var selected: Int?
     @State private var reps = 10
     @State private var weightText = ""
-    @FocusState private var weightFocused: Bool
 
     private var logs: [ExerciseLog] { session.sets(for: item.exerciseName) }
     private var rowCount: Int { max(item.sets, logs.map(\.setNumber).max() ?? 0, 1) }
@@ -81,7 +80,7 @@ struct CurrentExerciseCard: View {
                     NumberStepper(value: $reps, range: item.isTimed ? 5...600 : 1...100, step: item.isTimed ? 5 : 1)
                 }
                 SetupTile(label: "Weight") {
-                    WeightStepper(text: $weightText, focus: $weightFocused, compact: true)
+                    WeightStepper(text: $weightText, compact: true)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -106,16 +105,6 @@ struct CurrentExerciseCard: View {
         .onChange(of: setNumber) { loadValues() }
         .onChange(of: logs.count) { loadValues() }
         .sensoryFeedback(.success, trigger: logs.count)
-        .toolbar {
-            // Only for the weight field; the reps/seconds keypad brings its own Done.
-            if weightFocused {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { weightFocused = false }
-                        .tint(.black)
-                }
-            }
-        }
     }
 
     // MARK: - Parts
@@ -210,7 +199,7 @@ struct CurrentExerciseCard: View {
                 .frame(width: 120)
 
                 Button {
-                    weightFocused = false
+                    dismissKeyboard()
                     store.update(log, reps: reps, weightKg: SetFormat.parseKg(weightText))
                     let allDone = nextSet == nil
                     withAnimation(.snappy) { selected = nil }
@@ -249,7 +238,7 @@ struct CurrentExerciseCard: View {
     }
 
     private func logSelectedSet() {
-        weightFocused = false
+        dismissKeyboard()
         let number = setNumber
         let weightKg = SetFormat.parseKg(weightText)
         if item.isTimed {

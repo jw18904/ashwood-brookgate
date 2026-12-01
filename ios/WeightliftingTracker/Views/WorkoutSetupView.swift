@@ -20,7 +20,6 @@ struct WorkoutSetupView: View {
     @State private var prefilled = false
     /// The progression suggestion behind each exercise's reps and weight.
     @State private var advice: [String: Suggestion] = [:]
-    @FocusState private var weightFocused: Bool
 
     init(draft: WorkoutDraft, onStart: @escaping (WorkoutSession) -> Void) {
         self.draft = draft
@@ -45,8 +44,7 @@ struct WorkoutSetupView: View {
                         reps: $item.reps,
                         weightText: $item.weightText,
                         lastTime: store.lastTimeText(for: item.exerciseName),
-                        advice: advice[item.exerciseName],
-                        weightFocus: $weightFocused
+                        advice: advice[item.exerciseName]
                     )
                     if index + 1 < items.count {
                         let linked = items.isLinkedToNext(index)
@@ -90,16 +88,6 @@ struct WorkoutSetupView: View {
         .themedList()
         .listSectionSpacing(.compact)
         .scrollDismissesKeyboard(.interactively)
-        .toolbar {
-            // Only for the weight fields, not the routine name pop-up's keyboard.
-            if weightFocused {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { weightFocused = false }
-                        .tint(.black)
-                }
-            }
-        }
         .navigationTitle(routine?.name ?? draft.name)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
