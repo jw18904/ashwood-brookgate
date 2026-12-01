@@ -4,6 +4,7 @@ import SwiftUI
 /// save as a routine; then start.
 struct WorkoutSetupView: View {
     @EnvironmentObject private var store: WorkoutLogStore
+    @Environment(\.dismiss) private var dismiss
 
     let draft: WorkoutDraft
     let onStart: (WorkoutSession) -> Void
@@ -15,6 +16,8 @@ struct WorkoutSetupView: View {
     @State private var showingOrder = false
     @State private var showingNameAlert = false
     @State private var showingActiveAlert = false
+    /// "Delete routine?", from the bin at the top of a saved routine.
+    @State private var confirmingDeleteRoutine = false
     @State private var routineName = ""
     @State private var justSaved = false
     @State private var prefilled = false
@@ -121,6 +124,33 @@ struct WorkoutSetupView: View {
                 .tint(.white)
                 .disabled(items.isEmpty || justSaved)
             }
+            // A saved routine can be deleted from here (after a "you sure?").
+            if routine != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        withoutAnimation { confirmingDeleteRoutine = true }
+                    } label: {
+                        Label("Delete routine", systemImage: "trash")
+                    }
+                    .tint(.white)
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $confirmingDeleteRoutine) {
+            ConfirmPopup(
+                title: "Delete routine?",
+                message: "\u{201C}\(routine?.name ?? "")\u{201D} will be removed from your routines. Workouts you've done with it stay in your history.",
+                confirmTitle: "Delete",
+                cancelTitle: "Keep",
+                onConfirm: {
+                    withoutAnimation { confirmingDeleteRoutine = false }
+                    if let routine { store.delete(routine) }
+                    routine = nil
+                    dismiss()
+                },
+                onResume: { withoutAnimation { confirmingDeleteRoutine = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
         }
         .fullScreenCover(isPresented: $showingNameAlert) {
             ConfirmPopup(
