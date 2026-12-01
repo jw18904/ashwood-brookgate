@@ -18,7 +18,7 @@ struct WorkoutCompleteView: View {
     }
 
     private var stretched: Int {
-        session.loggedExerciseNames.filter(StretchLibrary.isStretch).count
+        session.loggedExerciseNames.filter { StretchLibrary.isStretch($0) }.count
     }
 
     private var prCount: Int {
@@ -197,8 +197,8 @@ private struct CelebrationBurst: View {
 private struct BurstDrawing: View {
     let progress: CGFloat
 
-    private static let ribbons = (0..<12).map(Ribbon.init(index:))
-    private static let doodles = (0..<9).map(Doodle.init(index:))
+    private static var ribbons: [Ribbon] { (0..<12).map { Ribbon(index: $0) } }
+    private static var doodles: [Doodle] { (0..<9).map { Doodle(index: $0) } }
 
     var body: some View {
         ZStack {

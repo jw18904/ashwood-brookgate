@@ -50,7 +50,7 @@ private struct TurningSide: ViewModifier, Animatable {
 
 /// The figure, front or back, in black, fitted to the space it's given.
 struct MiloFigure: View {
-    enum Side { case front, back }
+    nonisolated enum Side { case front, back }
     let side: Side
     var color: Color = .black
     /// Colours the muscles an exercise works (see MiloMuscleMap); nil draws plain Milo.

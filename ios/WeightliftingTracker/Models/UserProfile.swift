@@ -92,6 +92,6 @@ enum UserProfile {
     static func cooldownItems(defaults: UserDefaults = .standard) -> [PlanItem] {
         guard defaults.bool(forKey: cooldownEnabledKey) else { return [] }
         let ids = (defaults.string(forKey: cooldownKey) ?? "").split(separator: ",").map(String.init)
-        return StretchLibrary.planItems(for: ids.compactMap(StretchLibrary.stretch(id:)))
+        return StretchLibrary.planItems(for: ids.compactMap { StretchLibrary.stretch(id: $0) })
     }
 }

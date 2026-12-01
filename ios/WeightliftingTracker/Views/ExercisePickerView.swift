@@ -112,7 +112,7 @@ struct ExercisePickerView: View {
 
     private var addButton: some View {
         Button {
-            onNext(selectedIDs.compactMap(ExerciseLibrary.exercise(id:)))
+            onNext(selectedIDs.compactMap { ExerciseLibrary.exercise(id: $0) })
         } label: {
             BigButtonLabel(title: selectedIDs.isEmpty
                            ? "Select exercises"

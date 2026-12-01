@@ -25,7 +25,7 @@ struct WorkoutSetupView: View {
     init(draft: WorkoutDraft, onStart: @escaping (WorkoutSession) -> Void) {
         self.draft = draft
         self.onStart = onStart
-        _items = State(initialValue: draft.items.map(SetupItem.init(plan:)))
+        _items = State(initialValue: draft.items.map { SetupItem(plan: $0) })
         _routine = State(initialValue: draft.routine)
     }
 

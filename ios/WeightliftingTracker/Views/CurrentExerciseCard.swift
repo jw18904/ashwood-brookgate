@@ -28,7 +28,7 @@ struct CurrentExerciseCard: View {
     private var nextSet: Int? { (1...rowCount).first { n in !logs.contains { $0.setNumber == n } } }
     private var setNumber: Int { selected ?? nextSet ?? rowCount }
     private var selectedLog: ExerciseLog? { logs.first { $0.setNumber == setNumber } }
-    private var scheme: RepScheme? { ExerciseLibrary.exercise(named: item.exerciseName).map(Progression.scheme(for:)) }
+    private var scheme: RepScheme? { ExerciseLibrary.exercise(named: item.exerciseName).map { Progression.scheme(for: $0) } }
     private var repsLabel: String { scheme.map { "Reps (\($0.rangeText))" } ?? "Reps" }
 
     private var isCardio: Bool { CardioLibrary.isCardio(item.exerciseName) }

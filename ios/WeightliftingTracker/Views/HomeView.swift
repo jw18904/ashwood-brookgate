@@ -173,7 +173,7 @@ struct HomeView: View {
                 case .pickExercises(let groups):
                     ExercisePickerView(muscleGroups: groups) { selected in
                         path.append(.setup(WorkoutDraft(name: "Custom workout",
-                                                        items: selected.map(PlanItem.init(exercise:)))))
+                                                        items: selected.map { PlanItem(exercise: $0) })))
                     }
                 case .setup(let draft):
                     WorkoutSetupView(draft: draft) { session in

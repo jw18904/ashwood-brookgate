@@ -14,7 +14,7 @@ struct FeelPicker: View {
                     .font(.custom(AppFont.main, size: 15, relativeTo: .subheadline))
                     .foregroundStyle(Theme.mainText)
                 Spacer()
-                Text(picked.map(Feel.repsLeft) ?? "1 easy · 5 max")
+                Text(picked.map { Feel.repsLeft($0) } ?? "1 easy · 5 max")
                     .font(.custom(AppFont.small, size: 15, relativeTo: .footnote))
                     .foregroundStyle(Theme.smallText)
                     .contentTransition(.opacity)
