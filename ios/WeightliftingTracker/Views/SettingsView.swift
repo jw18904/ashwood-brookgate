@@ -173,13 +173,17 @@ struct SettingsView: View {
                     Toggle("Cardio in workouts", isOn: $cardioEnabled.animation(.snappy))
                         .tint(.black)
                     if cardioEnabled {
-                        Picker("Machine", selection: $cardioMachineID) {
-                            ForEach(CardioLibrary.all) { machine in
-                                Text(machine.name).tag(machine.id)
+                        LabeledContent("Machine") {
+                            Menu {
+                                Picker("Machine", selection: $cardioMachineID) {
+                                    ForEach(CardioLibrary.all) { machine in
+                                        Text(machine.name).tag(machine.id)
+                                    }
+                                }
+                            } label: {
+                                MenuValue(text: CardioLibrary.machine(id: cardioMachineID)?.name ?? "Choose")
                             }
                         }
-                        .pickerStyle(.menu)
-                        .tint(.white)
                         Stepper(value: $cardioMinutes, in: CardioLibrary.minuteRange, step: 5) {
                             LabeledContent("Minutes", value: "\(cardioMinutes)")
                         }
@@ -211,13 +215,17 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Picker("Rest between sets", selection: $restTimer.choice) {
-                        ForEach(RestTimer.choiceOptions, id: \.self) { seconds in
-                            Text(RestTimer.label(for: seconds)).tag(seconds)
+                    LabeledContent("Rest between sets") {
+                        Menu {
+                            Picker("Rest between sets", selection: $restTimer.choice) {
+                                ForEach(RestTimer.choiceOptions, id: \.self) { seconds in
+                                    Text(RestTimer.label(for: seconds)).tag(seconds)
+                                }
+                            }
+                        } label: {
+                            MenuValue(text: RestTimer.label(for: restTimer.choice))
                         }
                     }
-                    .pickerStyle(.menu)
-                    .tint(.white)
                 } header: {
                     Text("Rest timer")
                 } footer: {
@@ -273,5 +281,21 @@ struct SettingsView: View {
 
     private func shuffleCooldown() {
         cooldownIDs = StretchLibrary.randomCooldown().map(\.id).joined(separator: ",")
+    }
+}
+
+/// The value on a menu row (e.g. "Treadmill ⌃⌄"), in the app's font rather than the system's.
+/// (The menu that opens is drawn by iOS, in its own font.)
+private struct MenuValue: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(text)
+                .font(.custom(AppFont.main, size: 17, relativeTo: .body))
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.system(size: 12, weight: .bold))
+        }
+        .foregroundStyle(Theme.mainText)
     }
 }
