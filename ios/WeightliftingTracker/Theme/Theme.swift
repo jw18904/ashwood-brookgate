@@ -41,6 +41,9 @@ extension View {
 
     /// Orange background for a List or Form.
     func themedList() -> some View {
-        scrollContentBackground(.hidden).background(Theme.background)
+        scrollContentBackground(.hidden)
+            .background(Theme.background)
+            // No blurred fade under the top bar as the list scrolls: it stays plain Milo orange.
+            .scrollEdgeEffectHidden(true, for: .top)
     }
 }

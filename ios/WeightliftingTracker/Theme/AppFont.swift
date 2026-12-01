@@ -50,6 +50,19 @@ enum AppFont {
         nav.largeTitleTextAttributes = [.font: uiFont(main, size: 34, textStyle: .largeTitle), .foregroundColor: Theme.uiMainText]
         nav.titleTextAttributes = [.font: uiFont(main, size: 17, textStyle: .headline), .foregroundColor: Theme.uiMainText]
 
+        // The bar stays Milo orange when the page scrolls under it, rather than a tinted blur
+        // of whatever is behind it.
+        let bar = UINavigationBarAppearance()
+        bar.configureWithOpaqueBackground()
+        bar.backgroundColor = UIColor(Theme.background)
+        bar.shadowColor = .clear
+        bar.largeTitleTextAttributes = nav.largeTitleTextAttributes ?? [:]
+        bar.titleTextAttributes = nav.titleTextAttributes ?? [:]
+        nav.standardAppearance = bar
+        nav.scrollEdgeAppearance = bar
+        nav.compactAppearance = bar
+        nav.compactScrollEdgeAppearance = bar
+
         let tabFont = uiFont(small, size: 13, textStyle: .caption2)
         let tabItem = UITabBarItem.appearance()
         let tabAttributes: [NSAttributedString.Key: Any] = [.font: tabFont, .foregroundColor: Theme.uiSmallText]
