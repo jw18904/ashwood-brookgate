@@ -102,25 +102,25 @@ struct EquipmentChoiceView: View {
                 Text("What equipment do you have?")
                     .appFont(.title3)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
-                          spacing: 14) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                          spacing: 10) {
                     ForEach(EquipmentKit.allCases) { kit in
                         let isOn = selected.contains(kit)
                         Button {
                             toggle(kit)
                         } label: {
-                            VStack(spacing: 12) {
+                            VStack(spacing: 6) {
                                 EquipmentIcon(kit: kit)
-                                    .frame(height: 50)
+                                    .frame(height: 24)
                                 Text(kit.title)
-                                    .font(.appFont(.headline))
+                                    .font(.custom(AppFont.main, size: 15, relativeTo: .subheadline))
                                     .multilineTextAlignment(.center)
                             }
                             .foregroundStyle(isOn ? Color.white : .black)
-                            .frame(maxWidth: .infinity, minHeight: 120)
-                            .padding(.vertical, 12)
-                            .background(isOn ? Color.black : .white, in: RoundedRectangle(cornerRadius: 20))
-                            .contentShape(RoundedRectangle(cornerRadius: 20))
+                            .frame(maxWidth: .infinity, minHeight: 62)
+                            .padding(.vertical, 6)
+                            .background(isOn ? Color.black : .white, in: RoundedRectangle(cornerRadius: 16))
+                            .contentShape(RoundedRectangle(cornerRadius: 16))
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(isOn ? .isSelected : [])
