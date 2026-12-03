@@ -18,6 +18,8 @@ struct WorkoutSetupView: View {
     @State private var showingActiveAlert = false
     /// "Delete routine?", from the bin at the top of a saved routine.
     @State private var confirmingDeleteRoutine = false
+    /// "Rename routine", from the pencil at the top of a saved routine.
+    @State private var renamingRoutine = false
     @State private var routineName = ""
     @State private var justSaved = false
     @State private var prefilled = false
@@ -124,8 +126,17 @@ struct WorkoutSetupView: View {
                 .tint(.white)
                 .disabled(items.isEmpty || justSaved)
             }
-            // A saved routine can be deleted from here (after a "you sure?").
+            // A saved routine can be renamed or deleted from here (deleting after a "you sure?").
             if routine != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        routineName = routine?.name ?? ""
+                        withoutAnimation { renamingRoutine = true }
+                    } label: {
+                        Label("Rename routine", systemImage: "pencil")
+                    }
+                    .tint(.white)
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         withoutAnimation { confirmingDeleteRoutine = true }
@@ -149,6 +160,23 @@ struct WorkoutSetupView: View {
                     dismiss()
                 },
                 onResume: { withoutAnimation { confirmingDeleteRoutine = false } }
+            )
+            .presentationBackground(.ultraThinMaterial)
+        }
+        .fullScreenCover(isPresented: $renamingRoutine) {
+            ConfirmPopup(
+                title: "Rename routine",
+                message: "This is the name on the home screen and on workouts you start from it.",
+                field: ("Name, e.g. Upper body", $routineName),
+                confirmTitle: "Save",
+                confirmIsDestructive: false,
+                cancelTitle: "Cancel",
+                onConfirm: {
+                    let name = routineName.trimmingCharacters(in: .whitespaces)
+                    if let routine, !name.isEmpty { store.rename(routine, to: name) }
+                    withoutAnimation { renamingRoutine = false }
+                },
+                onResume: { withoutAnimation { renamingRoutine = false } }
             )
             .presentationBackground(.ultraThinMaterial)
         }

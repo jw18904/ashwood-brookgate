@@ -176,6 +176,11 @@ final class WorkoutLogStore: ObservableObject {
         saveAndReload()
     }
 
+    func rename(_ routine: Routine, to name: String) {
+        routine.name = name
+        saveAndReload()
+    }
+
     func delete(_ routine: Routine) {
         context.delete(routine)
         saveAndReload()
