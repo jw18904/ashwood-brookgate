@@ -33,6 +33,8 @@ struct WeightliftingTrackerApp: App {
                 .environmentObject(logStore)
                 .environmentObject(restTimer)
                 .environmentObject(holdTimer)
+                // No scroll bars anywhere: every list and scrolling page (and the sheets they open) inherits this.
+                .scrollIndicators(.hidden)
         }
     }
 }
