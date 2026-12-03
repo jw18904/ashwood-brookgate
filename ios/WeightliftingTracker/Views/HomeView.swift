@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Screens reachable from the Workout tab.
@@ -33,7 +34,8 @@ struct HomeView: View {
     @State private var path: [HomeRoute] = []
     /// The routine being held down to delete.
     @State private var routineToDelete: Routine?
-    @State private var pressedRoutine: Routine?
+    /// The routine swiped open to show Edit and Delete.
+    @State private var openRoutine: Routine.ID?
     @AppStorage(UserProfile.firstNameKey) private var firstName = ""
     /// Bumped to refresh the lighter-week card after a choice.
     @State private var deloadTick = 0
@@ -144,27 +146,30 @@ struct HomeView: View {
                             Text("My routines")
                                 .appFont(.title3)
                             ForEach(store.routines) { routine in
-                                RoutineCard(routine: routine)
-                                    .contentShape(RoundedRectangle(cornerRadius: 16))
-                                    .scaleEffect(pressedRoutine == routine ? 0.97 : 1)
-                                    .opacity(pressedRoutine == routine ? 0.8 : 1)
-                                    .animation(.easeOut(duration: 0.15), value: pressedRoutine)
-                                    .onTapGesture {
+                                // Swipe left for Edit (the routine's page, to change, rename or save it)
+                                // and Delete (after a "you sure?").
+                                MiloSwipeRow(id: routine.id, openID: $openRoutine, actions: [
+                                    .init(title: "Edit", systemImage: "pencil", fill: .white, iconColor: .black) {
                                         path.append(.setup(WorkoutDraft(routine: routine)))
-                                    }
-                                    .onLongPressGesture(minimumDuration: 0.45) {
+                                    },
+                                    .init(title: "Delete", systemImage: "trash", fill: MiloMuscleMap.primaryColor, iconColor: .white) {
                                         withoutAnimation { routineToDelete = routine }
-                                    } onPressingChanged: { pressing in
-                                        pressedRoutine = pressing ? routine : nil
+                                    },
+                                ]) {
+                                    Button {
+                                        path.append(.setup(WorkoutDraft(routine: routine)))
+                                    } label: {
+                                        RoutineCard(routine: routine)
                                     }
-                                    .accessibilityAddTraits(.isButton)
-                                    .accessibilityAction(named: "Delete routine") {
-                                        withoutAnimation { routineToDelete = routine }
-                                    }
+                                    .buttonStyle(PopupButtonStyle())
+                                }
+                                .accessibilityAction(named: "Edit routine") {
+                                    path.append(.setup(WorkoutDraft(routine: routine)))
+                                }
+                                .accessibilityAction(named: "Delete routine") {
+                                    withoutAnimation { routineToDelete = routine }
+                                }
                             }
-                            Text("Touch and hold a routine to delete it.")
-                                .appFont(.caption)
-                                .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

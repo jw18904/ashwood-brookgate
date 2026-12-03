@@ -10,9 +10,6 @@ struct MuscleSelectView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                Text("Tap the muscles you want to train")
-                    .appFont(.subheadline)
-
                 // Tapping any part of a group (e.g. the traps) selects the whole group (Back).
                 MiloMuscleMap(
                     highlight: { muscle in

@@ -84,9 +84,10 @@ struct SettingsView: View {
                 } header: {
                     Text("Training days")
                 } footer: {
-                    Text(days.isEmpty ? "Pick the days you plan to train."
-                         : days.count == 1 ? "Once a week." : "\(days.count) days a week.")
-                        .appFont(.footnote)
+                    if days.isEmpty {
+                        Text("Pick the days you plan to train.")
+                            .appFont(.footnote)
+                    }
                 }
 
                 Section {
@@ -175,10 +176,10 @@ struct SettingsView: View {
                 } header: {
                     Text("Cool-down")
                 } footer: {
-                    Text(cooldownEnabled
-                         ? "Five static stretches added to the end of every workout you start, covering every muscle group. Tap one for how to do it."
-                         : "Turn on to add five stretches to the end of every workout.")
-                        .appFont(.footnote)
+                    if cooldownEnabled {
+                        Text("Five static stretches added to the end of every workout you start, covering every muscle group. Tap one for how to do it.")
+                            .appFont(.footnote)
+                    }
                 }
 
                 Section {
@@ -209,10 +210,10 @@ struct SettingsView: View {
                 } header: {
                     Text("Cardio")
                 } footer: {
-                    Text(cardioEnabled
-                         ? "Added to every workout you start. You can change the minutes on the day before pressing Start."
-                         : "Turn on to add a cardio session to every workout.")
-                        .appFont(.footnote)
+                    if cardioEnabled {
+                        Text("Added to every workout you start. You can change the minutes on the day before pressing Start.")
+                            .appFont(.footnote)
+                    }
                 }
 
                 Section {
@@ -221,9 +222,6 @@ struct SettingsView: View {
                     } label: {
                         Label("Exercise preferences", systemImage: "star")
                     }
-                } footer: {
-                    Text("Your preference lifts, and the exercises Milo should never give you.")
-                        .appFont(.footnote)
                 }
 
                 Section {

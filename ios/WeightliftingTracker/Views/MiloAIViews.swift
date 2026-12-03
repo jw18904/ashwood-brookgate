@@ -14,13 +14,8 @@ struct OptimisedSetupView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("Milo builds today's workout around your freshest muscles. Tell him what you've got.")
-                    .font(.custom(AppFont.small, size: 20, relativeTo: .body))
-                    .foregroundStyle(Theme.smallText)
-
                 Text("How long have you got?")
                     .appFont(.title3)
-                    .padding(.top, 4)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
                     ForEach(options, id: \.self) { option in
                         let isOn = option == minutes
