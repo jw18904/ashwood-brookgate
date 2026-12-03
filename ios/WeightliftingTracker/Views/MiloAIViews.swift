@@ -61,8 +61,6 @@ struct OptimisedSetupView: View {
                         .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                 }
-                Text("Bodyweight exercises are always included. A bench is assumed if you have a barbell or dumbbells. Full gym includes machines, cables, kettlebells and everything else.")
-                    .appFont(.footnote)
             }
             .padding()
         }
