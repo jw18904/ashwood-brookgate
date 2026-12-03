@@ -152,10 +152,8 @@ enum WorkoutGenerator {
 
         var pools: [MuscleGroup: [LibraryExercise]] = [:]
         for (group, _) in split.groupWeights {
-            var pool = interleaved(weightedShuffle(available(in: group, kits: kits), preferred: preferred, using: &rng))
-            // Lead with a big lift where there is one.
-            if let first = pool.firstIndex(where: { $0.role == .compound }) { pool.insert(pool.remove(at: first), at: 0) }
-            pools[group] = pool
+            pools[group] = pool(weightedShuffle(available(in: group, kits: kits), preferred: preferred, using: &rng),
+                                for: group)
         }
         let total = pools.values.reduce(0) { $0 + $1.count }
         guard total > 0 else { return nil }
@@ -186,7 +184,9 @@ enum WorkoutGenerator {
             if let pick = candidates.randomElement(using: &rng) {
                 let target = chosen[pick.group]?.isEmpty == false
                     ? pick.group : chosen.max { $0.value.count < $1.value.count }?.key ?? pick.group
-                if chosen[target]?.isEmpty == false { chosen[target]?.removeLast() }
+                if let picked = chosen[target], !picked.isEmpty {
+                    chosen[target]?.remove(at: dropIndex(in: picked, makingRoomFor: pick.lift))
+                }
                 chosen[pick.group, default: []].append(pick.lift)
             }
         }
@@ -225,8 +225,35 @@ enum WorkoutGenerator {
         return result
     }
 
+    /// Leg workouts cover as many leg muscles as they can, in this order: a short one gets the
+    /// big three and calves, a longer one adds inner thighs before doubling up on anything.
+    static let legMusclePriority: [Muscle] = [.quads, .hamstrings, .glutes, .calves, .adductors]
+
+    /// A group's exercises in the order they're picked: alternating between primary muscles,
+    /// led by a big lift where there is one. Legs go round every leg muscle in turn
+    /// (`legMusclePriority`); other groups take their muscles in whatever order the shuffle gave.
+    static func pool(_ shuffled: [LibraryExercise], for group: MuscleGroup) -> [LibraryExercise] {
+        if group == .legs {
+            return interleaved(shuffled, priority: legMusclePriority)
+        }
+        var pool = interleaved(shuffled)
+        if let first = pool.firstIndex(where: { $0.role == .compound }) { pool.insert(pool.remove(at: first), at: 0) }
+        return pool
+    }
+
+    /// Which picked exercise gives way to a preference lift: one working the same muscle,
+    /// else one doubling up on a muscle, else the last; so the workout keeps its spread.
+    static func dropIndex(in picked: [LibraryExercise], makingRoomFor lift: LibraryExercise) -> Int {
+        if let same = picked.lastIndex(where: { $0.primaryMuscle == lift.primaryMuscle }) { return same }
+        let counts = Dictionary(picked.map { ($0.primaryMuscle, 1) }, uniquingKeysWith: +)
+        if let doubled = picked.lastIndex(where: { (counts[$0.primaryMuscle] ?? 0) > 1 }) { return doubled }
+        return picked.count - 1
+    }
+
     /// Reorders exercises to alternate between primary muscles (e.g. quads, hamstrings, glutes, calves).
-    private static func interleaved(_ exercises: [LibraryExercise]) -> [LibraryExercise] {
+    /// With a `priority`, the muscles go round in that order (others after) and the first of them
+    /// with a big lift leads with it.
+    static func interleaved(_ exercises: [LibraryExercise], priority: [Muscle]? = nil) -> [LibraryExercise] {
         var buckets: [[LibraryExercise]] = []
         var index: [Muscle: Int] = [:]
         for exercise in exercises {
@@ -235,6 +262,18 @@ enum WorkoutGenerator {
             } else {
                 index[exercise.primaryMuscle] = buckets.count
                 buckets.append([exercise])
+            }
+        }
+        if let priority {
+            let rank = { (bucket: [LibraryExercise]) in
+                priority.firstIndex(of: bucket[0].primaryMuscle) ?? priority.count
+            }
+            buckets = buckets.enumerated()
+                .sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
+                .map(\.element)
+            if let b = buckets.firstIndex(where: { $0.contains { $0.role == .compound } }),
+               let i = buckets[b].firstIndex(where: { $0.role == .compound }) {
+                buckets[b].insert(buckets[b].remove(at: i), at: 0)
             }
         }
         var out: [LibraryExercise] = []
