@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Milo AI – Optimised Workout", step 1: how long you've got and what equipment you have.
+/// "Today's Optimized Workout", step 1: how long you've got and what equipment you have.
 struct OptimisedSetupView: View {
     let onNext: (Int, [EquipmentKit]) -> Void
 
@@ -72,7 +72,7 @@ struct OptimisedSetupView: View {
             .padding()
         }
         .background(Theme.background)
-        .navigationTitle("Milo AI")
+        .navigationTitle("Optimized Workout")
         .sensoryFeedback(.selection, trigger: selected)
         .sensoryFeedback(.selection, trigger: minutes)
         .safeAreaInset(edge: .bottom) {
@@ -108,7 +108,7 @@ struct OptimisedSetupView: View {
     }
 }
 
-/// "Milo AI – Optimised Workout", step 2: the muscle groups Milo picked (readiest first), lit up
+/// "Today's Optimized Workout", step 2: the muscle groups Milo picked (readiest first), lit up
 /// on Milo, and the exercises for them. Edit swaps, removes or adds exercises; "Looks good" goes on
 /// to the workout in its running order, which moves round the muscles in turn.
 struct OptimisedPlanView: View {
@@ -321,7 +321,7 @@ struct OptimisedPlanView: View {
             Button {
                 guard let plan else { return }
                 let ordered = WorkoutGenerator.alternated(plan.exercises, groups: plan.groups, store: store)
-                onAccept(WorkoutDraft(name: "Milo AI workout",
+                onAccept(WorkoutDraft(name: "Optimized workout",
                                       items: WorkoutGenerator.planItems(ordered, store: store)))
             } label: {
                 BigButtonLabel(title: "Looks good", color: .white)
@@ -334,7 +334,7 @@ struct OptimisedPlanView: View {
     }
 }
 
-/// A solid black, capsule-shaped button (Milo AI, and "Looks good" on Milo's plan).
+/// A solid black, capsule-shaped button (Today's Optimized Workout, and "Looks good" on Milo's plan).
 struct SolidBlackButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 

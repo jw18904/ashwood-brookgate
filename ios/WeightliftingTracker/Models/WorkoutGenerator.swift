@@ -372,7 +372,7 @@ enum WorkoutGenerator {
         return WorkoutDraft(name: "\(split.title) workout", items: planItems(ordered, store: store))
     }
 
-    // MARK: - Milo AI: optimised workout
+    // MARK: - Today's Optimized Workout
 
     /// Milo's suggestion: the muscle groups to train, readiest first, and the exercises for them.
     struct OptimisedPlan: Hashable {

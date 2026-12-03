@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Screens reachable from the Workout tab.
 enum HomeRoute: Hashable {
-    /// Milo AI: how long and what equipment, then Milo's plan.
+    /// Today's Optimized Workout: how long and what equipment, then Milo's plan.
     case optimisedSetup
     case optimisedPlan(Int, [EquipmentKit])
     case chooseSplit
@@ -75,17 +75,25 @@ struct HomeView: View {
 
                     VStack(spacing: 16) {
                         NavigationLink(value: HomeRoute.optimisedSetup) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "sparkles")
-                                    .font(.system(size: 17, weight: .bold))
-                                Text("Milo AI – Optimised Workout")
+                            // "BETA" sits up by the last T of "Workout".
+                            HStack(alignment: .top, spacing: 3) {
+                                Text("Today's Optimized Workout")
                                     .font(.appFont(.headline))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
+                                Text("BETA")
+                                    .font(.custom(AppFont.main, size: 9, relativeTo: .caption2))
+                                    .foregroundStyle(.black)
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 2)
+                                    .background(Capsule().fill(.white))
+                                    .offset(y: -5)
                             }
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding()
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("Today's Optimized Workout, beta")
                         }
                         .buttonStyle(SolidBlackButtonStyle())
                         NavigationLink(value: HomeRoute.chooseSplit) {
