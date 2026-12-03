@@ -2,6 +2,9 @@ import SwiftUI
 
 struct HistoryView: View {
     @EnvironmentObject private var logStore: WorkoutLogStore
+    @Environment(\.selectedTab) private var selectedTab
+    /// Changed when leaving this tab, so its page starts at the top again next time.
+    @State private var scrollReset = UUID()
 
     @State private var selectedDate = Calendar.current.startOfDay(for: Date())
     @State private var displayedMonth = Calendar.current.dateInterval(of: .month, for: Date())!.start
@@ -68,6 +71,8 @@ struct HistoryView: View {
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             }
+            .id(scrollReset)
+            .onChange(of: selectedTab) { old, _ in if old == .history { scrollReset = UUID() } }
             .themedList()
             .navigationTitle("History")
             .toolbar {

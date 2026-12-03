@@ -21,6 +21,9 @@ struct SettingsView: View {
 
     @State private var confirmingReplay = false
     @FocusState private var nameFocused: Bool
+    @Environment(\.selectedTab) private var selectedTab
+    /// Changed when leaving this tab, so its page starts at the top again next time.
+    @State private var scrollReset = UUID()
     @AppStorage(Strength.bodyweightKey) private var bodyweightKg = 0.0
 
     private var selectedGoal: TrainingGoal? { goalRaw.isEmpty ? nil : TrainingGoal.from(goalRaw) }
@@ -254,6 +257,8 @@ struct SettingsView: View {
             }
             .listRowBackground(Theme.panel)
         }
+        .id(scrollReset)
+        .onChange(of: selectedTab) { old, _ in if old == .settings { scrollReset = UUID() } }
         .themedList()
         .navigationTitle("Settings")
         .scrollDismissesKeyboard(.interactively)

@@ -24,6 +24,9 @@ struct HomeView: View {
 
     @EnvironmentObject private var store: WorkoutLogStore
     @Environment(\.showTab) private var showTab
+    @Environment(\.selectedTab) private var selectedTab
+    /// Changed when leaving this tab, so its page starts at the top again next time.
+    @State private var scrollReset = UUID()
     @State private var path: [HomeRoute] = []
     /// The routine being held down to delete.
     @State private var routineToDelete: Routine?
@@ -148,6 +151,8 @@ struct HomeView: View {
                 }
                 .padding()
             }
+            .id(scrollReset)
+            .onChange(of: selectedTab) { old, _ in if old == .workout { scrollReset = UUID() } }
             .background(Theme.background)
             .sensoryFeedback(.impact(weight: .medium), trigger: routineToDelete)
             .fullScreenCover(item: $routineToDelete) { routine in

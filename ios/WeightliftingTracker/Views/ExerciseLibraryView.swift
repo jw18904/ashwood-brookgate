@@ -3,6 +3,9 @@ import SwiftUI
 /// The Exercises tab: browse the library by muscle group, or search it.
 struct ExerciseLibraryView: View {
     @EnvironmentObject private var store: WorkoutLogStore
+    @Environment(\.selectedTab) private var selectedTab
+    /// Changed when leaving this tab, so its page starts at the top again next time.
+    @State private var scrollReset = UUID()
     @State private var search = ""
     /// Whether the search bar is active (so a tap elsewhere can close it, like its ✕).
     @State private var searching = false
@@ -59,6 +62,8 @@ struct ExerciseLibraryView: View {
                             }
                 .listRowBackground(Theme.panel)
             }
+            .id(scrollReset)
+            .onChange(of: selectedTab) { old, _ in if old == .exercises { scrollReset = UUID() } }
             .themedList()
             .overlay {
                 // Search bar open but nothing typed yet: tapping anywhere else closes it.

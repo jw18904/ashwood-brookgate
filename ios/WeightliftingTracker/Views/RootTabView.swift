@@ -17,6 +17,8 @@ struct ShowTabAction {
 extension EnvironmentValues {
     /// Switches to another tab (e.g. the streak badge opens History).
     @Entry var showTab = ShowTabAction { _ in }
+    /// The tab showing, so each tab can go back to the top when it's left.
+    @Entry var selectedTab = AppTab.workout
 }
 
 struct RootTabView: View {
@@ -53,6 +55,7 @@ struct RootTabView: View {
             }
         }
         .environment(\.showTab, ShowTabAction { tab = $0 })
+        .environment(\.selectedTab, tab)
         .appFont(.body)
         .tint(.white)
     }
