@@ -141,7 +141,8 @@ enum Strength {
         switch muscle {
         case .quads: return 0.30
         case .glutes, .hamstrings: return 0.25
-        case .calves, .adductors: return 0.10
+        case .calves: return 0.10
+        case .adductors, .abductors: return 0.05
         case .back: return 0.60
         case .traps, .lowerBack: return 0.20
         default: return 1

@@ -208,7 +208,7 @@ private struct ExerciseChoiceList: View {
 
 extension ExerciseChoiceList {
     /// The leg muscles in the order their sections appear.
-    static let legMuscleOrder: [Muscle] = [.quads, .hamstrings, .glutes, .calves, .adductors]
+    static let legMuscleOrder: [Muscle] = [.quads, .hamstrings, .glutes, .calves, .adductors, .abductors]
 
     /// Legs are split into a section per muscle (quads, hamstrings…), each keeping the ranked
     /// order (preference lifts first, then most done, then A–Z). Other groups are one list.
@@ -218,7 +218,12 @@ extension ExerciseChoiceList {
         return muscles.compactMap { muscle in
             let matching = exercises.filter { $0.primaryMuscle == muscle }
             guard !matching.isEmpty else { return nil }
-            return (muscle == .adductors ? "Adductors (inner thighs)" : muscle.title, matching)
+            let title = switch muscle {
+            case .adductors: "Adductors (inner thighs)"
+            case .abductors: "Abductors (outer hips)"
+            default: muscle.title
+            }
+            return (title, matching)
         }
     }
 }

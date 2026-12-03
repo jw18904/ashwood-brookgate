@@ -165,7 +165,7 @@ enum WorkoutGenerator {
 
     /// Which muscle comes first when two are equally fresh: big muscles before small ones.
     static let musclePriority: [Muscle] = [.quads, .hamstrings, .glutes, .chest, .back, .shoulders,
-                                           .calves, .adductors, .triceps, .biceps, .traps, .lowerBack,
+                                           .calves, .adductors, .abductors, .triceps, .biceps, .traps, .lowerBack,
                                            .core, .forearms]
 
     /// The split's muscles, freshest first: the most recovered; then, between equally recovered

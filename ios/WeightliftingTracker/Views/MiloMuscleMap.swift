@@ -49,7 +49,7 @@ struct MiloMuscleMap: View {
         case (.traps, .back): return traps
         case (.back, .back): return upperBack
         case (.lowerBack, .back): return lowerBack
-        case (.glutes, .back): return glutes
+        case (.glutes, .back), (.abductors, .back): return glutes
         case (.hamstrings, .back): return hamstrings
         case (.calves, .back): return calves
         case (.calves, .front): return shins

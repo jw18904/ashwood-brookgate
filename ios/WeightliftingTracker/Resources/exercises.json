@@ -4388,8 +4388,10 @@
     "id": "hip-abduction-machine",
     "name": "Hip Abduction Machine",
     "muscleGroup": "legs",
-    "primaryMuscle": "glutes",
-    "secondaryMuscles": [],
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": [
+      "glutes"
+    ],
     "equipment": [
       "machine"
     ],
@@ -4403,8 +4405,10 @@
     "id": "cable-hip-abduction",
     "name": "Cable Hip Abduction",
     "muscleGroup": "legs",
-    "primaryMuscle": "glutes",
-    "secondaryMuscles": [],
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": [
+      "glutes"
+    ],
     "equipment": [
       "cable"
     ],
@@ -4663,9 +4667,9 @@
     "id": "resistance-band-lateral-walk",
     "name": "Resistance Band Lateral Walk",
     "muscleGroup": "legs",
-    "primaryMuscle": "glutes",
+    "primaryMuscle": "abductors",
     "secondaryMuscles": [
-      "adductors"
+      "glutes"
     ],
     "equipment": [
       "resistanceBand"
@@ -6237,6 +6241,100 @@
     ],
     "durationSeconds": null,
     "instructions": "Stand with your feet wide. Shift your weight to one side and squat down over that foot, keeping the other leg straight with toes up. Push back up and switch sides."
+  },
+  {
+    "id": "clamshell",
+    "name": "Clamshell",
+    "muscleGroup": "legs",
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
+    "durationSeconds": null,
+    "instructions": "Lie on your side with your hips and knees bent and your feet together. Keeping your feet touching, lift your top knee as high as you can without rolling your hips back, then lower. Switch sides."
+  },
+  {
+    "id": "resistance-band-clamshell",
+    "name": "Resistance Band Clamshell",
+    "muscleGroup": "legs",
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
+    "durationSeconds": null,
+    "instructions": "Lie on your side with a loop band just above your knees, hips and knees bent and feet together. Keeping your feet touching, lift your top knee against the band, pause, then lower. Switch sides."
+  },
+  {
+    "id": "side-lying-leg-raise",
+    "name": "Side-Lying Leg Raise",
+    "muscleGroup": "legs",
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
+    "durationSeconds": null,
+    "instructions": "Lie on your side with your legs straight and stacked. Lift your top leg to about 45° with your toes pointing forward, then lower slowly. Switch sides."
+  },
+  {
+    "id": "fire-hydrant",
+    "name": "Fire Hydrant",
+    "muscleGroup": "legs",
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": [
+      "glutes",
+      "core"
+    ],
+    "equipment": [],
+    "kits": [
+      "barbell",
+      "dumbbells",
+      "bands",
+      "nothing",
+      "fullGym"
+    ],
+    "durationSeconds": null,
+    "instructions": "On hands and knees, keep one knee bent at 90° and lift it out to the side until your thigh is level with your hip, then lower. Switch sides."
+  },
+  {
+    "id": "resistance-band-seated-hip-abduction",
+    "name": "Resistance Band Seated Hip Abduction",
+    "muscleGroup": "legs",
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "resistanceBand"
+    ],
+    "kits": [
+      "bands",
+      "fullGym"
+    ],
+    "durationSeconds": null,
+    "instructions": "Sit tall on the edge of a bench or chair with a loop band just above your knees. Push your knees apart as far as you can, pause, then let them come back slowly."
   },
   {
     "id": "box-jump",

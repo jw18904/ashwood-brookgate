@@ -2,7 +2,7 @@ import Foundation
 
 enum Muscle: String, Codable, CaseIterable, Identifiable, Hashable {
     case chest, back, shoulders, biceps, triceps, quads, hamstrings, glutes, calves, core
-    case forearms, traps, lowerBack, adductors
+    case forearms, traps, lowerBack, adductors, abductors
 
     var id: String { rawValue }
 
@@ -20,7 +20,7 @@ enum Muscle: String, Codable, CaseIterable, Identifiable, Hashable {
         case .shoulders: return .shoulders
         case .chest: return .chest
         case .core: return .abs
-        case .quads, .hamstrings, .glutes, .calves, .adductors: return .legs
+        case .quads, .hamstrings, .glutes, .calves, .adductors, .abductors: return .legs
         case .biceps: return .biceps
         case .triceps: return .triceps
         case .back, .traps, .lowerBack: return .back

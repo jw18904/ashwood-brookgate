@@ -168,7 +168,7 @@ struct StrengthSections: View {
         } footer: {
             Text("100 is where you started. Each muscle group moves with the change in its lifts' estimated one-rep max"
                  + (bodyweightKg > 0 ? " relative to your bodyweight" : "")
-                 + " from one session to the next, so adding new exercises doesn't move it. Legs weigh quads 30%, glutes and hamstrings 25% each, calves and inner thighs 10% each; back weighs lats 60%, traps and lower back 20% each.")
+                 + " from one session to the next, so adding new exercises doesn't move it. Legs weigh quads 30%, glutes and hamstrings 25% each, calves 10%, inner and outer thighs 5% each; back weighs lats 60%, traps and lower back 20% each.")
                 .appFont(.footnote)
         }
     }
