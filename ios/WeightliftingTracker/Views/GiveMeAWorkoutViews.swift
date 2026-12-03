@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Give me a workout", step 1: push, pull or legs, with how ready each is.
+/// "Traditional Splits", step 1: push, pull, legs or full body, with how ready each is.
 struct SplitChoiceView: View {
     @EnvironmentObject private var store: WorkoutLogStore
     let onChoose: (TrainingSplit) -> Void
@@ -25,7 +25,7 @@ struct SplitChoiceView: View {
             .padding()
         }
         .background(Theme.background)
-        .navigationTitle("Give me a workout")
+        .navigationTitle("Traditional Splits")
         .hidesTabBar()
     }
 }
@@ -87,7 +87,7 @@ struct ReadinessBar: View {
     }
 }
 
-/// "Give me a workout", step 2: the equipment the user has.
+/// "Traditional Splits", step 2: the equipment the user has.
 struct EquipmentChoiceView: View {
     let split: TrainingSplit
     let onNext: ([EquipmentKit]) -> Void
@@ -167,7 +167,7 @@ struct EquipmentChoiceView: View {
     }
 }
 
-/// "Give me a workout", step 3: how long, then generate.
+/// "Traditional Splits", step 3: how long, then generate.
 struct DurationChoiceView: View {
     @EnvironmentObject private var store: WorkoutLogStore
 

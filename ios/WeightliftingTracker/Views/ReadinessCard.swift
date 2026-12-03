@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Home screen: how recovered each muscle group is (the same 4-day model as "Give me a workout"),
+/// Home screen: how recovered each muscle group is (the same 4-day model as "Traditional Splits"),
 /// as a compact two-column list of bars shaded from white (ready) to dark (just trained).
-/// Tapping it starts "Give me a workout".
+/// Tapping it starts "Traditional Splits".
 struct ReadinessCard: View {
     @EnvironmentObject private var store: WorkoutLogStore
 

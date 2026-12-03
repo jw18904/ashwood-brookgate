@@ -2,6 +2,9 @@ import SwiftUI
 
 /// Screens reachable from the Workout tab.
 enum HomeRoute: Hashable {
+    /// Milo AI: how long and what equipment, then Milo's plan.
+    case optimisedSetup
+    case optimisedPlan(Int, [EquipmentKit])
     case chooseSplit
     case chooseEquipment(TrainingSplit)
     case chooseDuration(TrainingSplit, [EquipmentKit])
@@ -71,14 +74,29 @@ struct HomeView: View {
                     }
 
                     VStack(spacing: 16) {
-                        NavigationLink(value: HomeRoute.chooseSplit) {
-                            BigButtonLabel(title: "Give me a workout", color: .black)
+                        NavigationLink(value: HomeRoute.optimisedSetup) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "sparkles")
+                                    .font(.system(size: 17, weight: .bold))
+                                Text("Milo AI – Optimised Workout")
+                                    .font(.appFont(.headline))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding()
                         }
+                        .buttonStyle(SolidBlackButtonStyle())
+                        NavigationLink(value: HomeRoute.chooseSplit) {
+                            BigButtonLabel(title: "Traditional Splits", color: .black)
+                        }
+                        .buttonStyle(SolidWhiteButtonStyle())
                         NavigationLink(value: HomeRoute.chooseMuscles) {
                             BigButtonLabel(title: "Create my own workout", color: .black)
                         }
+                        .buttonStyle(SolidWhiteButtonStyle())
                     }
-                    .buttonStyle(SolidWhiteButtonStyle())
 
                     if deloadTick >= 0, Deload.isActive {
                         LighterWeekBanner(until: Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: Deload.untilKey))) {
@@ -111,7 +129,7 @@ struct HomeView: View {
                         ReadinessCard()
                     }
                     .buttonStyle(PopupButtonStyle())
-                    .accessibilityHint("Opens Give me a workout")
+                    .accessibilityHint("Opens Traditional Splits")
 
                     if !store.routines.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
@@ -175,6 +193,14 @@ struct HomeView: View {
             #endif
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
+                case .optimisedSetup:
+                    OptimisedSetupView { minutes, kits in
+                        path.append(.optimisedPlan(minutes, kits))
+                    }
+                case .optimisedPlan(let minutes, let kits):
+                    OptimisedPlanView(minutes: minutes, kits: kits) { draft in
+                        path.append(.setup(draft))
+                    }
                 case .chooseSplit:
                     SplitChoiceView { split in
                         path.append(.chooseEquipment(split))
