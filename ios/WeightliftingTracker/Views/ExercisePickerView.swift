@@ -204,6 +204,10 @@ private struct ExerciseChoiceList: View {
                     } header: {
                         if let title = section.title {
                             Text(title)
+                                .font(.custom(AppFont.main, size: 26, relativeTo: .title2))
+                                .foregroundStyle(Theme.mainText)
+                                .textCase(nil)
+                                .padding(.top, 6)
                         }
                     } footer: {
                         if section.title == sections.last?.title {
