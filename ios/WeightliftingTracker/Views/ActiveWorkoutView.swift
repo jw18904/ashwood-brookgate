@@ -200,6 +200,8 @@ struct ActiveWorkoutView: View {
             offerFinishIfAllDone()
         }
         .onChange(of: feelPrompt) { offerFinishIfAllDone() }
+        // Rating an exercise on its card can be the last thing left before finishing.
+        .onChange(of: unratedCount) { offerFinishIfAllDone() }
         .onAppear { finishedNames = Set(session.plan.filter { isDone($0) }.map(\.exerciseName)) }
         .sensoryFeedback(.impact(weight: .medium), trigger: currentName)
         .sensoryFeedback(.impact(weight: .heavy), trigger: cheering) { _, new in new != nil }
@@ -618,24 +620,33 @@ struct ActiveWorkoutView: View {
             : "You've still got \(stretchesLeft) stretches left in your cool-down."
     }
 
+    /// Finished exercises still waiting for a "How did that feel?" rating, in the pop-up or on their cards.
+    private var unratedCount: Int {
+        session.plan.filter { needsFeel($0.exerciseName) }.count
+    }
+
     /// Every exercise in the plan has all its sets logged.
     private var allDone: Bool {
         !session.plan.isEmpty && session.plan.allSatisfy(isDone)
     }
 
     /// Once the last set of the workout is logged: no rest (there's nothing left to rest for),
-    /// and, after any "How did that feel?" is answered, offer to finish.
+    /// and, once every exercise's "How did that feel?" is answered, offer to finish. (With any
+    /// left unrated, Finish at the top still works whenever you like.)
     private func offerFinishIfAllDone() {
         guard allDone else {
             offeredFinish = false   // e.g. exercises were added, so offer again when they're done
             return
         }
         restTimer.skip()
-        guard feelPrompt == nil, !offeredFinish else { return }
+        guard feelPrompt == nil, unratedCount == 0, !offeredFinish else { return }
         offeredFinish = true
         Task {
             try? await Task.sleep(for: .milliseconds(450))   // let the last tick land first
-            guard allDone, feelPrompt == nil, !showingComplete else { return }
+            guard allDone, feelPrompt == nil, unratedCount == 0, !showingComplete else {
+                offeredFinish = false
+                return
+            }
             withoutAnimation { offeringFinish = true }
         }
     }
