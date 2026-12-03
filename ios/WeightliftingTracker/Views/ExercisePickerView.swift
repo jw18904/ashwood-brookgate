@@ -65,13 +65,15 @@ struct ExercisePickerView: View {
                 } else {
                     Section {
                         ForEach(muscleGroups) { group in
-                            groupRow(group)
+                            groupRow(group, first: group == muscleGroups.first)
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                         }
-                    } header: {
-                        Text("Pick a muscle group")
                     } footer: {
-                        Text("Choose from as many groups as you like; your picks are kept as you go back and forth.")
+                        Text("Tap a muscle group to pick its exercises. Your picks are kept as you go back and forth.")
                             .appFont(.footnote)
+                            .padding(.top, 8)
                     }
                 }
             }
@@ -81,38 +83,53 @@ struct ExercisePickerView: View {
         .searchable(text: $search, prompt: "Search all exercises")
     }
 
-    private func groupRow(_ group: MuscleGroup) -> some View {
-        let exercises = ExerciseLibrary.exercises(in: group)
-        let picked = exercises.filter { selectedIDs.contains($0.id) }.count
+    /// A muscle group: its name, big, with Milo showing its muscles in red, and how many of
+    /// its exercises are picked (once there are any). A thin white line above all but the first.
+    private func groupRow(_ group: MuscleGroup, first: Bool) -> some View {
+        let picked = ExerciseLibrary.exercises(in: group).filter { selectedIDs.contains($0.id) }.count
         return Button {
             openGroup = group
         } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(group.title)
-                        .font(.custom(AppFont.main, size: 20, relativeTo: .title3))
+                        .font(.custom(AppFont.main, size: 46, relativeTo: .largeTitle))
                         .foregroundStyle(Theme.mainText)
-                    Text("\(exercises.count) exercises")
-                        .appFont(.caption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    if picked > 0 {
+                        HStack(spacing: 5) {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .heavy))
+                            Text("\(picked) picked")
+                                .font(.custom(AppFont.small, size: 19, relativeTo: .subheadline))
+                        }
+                        .foregroundStyle(.black)
+                        .transition(.opacity)
+                    }
                 }
-                Spacer()
-                if picked > 0 {
-                    Label("\(picked)", systemImage: "checkmark")
-                        .font(.custom(AppFont.main, size: 14, relativeTo: .caption))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(.black))
-                        .accessibilityLabel("\(picked) picked")
-                }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.8))
+                Spacer(minLength: 8)
+                MiloFigure(side: group == .back || group == .triceps ? .back : .front,
+                           highlight: { muscle in muscle.group == group ? .primary : .none })
+                    .frame(height: 92)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 20, weight: .heavy))
+                    .foregroundStyle(.white)
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, 12)
+            .overlay(alignment: .top) {
+                if !first {
+                    Rectangle()
+                        .fill(.white.opacity(0.35))
+                        .frame(height: 1)
+                }
+            }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PopupButtonStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(group.title + (picked > 0 ? ", \(picked) picked" : ""))
+        .accessibilityAddTraits(.isButton)
     }
 
     /// While stepping through the chosen groups, the group after this one (nil on the last).

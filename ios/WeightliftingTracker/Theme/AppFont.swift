@@ -63,6 +63,10 @@ enum AppFont {
         nav.compactAppearance = bar
         nav.compactScrollEdgeAppearance = bar
 
+        // Search boxes type (and show their prompt) in the serif.
+        UITextField.appearance(whenContainedInInstancesOf: [UISearchBar.self]).font =
+            uiFont(small, size: 19, textStyle: .body)
+
         let tabFont = uiFont(small, size: 13, textStyle: .caption2)
         let tabItem = UITabBarItem.appearance()
         let tabAttributes: [NSAttributedString.Key: Any] = [.font: tabFont, .foregroundColor: Theme.uiSmallText]
