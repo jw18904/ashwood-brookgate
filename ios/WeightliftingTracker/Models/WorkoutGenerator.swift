@@ -253,8 +253,9 @@ enum WorkoutGenerator {
             chosen.append(pick)
         }
 
-        // Freshest muscle first; within a muscle, big lifts first.
-        let position = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
+        // Freshest muscle first; within a muscle, big lifts first. Abs always come last.
+        var position = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
+        position[.core] = order.count + 1
         let ordered = chosen.enumerated().sorted { a, b in
             let ma = position[a.element.primaryMuscle] ?? order.count
             let mb = position[b.element.primaryMuscle] ?? order.count
