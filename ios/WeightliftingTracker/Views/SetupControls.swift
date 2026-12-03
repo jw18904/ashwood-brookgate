@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// One exercise in workout setup: name and details on top, then tiles for sets,
-/// reps (or seconds) and weight, each with the value between a − and a + button.
+/// One exercise in workout setup: name and details on top, then one row of tiles for sets,
+/// reps (or seconds) and weight, each with a + above the value and a − below it.
 struct SetupExerciseCard: View {
     let number: Int
     /// "A1", "A2"… for exercises in a superset (shown instead of the number).
@@ -39,18 +39,19 @@ struct SetupExerciseCard: View {
                 }
             }
 
-            HStack(spacing: 10) {
-                SetupTile(label: "Sets") {
-                    NumberStepper(value: $sets, range: 1...10, step: 1)
+            HStack(spacing: 8) {
+                SetupTile(label: "Sets", boldLabel: true) {
+                    NumberStepper(value: $sets, range: 1...10, step: 1, vertical: true)
                 }
-                SetupTile(label: isTimed ? "Seconds each"
-                          : exercise.map { "Reps (\(Progression.scheme(for: $0).rangeText))" } ?? "Reps each") {
-                    NumberStepper(value: $reps, range: isTimed ? 5...600 : 1...50, step: isTimed ? 5 : 1)
+                SetupTile(label: isTimed ? "Seconds"
+                          : exercise.map { "Reps (\(Progression.scheme(for: $0).rangeText))" } ?? "Reps",
+                          boldLabel: true) {
+                    NumberStepper(value: $reps, range: isTimed ? 5...600 : 1...50, step: isTimed ? 5 : 1,
+                                  vertical: true)
                 }
-            }
-
-            SetupTile(label: "Weight") {
-                WeightStepper(text: $weightText)
+                SetupTile(label: "Weight", boldLabel: true) {
+                    WeightStepper(text: $weightText, vertical: true)
+                }
             }
 
             if let lastTime {
@@ -76,18 +77,31 @@ struct SetupExerciseCard: View {
 /// A lighter rounded tile with a small serif label above its control.
 struct SetupTile<Content: View>: View {
     let label: String
+    /// The label in the app's bold font (white) rather than the small serif.
+    var boldLabel = false
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(label)
-                .appFont(.caption)
+            Group {
+                if boldLabel {
+                    Text(label)
+                        .font(.custom(AppFont.main, size: 14, relativeTo: .caption))
+                        .foregroundStyle(Theme.mainText)
+                } else {
+                    Text(label)
+                        .appFont(.caption)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             content
                 .environment(\.keypadTitle, label)
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Tiles in a row share it equally, whatever their labels and numbers.
+        .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.16)))
     }
 }
@@ -98,6 +112,8 @@ struct NumberStepper: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
+    /// + above the number and − below, for narrow tiles.
+    var vertical = false
 
     @Environment(\.keypadTitle) private var keypadTitle
     @State private var typed = ""
@@ -106,10 +122,11 @@ struct NumberStepper: View {
     private let numberFont = Font.custom(AppFont.main, size: 30, relativeTo: .title)
 
     var body: some View {
-        HStack(spacing: 4) {
-            StepButton(systemImage: "minus", enabled: value > range.lowerBound) {
-                change(to: value - step)
-            }
+        StepperLayout(vertical: vertical,
+                      minus: StepButton(systemImage: "minus", enabled: value > range.lowerBound,
+                                        size: vertical ? 34 : 36) { change(to: value - step) },
+                      plus: StepButton(systemImage: "plus", enabled: value < range.upperBound,
+                                       size: vertical ? 34 : 36) { change(to: value + step) }) {
             Text("\(value)")
                 .font(numberFont)
                 .foregroundStyle(Theme.mainText)
@@ -129,9 +146,6 @@ struct NumberStepper: View {
                 }
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint("Double-tap to type a number")
-            StepButton(systemImage: "plus", enabled: value < range.upperBound) {
-                change(to: value + step)
-            }
         }
         .sensoryFeedback(.selection, trigger: value) { _, _ in !typing }
         // Kept up to date while typing, so logging a set with the keypad open uses it.
@@ -159,23 +173,26 @@ struct WeightStepper: View {
     @Binding var text: String
     /// For half-width tiles: shows "BW" rather than "Bodyweight" when empty.
     var compact = false
+    /// + above the weight and − below, for narrow tiles.
+    var vertical = false
 
     @Environment(\.keypadTitle) private var keypadTitle
     @State private var typed = ""
     @State private var typing = false
 
-    private var placeholder: String { compact ? "BW" : "Bodyweight" }
+    private var placeholder: String { compact || vertical ? "BW" : "Bodyweight" }
     private var unit: WeightUnit { WeightUnit.current }
     /// The weight, in the chosen unit.
     private var amount: Double { Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0 }
-    private var numberFont: Font { .custom(AppFont.main, size: compact ? 24 : 30, relativeTo: .title) }
+    private var numberFont: Font { .custom(AppFont.main, size: compact ? 24 : vertical ? 28 : 30, relativeTo: .title) }
 
     var body: some View {
-        HStack(spacing: 4) {
-            StepButton(systemImage: "minus", enabled: amount > 0) {
-                change(up: false)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: compact ? 1 : 4) {
+        StepperLayout(vertical: vertical,
+                      minus: StepButton(systemImage: "minus", enabled: amount > 0,
+                                        size: vertical ? 34 : 36) { change(up: false) },
+                      plus: StepButton(systemImage: "plus", enabled: true,
+                                       size: vertical ? 34 : 36) { change(up: true) }) {
+            HStack(alignment: .firstTextBaseline, spacing: compact || vertical ? 2 : 4) {
                 Text(text.isEmpty ? placeholder : text)
                     .font(numberFont)
                     .foregroundStyle(text.isEmpty ? Color.white.opacity(0.55) : Theme.mainText)
@@ -200,9 +217,6 @@ struct WeightStepper: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("Double-tap to type a weight")
-            StepButton(systemImage: "plus", enabled: true) {
-                change(up: true)
-            }
         }
         .sensoryFeedback(.selection, trigger: text) { _, _ in !typing }
         // Kept up to date while typing, so logging a set with the keypad open uses it.
@@ -248,14 +262,15 @@ func dismissKeyboard() {
 struct StepButton: View {
     let systemImage: String
     let enabled: Bool
+    var size: CGFloat = 36
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .heavy))
+                .font(.system(size: size * 0.42, weight: .heavy))
                 .foregroundStyle(.black)
-                .frame(width: 36, height: 36)
+                .frame(width: size, height: size)
                 .background(Circle().fill(.white))
         }
         .buttonStyle(.plain)
@@ -263,5 +278,29 @@ struct StepButton: View {
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.35)
         .accessibilityLabel(systemImage == "plus" ? "Increase" : "Decrease")
+    }
+}
+
+/// − value + across, or + over the value over − when `vertical`.
+struct StepperLayout<Value: View>: View {
+    let vertical: Bool
+    let minus: StepButton
+    let plus: StepButton
+    @ViewBuilder let value: Value
+
+    var body: some View {
+        if vertical {
+            VStack(spacing: 6) {
+                plus
+                value
+                minus
+            }
+        } else {
+            HStack(spacing: 4) {
+                minus
+                value
+                plus
+            }
+        }
     }
 }
