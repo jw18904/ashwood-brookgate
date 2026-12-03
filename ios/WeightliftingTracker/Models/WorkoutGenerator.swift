@@ -61,6 +61,24 @@ enum Readiness {
         return readiness
     }
 
+    /// How recovered each individual muscle is, 0 to 1, worked out the same way as `byGroup`
+    /// (a muscle helping out tires half as much). Muscles not trained lately are left out (fully ready).
+    @MainActor
+    static func byMuscle(store: WorkoutLogStore, now: Date = Date()) -> [Muscle: Double] {
+        var readiness: [Muscle: Double] = [:]
+        let since = now.addingTimeInterval(-recoveryHours * 3600)
+        for log in store.logs where log.date > since && !StretchLibrary.isStretch(log.exerciseName)
+            && !CardioLibrary.isCardio(log.exerciseName) {
+            guard let exercise = ExerciseLibrary.exercise(named: log.exerciseName) else { continue }
+            let recovered = min(1, max(0, now.timeIntervalSince(log.date) / 3600 / recoveryHours))
+            readiness[exercise.primaryMuscle] = min(readiness[exercise.primaryMuscle] ?? 1, recovered)
+            for muscle in exercise.secondaryMuscles where muscle != exercise.primaryMuscle {
+                readiness[muscle] = min(readiness[muscle] ?? 1, 0.5 + recovered / 2)
+            }
+        }
+        return readiness
+    }
+
     /// Weighted average readiness of the split's muscle groups.
     static func of(_ split: TrainingSplit, groups: [MuscleGroup: Double]) -> Double {
         let weights = split.groupWeights
@@ -142,148 +160,125 @@ enum WorkoutGenerator {
         .map(\.exercise)
     }
 
+    /// Exercises given to each muscle before moving on to the next-freshest one.
+    static let exercisesPerMuscle = 2
+
+    /// Which muscle comes first when two are equally fresh: big muscles before small ones.
+    static let musclePriority: [Muscle] = [.quads, .hamstrings, .glutes, .chest, .back, .shoulders,
+                                           .calves, .adductors, .triceps, .biceps, .traps, .lowerBack,
+                                           .core, .forearms]
+
+    /// The split's muscles, freshest first: the most recovered; then, between equally recovered
+    /// ones, the fewest sets in the last week; then the longest since it was last trained;
+    /// then big muscles before small.
+    @MainActor
+    static func musclesByFreshness(split: TrainingSplit, store: WorkoutLogStore, now: Date = Date()) -> [Muscle] {
+        let groups = Set(split.groupWeights.map(\.group))
+        let readiness = Readiness.byMuscle(store: store, now: now)
+        let weekAgo = now.addingTimeInterval(-7 * 86_400)
+        var weeklySets: [Muscle: Int] = [:]
+        var lastTrained: [Muscle: Date] = [:]
+        for log in store.logs where !StretchLibrary.isStretch(log.exerciseName) && !CardioLibrary.isCardio(log.exerciseName) {
+            guard let muscle = ExerciseLibrary.exercise(named: log.exerciseName)?.primaryMuscle else { continue }
+            if log.date > weekAgo { weeklySets[muscle, default: 0] += 1 }
+            lastTrained[muscle] = max(lastTrained[muscle] ?? .distantPast, log.date)
+        }
+        func rank(_ muscle: Muscle) -> Int { musclePriority.firstIndex(of: muscle) ?? musclePriority.count }
+        return Muscle.allCases
+            .filter { muscle in muscle.group.map { groups.contains($0) } ?? false }
+            .sorted { a, b in
+                let ra = readiness[a] ?? 1, rb = readiness[b] ?? 1
+                if abs(ra - rb) > 0.01 { return ra > rb }
+                let wa = weeklySets[a] ?? 0, wb = weeklySets[b] ?? 0
+                if wa != wb { return wa < wb }
+                let la = lastTrained[a] ?? .distantPast, lb = lastTrained[b] ?? .distantPast
+                if la != lb { return la < lb }
+                return rank(a) < rank(b)
+            }
+    }
+
     /// nil when no exercise in the split fits the equipment.
+    ///
+    /// The freshest muscle in the split gets two exercises, then the next-freshest two, and so on
+    /// down the list until the time's used up (going round again if every muscle has had its two).
+    /// The workout runs in that order, freshest muscle first, each muscle's big lift before its others.
     @MainActor
     static func generate(split: TrainingSplit, kits: Set<EquipmentKit>, minutes: Int,
                          store: WorkoutLogStore, now: Date = Date()) -> WorkoutDraft? {
         var rng = SystemRandomNumberGenerator()
-        let readiness = Readiness.byGroup(store: store, now: now)
         let preferred = Set(ExercisePreferences.lifts.map(\.exerciseID))
 
-        var pools: [MuscleGroup: [LibraryExercise]] = [:]
+        // Each muscle's exercises in a random order (preference lifts more likely early), big lift first.
+        var pools: [Muscle: [LibraryExercise]] = [:]
         for (group, _) in split.groupWeights {
-            pools[group] = pool(weightedShuffle(available(in: group, kits: kits), preferred: preferred, using: &rng),
-                                for: group)
+            for exercise in weightedShuffle(available(in: group, kits: kits), preferred: preferred, using: &rng) {
+                pools[exercise.primaryMuscle, default: []].append(exercise)
+            }
+        }
+        for (muscle, pool) in pools {
+            if let i = pool.firstIndex(where: { $0.role == .compound }) {
+                var reordered = pool
+                reordered.insert(reordered.remove(at: i), at: 0)
+                pools[muscle] = reordered
+            }
         }
         let total = pools.values.reduce(0) { $0 + $1.count }
         guard total > 0 else { return nil }
+        let count = min(exerciseCount(minutes: minutes), total)
 
-        // Share the exercises between the split's groups by weight, giving readier groups more,
-        // and groups still short of this week's set target (from the goal) a little more again.
-        let weekly = WeeklyVolume.sets(store: store, now: now)
-        let target = Double(TrainingGoal.current.weeklySets.lowerBound)
-        let shares = split.groupWeights.map { entry -> (group: MuscleGroup, share: Double) in
-            let behind = max(0, target - (weekly[entry.group] ?? 0)) / target
-            return (entry.group, entry.weight * max(readiness[entry.group] ?? 1, 0.15) * (0.75 + 0.5 * behind))
+        let order = musclesByFreshness(split: split, store: store, now: now).filter { !(pools[$0] ?? []).isEmpty }
+        var chosen: [LibraryExercise] = []
+        var taken: [Muscle: Int] = [:]
+        while chosen.count < count {
+            let before = chosen.count
+            for muscle in order where chosen.count < count {
+                let pool = pools[muscle] ?? []
+                let start = taken[muscle] ?? 0
+                let n = min(exercisesPerMuscle, pool.count - start, count - chosen.count)
+                guard n > 0 else { continue }
+                chosen += pool[start..<(start + n)]
+                taken[muscle] = start + n
+            }
+            if chosen.count == before { break }
         }
-        let allocation = allocate(min(exerciseCount(minutes: minutes), total), shares: shares,
-                                  limits: pools.mapValues(\.count))
 
-        var chosen: [MuscleGroup: [LibraryExercise]] = [:]
-        for (group, _) in split.groupWeights {
-            chosen[group] = Array((pools[group] ?? []).prefix(allocation[group] ?? 0))
-        }
         // A preference lift in most workouts (when one fits the split and equipment): if none was
-        // picked by chance, sometimes one takes the place of the last exercise picked in its group
-        // (or in the biggest group).
-        if !preferred.isEmpty, !chosen.values.joined().contains(where: { preferred.contains($0.id) }),
-           Double.random(in: 0..<1, using: &rng) < preferenceTopUpChance {
-            let candidates = split.groupWeights.flatMap { entry in
-                (pools[entry.group] ?? []).filter { preferred.contains($0.id) }.map { (group: entry.group, lift: $0) }
-            }
-            if let pick = candidates.randomElement(using: &rng) {
-                let target = chosen[pick.group]?.isEmpty == false
-                    ? pick.group : chosen.max { $0.value.count < $1.value.count }?.key ?? pick.group
-                if let picked = chosen[target], !picked.isEmpty {
-                    chosen[target]?.remove(at: dropIndex(in: picked, makingRoomFor: pick.lift))
-                }
-                chosen[pick.group, default: []].append(pick.lift)
-            }
+        // picked by chance, sometimes one takes the place of another exercise for the same muscle,
+        // else of the least fresh muscle's second exercise, else of the last one.
+        if !preferred.isEmpty, !chosen.contains(where: { preferred.contains($0.id) }),
+           Double.random(in: 0..<1, using: &rng) < preferenceTopUpChance,
+           let pick = pools.values.joined().filter({ preferred.contains($0.id) }).randomElement(using: &rng),
+           !chosen.isEmpty {
+            chosen.remove(at: dropIndex(in: chosen, makingRoomFor: pick))
+            chosen.append(pick)
         }
 
-        var items: [PlanItem] = []
-        for (group, _) in split.groupWeights {
-            for exercise in chosen[group] ?? [] {
-                let scheme = Progression.scheme(for: exercise)
-                let advice = Progression.suggest(for: exercise.name, store: store)
-                items.append(PlanItem(exerciseName: exercise.name, sets: advice?.sets ?? scheme.sets,
-                                      reps: advice?.reps ?? exercise.durationSeconds ?? scheme.low,
-                                      weightKg: advice?.weightKg))
-            }
-        }
-        // Big lifts first, while you're fresh.
-        let ordered = items.enumerated().sorted { a, b in
-            let ra = ExerciseLibrary.exercise(named: a.element.exerciseName)?.role == .compound ? 0 : 1
-            let rb = ExerciseLibrary.exercise(named: b.element.exerciseName)?.role == .compound ? 0 : 1
-            return (ra, a.offset) < (rb, b.offset)
+        // Freshest muscle first; within a muscle, big lifts first.
+        let position = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
+        let ordered = chosen.enumerated().sorted { a, b in
+            let ma = position[a.element.primaryMuscle] ?? order.count
+            let mb = position[b.element.primaryMuscle] ?? order.count
+            let ra = a.element.role == .compound ? 0 : 1
+            let rb = b.element.role == .compound ? 0 : 1
+            return (ma, ra, a.offset) < (mb, rb, b.offset)
         }.map(\.element)
-        return WorkoutDraft(name: "\(split.title) workout", items: ordered)
-    }
 
-    /// Proportional allocation (D'Hondt): each exercise goes to the group with the highest
-    /// share ÷ (exercises it already has + 1), skipping groups that have run out of exercises.
-    private static func allocate(_ count: Int, shares: [(group: MuscleGroup, share: Double)],
-                                 limits: [MuscleGroup: Int]) -> [MuscleGroup: Int] {
-        var result: [MuscleGroup: Int] = [:]
-        for _ in 0..<count {
-            let open = shares.filter { (result[$0.group] ?? 0) < (limits[$0.group] ?? 0) }
-            guard let next = open.max(by: {
-                $0.share / Double((result[$0.group] ?? 0) + 1) < $1.share / Double((result[$1.group] ?? 0) + 1)
-            }) else { break }
-            result[next.group, default: 0] += 1
+        let items = ordered.map { exercise -> PlanItem in
+            let scheme = Progression.scheme(for: exercise)
+            let advice = Progression.suggest(for: exercise.name, store: store)
+            return PlanItem(exerciseName: exercise.name, sets: advice?.sets ?? scheme.sets,
+                            reps: advice?.reps ?? exercise.durationSeconds ?? scheme.low,
+                            weightKg: advice?.weightKg)
         }
-        return result
-    }
-
-    /// Leg workouts cover as many leg muscles as they can, in this order: a short one gets the
-    /// big three and calves, a longer one adds inner thighs before doubling up on anything.
-    static let legMusclePriority: [Muscle] = [.quads, .hamstrings, .glutes, .calves, .adductors]
-
-    /// A group's exercises in the order they're picked: alternating between primary muscles,
-    /// led by a big lift where there is one. Legs go round every leg muscle in turn
-    /// (`legMusclePriority`); other groups take their muscles in whatever order the shuffle gave.
-    static func pool(_ shuffled: [LibraryExercise], for group: MuscleGroup) -> [LibraryExercise] {
-        if group == .legs {
-            return interleaved(shuffled, priority: legMusclePriority)
-        }
-        var pool = interleaved(shuffled)
-        if let first = pool.firstIndex(where: { $0.role == .compound }) { pool.insert(pool.remove(at: first), at: 0) }
-        return pool
+        return WorkoutDraft(name: "\(split.title) workout", items: items)
     }
 
     /// Which picked exercise gives way to a preference lift: one working the same muscle,
-    /// else one doubling up on a muscle, else the last; so the workout keeps its spread.
+    /// else the last one of a muscle that has two, else the last.
     static func dropIndex(in picked: [LibraryExercise], makingRoomFor lift: LibraryExercise) -> Int {
         if let same = picked.lastIndex(where: { $0.primaryMuscle == lift.primaryMuscle }) { return same }
         let counts = Dictionary(picked.map { ($0.primaryMuscle, 1) }, uniquingKeysWith: +)
         if let doubled = picked.lastIndex(where: { (counts[$0.primaryMuscle] ?? 0) > 1 }) { return doubled }
         return picked.count - 1
-    }
-
-    /// Reorders exercises to alternate between primary muscles (e.g. quads, hamstrings, glutes, calves).
-    /// With a `priority`, the muscles go round in that order (others after) and the first of them
-    /// with a big lift leads with it.
-    static func interleaved(_ exercises: [LibraryExercise], priority: [Muscle]? = nil) -> [LibraryExercise] {
-        var buckets: [[LibraryExercise]] = []
-        var index: [Muscle: Int] = [:]
-        for exercise in exercises {
-            if let i = index[exercise.primaryMuscle] {
-                buckets[i].append(exercise)
-            } else {
-                index[exercise.primaryMuscle] = buckets.count
-                buckets.append([exercise])
-            }
-        }
-        if let priority {
-            let rank = { (bucket: [LibraryExercise]) in
-                priority.firstIndex(of: bucket[0].primaryMuscle) ?? priority.count
-            }
-            buckets = buckets.enumerated()
-                .sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
-                .map(\.element)
-            if let b = buckets.firstIndex(where: { $0.contains { $0.role == .compound } }),
-               let i = buckets[b].firstIndex(where: { $0.role == .compound }) {
-                buckets[b].insert(buckets[b].remove(at: i), at: 0)
-            }
-        }
-        var out: [LibraryExercise] = []
-        var round = 0
-        while out.count < exercises.count {
-            for bucket in buckets where round < bucket.count {
-                out.append(bucket[round])
-            }
-            round += 1
-        }
-        return out
     }
 }
