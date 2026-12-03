@@ -168,21 +168,32 @@ private struct ExerciseChoiceList: View {
     var body: some View {
         let ranked = ExerciseLibrary.ranked(ExerciseLibrary.exercises(in: group), store: store)
         let matches = search.trimmingCharacters(in: .whitespaces).isEmpty ? ranked : ExerciseLibrary.search(search, in: ranked)
+        let sections = Self.sections(matches, in: group)
         List {
             Group {
-                Section {
-                    if matches.isEmpty {
+                if matches.isEmpty {
+                    Section {
                         Text("No \(group.title.lowercased()) exercises match “\(search)”")
                             .appFont(.subheadline)
                     }
-                    ForEach(matches) { exercise in
-                        ExerciseChoiceRow(exercise: exercise, showsGroup: false, selectedIDs: $selectedIDs) {
-                            detail = exercise
+                }
+                ForEach(sections, id: \.title) { section in
+                    Section {
+                        ForEach(section.exercises) { exercise in
+                            ExerciseChoiceRow(exercise: exercise, showsGroup: false, selectedIDs: $selectedIDs) {
+                                detail = exercise
+                            }
+                        }
+                    } header: {
+                        if let title = section.title {
+                            Text(title)
+                        }
+                    } footer: {
+                        if section.title == sections.last?.title {
+                            Text("Tap the circle to add an exercise. Tap its name to see how to do it and your history.")
+                                .appFont(.footnote)
                         }
                     }
-                } footer: {
-                    Text("Tap the circle to add an exercise. Tap its name to see how to do it and your history.")
-                        .appFont(.footnote)
                 }
             }
             .listRowBackground(Theme.panel)
@@ -191,6 +202,23 @@ private struct ExerciseChoiceList: View {
         .searchable(text: $search, prompt: "Search \(group.title.lowercased())")
         .navigationDestination(item: $detail) { exercise in
             ExerciseDetailView(exercise: exercise)
+        }
+    }
+}
+
+extension ExerciseChoiceList {
+    /// The leg muscles in the order their sections appear.
+    static let legMuscleOrder: [Muscle] = [.quads, .hamstrings, .glutes, .calves, .adductors]
+
+    /// Legs are split into a section per muscle (quads, hamstrings…), each keeping the ranked
+    /// order (preference lifts first, then most done, then A–Z). Other groups are one list.
+    static func sections(_ exercises: [LibraryExercise], in group: MuscleGroup) -> [(title: String?, exercises: [LibraryExercise])] {
+        guard group == .legs else { return exercises.isEmpty ? [] : [(nil, exercises)] }
+        let muscles = legMuscleOrder + Muscle.allCases.filter { !legMuscleOrder.contains($0) }
+        return muscles.compactMap { muscle in
+            let matching = exercises.filter { $0.primaryMuscle == muscle }
+            guard !matching.isEmpty else { return nil }
+            return (muscle == .adductors ? "Adductors (inner thighs)" : muscle.title, matching)
         }
     }
 }
