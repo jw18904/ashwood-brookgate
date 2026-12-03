@@ -76,7 +76,7 @@ struct ActiveWorkoutView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 12) {
-                    progressCard
+                    workoutClock
 
                     ForEach(shownPlan) { item in
                         if item.id == shownPlan.first(where: { CardioLibrary.isCardio($0.exerciseName) })?.id {
@@ -348,22 +348,15 @@ struct ActiveWorkoutView: View {
 
     // MARK: - Cards
 
-    private var progressCard: some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(loggedCount) of \(plannedCount) sets")
-                    .appFont(.headline)
-                    .contentTransition(.numericText(value: Double(loggedCount)))
-                Spacer()
-                Text(session.startedAt, style: .timer)
-                    .appFont(.subheadline)
-                    .monospacedDigit()
-            }
-            ProgressView(value: Double(min(loggedCount, plannedCount)), total: Double(max(plannedCount, 1)))
-                .tint(.white)
-        }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
+    /// How long the workout's been going, big at the top of the page.
+    private var workoutClock: some View {
+        Text(session.startedAt, style: .timer)
+            .font(.custom(AppFont.main, size: 34, relativeTo: .largeTitle))
+            .foregroundStyle(Theme.mainText)
+            .monospacedDigit()
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 4)
+            .accessibilityLabel("Workout time")
     }
 
     /// A finished exercise, folded up: black text, a tick and what was done. Tap to edit its sets.
