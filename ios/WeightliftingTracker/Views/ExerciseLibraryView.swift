@@ -155,7 +155,7 @@ struct ExerciseDetailView: View {
     private var isNever: Bool { ExercisePreferences.never(from: neverText).contains(exercise.id) }
 
     private var preferencesFooter: String {
-        if isPreferred { return "Comes up three times as often, and most workouts Milo makes you include a preference lift." }
+        if isPreferred { return "Comes up five times as often, and most workouts Milo makes you include a preference lift." }
         if isNever { return "Milo won't put this in the workouts he makes you. You can still add it yourself." }
         return "Star it to get it more often, or tell Milo to leave it out."
     }

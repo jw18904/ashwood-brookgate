@@ -134,7 +134,7 @@ enum WorkoutGenerator {
     static let setsPerExercise = 3
     /// How often a preference lift is forced in when none was picked by chance. Not every time:
     /// with only a few preference lifts, always forcing one would make them come up far more
-    /// than three times as often as other exercises.
+    /// than five times as often as other exercises.
     static var preferenceTopUpChance = 0.5
 
     static func exerciseCount(minutes: Int) -> Int {
@@ -151,7 +151,7 @@ enum WorkoutGenerator {
         }
     }
 
-    /// A random order in which preference lifts are three times as likely as other exercises to
+    /// A random order in which preference lifts are five times as likely as other exercises to
     /// come early (and so be picked): each gets a key u^(1/weight), highest first.
     static func weightedShuffle<R: RandomNumberGenerator>(_ exercises: [LibraryExercise], preferred: Set<String>,
                                                           using rng: inout R) -> [LibraryExercise] {

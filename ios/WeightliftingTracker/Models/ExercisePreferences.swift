@@ -1,7 +1,7 @@
 import Foundation
 
 /// A favourite lift (a "preference lift"). Milo puts one in most workouts he makes, and
-/// they come up three times as often as other exercises. It can carry what the user remembers
+/// they come up five times as often as other exercises. It can carry what the user remembers
 /// doing last time, which sets their first suggestion before they've logged it in Milo.
 struct PreferenceLift: Codable, Hashable, Identifiable {
     var exerciseID: String
@@ -33,7 +33,7 @@ enum ExercisePreferences {
     /// Exercise IDs, comma-separated.
     static let neverKey = "neverExerciseIDs"
     /// How many times as likely a preference lift is to come up in Milo's workouts.
-    static let weight = 3.0
+    static let weight = 5.0
 
     static func lifts(from text: String) -> [PreferenceLift] {
         guard let data = text.data(using: .utf8),

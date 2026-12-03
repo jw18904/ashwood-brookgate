@@ -43,7 +43,7 @@ struct ExercisePreferencesView: View {
                 } header: {
                     Label("Preference lifts", systemImage: "star")
                 } footer: {
-                    Text("Milo puts one of these in most workouts he makes you, and they come up three times as often as other exercises. Swipe to remove one.")
+                    Text("Milo puts one of these in most workouts he makes you, and they come up five times as often as other exercises. Swipe to remove one.")
                         .appFont(.footnote)
                 }
 
