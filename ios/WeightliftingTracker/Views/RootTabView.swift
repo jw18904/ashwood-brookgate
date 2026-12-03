@@ -31,6 +31,8 @@ struct RootTabView: View {
                 .transition(.opacity)
         } else {
             OnboardingView {
+                // However the welcome was started (e.g. again from Settings), it ends on Workout.
+                tab = .workout
                 withAnimation(.easeInOut(duration: 0.4)) { completedWelcome = true }
             }
             .transition(.opacity)
