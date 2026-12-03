@@ -10,6 +10,11 @@ struct SplitChoiceView: View {
         let recommended = Readiness.recommended(groups: groups)
         ScrollView {
             VStack(spacing: 16) {
+                // Too long for the bar at the top, so it's the page's own heading (it wraps).
+                Text("Select a traditional split workout")
+                    .appFont(.largeTitle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Muscles take about 4 days to fully recover. Here's how ready you are.")
                     .appFont(.subheadline)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -25,7 +30,10 @@ struct SplitChoiceView: View {
             .padding()
         }
         .background(Theme.background)
-        .navigationTitle("Traditional Splits")
+        .navigationTitle("")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .hidesTabBar()
     }
 }
