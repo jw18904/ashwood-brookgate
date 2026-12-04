@@ -7,8 +7,10 @@
 		<string>Jost-ExtraBoldItalic.ttf</string>
 		<string>InstrumentSerif-Italic.ttf</string>
 	</array>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
