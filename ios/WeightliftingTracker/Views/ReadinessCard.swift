@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Home screen: how recovered each muscle group is (the same 4-day model as "Traditional Splits"),
 /// as a ring per group straight on the orange. A ready group is a solid white circle with a tick;
-/// one still recovering is a ring that fills as it recovers, with the time left in the middle.
+/// one still recovering is a ring that fills as it recovers (VoiceOver says how long is left).
 /// The heading names the groups that are ready. Tapping it starts "Traditional Splits".
 struct ReadinessCard: View {
     @EnvironmentObject private var store: WorkoutLogStore
@@ -46,10 +46,6 @@ struct ReadinessCard: View {
                     Circle().trim(from: 0, to: max(0.02, readiness))
                         .stroke(.white, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    Text(Self.timeLeft(readiness))
-                        .font(.custom(AppFont.main, size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(Theme.mainText)
-                        .monospacedDigit()
                 }
             }
             .frame(width: 62, height: 62)
@@ -75,12 +71,6 @@ struct ReadinessCard: View {
         case 1: return "\(ready[0]) is ready to work"
         default: return ready.dropLast().joined(separator: ", ") + " & " + ready.last! + " are ready to work"
         }
-    }
-
-    /// Hours of the 4-day recovery still to go: "5h" under a day, otherwise "2d".
-    static func timeLeft(_ readiness: Double) -> String {
-        let hours = (1 - readiness) * Readiness.recoveryHours
-        return hours < 24 ? "\(max(1, Int(hours.rounded())))h" : "\(Int((hours / 24).rounded()))d"
     }
 
     private static func timeLeftSpoken(_ readiness: Double) -> String {
