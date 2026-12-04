@@ -24,6 +24,8 @@ struct WeightliftingTrackerApp: App {
         }
         #if canImport(UIKit)
         AppFont.applyToSystemBars()
+        // Pages stop dead at the top and bottom instead of stretching to show more orange.
+        UIScrollView.appearance().bounces = false
         #endif
     }
 
