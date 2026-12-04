@@ -70,8 +70,6 @@ struct ReplaceExerciseView: View {
                         .foregroundStyle(isPicked ? Color.black : Color.white)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(exercise.name)
-                        Text(exercise.equipmentSummary)
-                            .appFont(.caption)
                     }
                     Spacer(minLength: 8)
                 }

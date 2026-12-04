@@ -262,8 +262,10 @@ private struct ExerciseChoiceRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(exercise.name)
-                Text(subtitle)
-                    .appFont(.caption)
+                if let subtitle {
+                    Text(subtitle)
+                        .appFont(.caption)
+                }
             }
             Spacer(minLength: 0)
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -277,7 +279,7 @@ private struct ExerciseChoiceRow: View {
                     Color.clear.contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(exercise.name), \(subtitle)")
+                .accessibilityLabel(subtitle.map { "\(exercise.name), \($0)" } ?? exercise.name)
                 .accessibilityHint("Shows how to do it and your history")
 
                 Button(action: toggle) {
@@ -301,11 +303,9 @@ private struct ExerciseChoiceRow: View {
         }
     }
 
-    private var subtitle: String {
-        if showsGroup { return "\(exercise.muscleGroup.title) · \(exercise.equipmentSummary)" }
-        return exercise.muscleGroup == .legs
-            ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
-            : exercise.equipmentSummary
+    /// The muscle group, in search results across every group; nothing in a group's own list.
+    private var subtitle: String? {
+        showsGroup ? exercise.muscleGroup.title : nil
     }
 }
 

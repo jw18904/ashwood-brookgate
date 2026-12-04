@@ -154,8 +154,10 @@ struct PreferencePicker: View {
     private func row(_ exercise: LibraryExercise, showsMuscle: Bool) -> some View {
         let isOn = kind == .preferred ? preferredIDs.contains(exercise.id) : neverIDs.contains(exercise.id)
         let onOtherList = kind == .preferred ? neverIDs.contains(exercise.id) : preferredIDs.contains(exercise.id)
-        var detail = showsMuscle ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)" : exercise.equipmentSummary
-        if onOtherList { detail += kind == .preferred ? " · on your never list" : " · a preference lift" }
+        var details: [String] = []
+        if showsMuscle { details.append(exercise.primaryMuscle.title) }
+        if onOtherList { details.append(kind == .preferred ? "on your never list" : "a preference lift") }
+        let detail = details.joined(separator: " · ")
         return Button {
             withAnimation(.snappy) {
                 if kind == .preferred {
@@ -168,8 +170,10 @@ struct PreferencePicker: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(exercise.name)
-                    Text(detail)
-                        .appFont(.caption)
+                    if !detail.isEmpty {
+                        Text(detail)
+                            .appFont(.caption)
+                    }
                 }
                 Spacer(minLength: 8)
                 Image(systemName: isOn ? (kind == .preferred ? "star.circle.fill" : "nosign") : "circle")

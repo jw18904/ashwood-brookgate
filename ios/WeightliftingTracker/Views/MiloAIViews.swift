@@ -265,7 +265,7 @@ struct OptimisedPlanView: View {
                 Text(exercise.name)
                     .font(.custom(AppFont.main, size: 18, relativeTo: .headline))
                     .foregroundStyle(Theme.mainText)
-                Text("\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)")
+                Text(exercise.primaryMuscle.title)
                     .appFont(.caption)
                     .lineLimit(1)
             }

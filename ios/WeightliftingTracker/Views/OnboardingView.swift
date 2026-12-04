@@ -346,9 +346,6 @@ struct OnboardingView: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(exercise.name)
                                     .font(.custom(AppFont.main, size: 17, relativeTo: .headline))
-                                Text(exercise.equipmentSummary)
-                                    .font(.custom(AppFont.small, size: 17, relativeTo: .subheadline))
-                                    .opacity(0.75)
                             }
                             Spacer()
                             Image(systemName: isOn ? "checkmark.circle.fill" : "plus.circle")

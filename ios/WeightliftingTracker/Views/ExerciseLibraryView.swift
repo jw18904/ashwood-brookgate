@@ -120,11 +120,11 @@ struct LibraryExerciseRow: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(exercise.name)
-                Text(showsMuscle
-                     ? "\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)"
-                     : exercise.equipmentSummary)
-                    .appFont(.caption)
-                    .foregroundStyle(.secondary)
+                if showsMuscle {
+                    Text(exercise.primaryMuscle.title)
+                        .appFont(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 0)
             // A star for a preference lift, ⊘ for one Milo should never give you.

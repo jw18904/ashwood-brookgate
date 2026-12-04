@@ -32,7 +32,7 @@ struct SetupExerciseCard: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                     if let exercise {
-                        Text("\(exercise.primaryMuscle.title) · \(exercise.equipmentSummary)")
+                        Text(exercise.primaryMuscle.title)
                             .appFont(.subheadline)
                             .lineLimit(1)
                     }
