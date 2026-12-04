@@ -12,13 +12,6 @@ struct HistoryView: View {
     var body: some View {
         NavigationStack {
             List {
-                // The page's own heading, like the Workout tab's greeting, so it always shows.
-                Text("History")
-                    .appFont(.largeTitle)
-                    .accessibilityAddTraits(.isHeader)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                 Group {
                 Section {
                     MonthCalendarView(
@@ -83,19 +76,30 @@ struct HistoryView: View {
             .id(scrollReset)
             .onChange(of: selectedTab) { old, _ in if old == .history { scrollReset = UUID() } }
             .themedList()
-            .navigationTitle("")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+            // No top bar: the title sits where the Workout tab's greeting does (28 points down).
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HStack(alignment: .center) {
+                    Text("History")
+                        .appFont(.largeTitle)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 12)
                     NavigationLink {
                         DiaryView()
                     } label: {
-                        Label("Training diary", systemImage: "book.closed")
+                        Image(systemName: "book.closed")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(Theme.mainText)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
-                    .tint(.white)
+                    .accessibilityLabel("Training diary")
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 28)
+                .padding(.bottom, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.background)
             }
             .navigationDestination(for: WorkoutSession.self) { session in
                 SessionDetailView(session: session)

@@ -7,23 +7,40 @@ struct ExerciseLibraryView: View {
     /// Changed when leaving this tab, so its page starts at the top again next time.
     @State private var scrollReset = UUID()
     @State private var search = ""
-    /// Whether the search bar is active (so a tap elsewhere can close it, like its ✕).
-    @State private var searching = false
+    @FocusState private var searchFocused: Bool
 
     private var hasQuery: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Search by name, muscle or equipment, in the serif, with a ✕ to clear it.
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.black.opacity(0.55))
+            TextField("", text: $search,
+                      prompt: Text("Search name, muscle or equipment").foregroundStyle(.black.opacity(0.45)))
+                .font(.custom(AppFont.small, size: 19, relativeTo: .body))
+                .foregroundStyle(.black)
+                .focused($searchFocused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+            if !search.isEmpty {
+                Button {
+                    search = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.black.opacity(0.45))
+                }
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Capsule().fill(.white.opacity(0.35)))
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                // The page's own heading (as on History), so it always shows.
-                if !hasQuery {
-                    Text("Exercise Library")
-                        .appFont(.largeTitle)
-                        .accessibilityAddTraits(.isHeader)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                }
                 Group {
                 if !hasQuery {
                     if !store.loggedExerciseNames.isEmpty {
@@ -71,20 +88,23 @@ struct ExerciseLibraryView: View {
             .id(scrollReset)
             .onChange(of: selectedTab) { old, _ in if old == .exercises { scrollReset = UUID() } }
             .themedList()
-            .overlay {
-                // Search bar open but nothing typed yet: tapping anywhere else closes it.
-                if searching && !hasQuery {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture { searching = false }
-                        .accessibilityHidden(true)
+            .scrollDismissesKeyboard(.immediately)
+            // No top bar: the title sits where the Workout tab's greeting does (28 points down),
+            // with Milo's own search field under it.
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Exercise Library")
+                        .appFont(.largeTitle)
+                        .accessibilityAddTraits(.isHeader)
+                    searchField
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 28)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.background)
             }
-            .searchable(text: $search, isPresented: $searching, prompt: "Search name, muscle or equipment")
-            .navigationTitle("")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
             .navigationDestination(for: MuscleGroup.self) { group in
                 MuscleExercisesView(group: group)
             }
