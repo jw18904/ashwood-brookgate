@@ -13,13 +13,17 @@ struct PlanOrderSheet<Item: SupersetLinkable & Identifiable>: View {
     @State private var picked: Set<Item.ID> = []
     let name: (Item) -> String
     let detail: (Item) -> String
+    /// Exercises already finished (in a live workout), shown with a tick.
+    let isDone: (Item) -> Bool
     let onDone: ([Item]) -> Void
 
     init(items: [Item], name: @escaping (Item) -> String, detail: @escaping (Item) -> String,
+         isDone: @escaping (Item) -> Bool = { _ in false },
          onDone: @escaping ([Item]) -> Void) {
         _items = State(initialValue: items)
         self.name = name
         self.detail = detail
+        self.isDone = isDone
         self.onDone = onDone
     }
 
@@ -167,6 +171,12 @@ struct PlanOrderSheet<Item: SupersetLinkable & Identifiable>: View {
                     .appFont(.caption)
             }
             Spacer(minLength: 8)
+            if !picking && isDone(item) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.black)
+                    .accessibilityLabel("Done")
+            }
         }
         .contentShape(Rectangle())
         .onTapGesture {

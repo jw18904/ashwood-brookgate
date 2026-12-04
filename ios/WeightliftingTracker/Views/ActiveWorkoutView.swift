@@ -49,6 +49,8 @@ struct ActiveWorkoutView: View {
     @State private var cardFrames: [UUID: CGRect] = [:]
     /// So letting go after a drag doesn't also count as tapping the card.
     @State private var lastDrop = Date.distantPast
+    /// The card being moved by its ≡ handle (so the hold-to-drag on the same card stays out of it).
+    @State private var handleDrag: UUID?
 
     private var loggedCount: Int { session.loggedSets.count }
     private var plannedCount: Int {
@@ -145,9 +147,9 @@ struct ActiveWorkoutView: View {
                             .shadow(color: .black.opacity(drag?.id == item.id ? 0.25 : 0), radius: 16, y: 8)
                             .offset(y: dragOffset(for: item))
                             .zIndex(drag?.id == item.id ? 1 : 0)
-                            .gesture(HoldAndDrag(isEnabled: item.exerciseName != currentName,
-                                                 onChanged: { dragged(item, by: $0) },
-                                                 onEnded: { if drag != nil { drop() } }))
+                            .gesture(HoldAndDrag(isEnabled: item.exerciseName != currentName && handleDrag == nil,
+                                                 onChanged: { if handleDrag == nil { dragged(item, by: $0) } },
+                                                 onEnded: { if handleDrag == nil, drag != nil { drop() } }))
                             .id(item.exerciseName)
                         }
                     }
@@ -326,7 +328,7 @@ struct ActiveWorkoutView: View {
             PlanOrderSheet(items: session.plan, name: \.exerciseName, detail: { item in
                 let done = session.sets(for: item.exerciseName).count
                 return done == 0 ? "\(item.sets) sets" : "\(done) of \(rowCount(for: item)) sets done"
-            }) { plan in
+            }, isDone: { isDone($0) }) { plan in
                 withAnimation(Self.focusSpring) {
                     chosenName = nil
                     store.setPlan(plan, for: session)
@@ -412,10 +414,12 @@ struct ActiveWorkoutView: View {
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.panel))
     }
 
-    /// An exercise still to come: smaller and faded. Tap to do it now instead.
+    /// An exercise still to come: smaller and faded. Tap to do it now instead; drag the ≡ handle
+    /// to move it up or down the workout.
     private func upcomingCard(_ item: PlanItem) -> some View {
         let done = session.sets(for: item.exerciseName).count
         return HStack(spacing: 0) {
+            dragHandle(item)
             Button {
                 guard drag == nil, Date.now.timeIntervalSince(lastDrop) > 0.4 else { return }
                 chosenName = item.exerciseName
@@ -432,7 +436,7 @@ struct ActiveWorkoutView: View {
                     Text("\(done)/\(rowCount(for: item))")
                         .appFont(.subheadline)
                 }
-                .padding(.leading, 16)
+                .padding(.leading, 2)
                 .padding(.trailing, canNever(item.exerciseName) ? 4 : 16)
                 .padding(.vertical, 12)
                 .contentShape(Rectangle())
@@ -652,6 +656,29 @@ struct ActiveWorkoutView: View {
     }
 
     // MARK: - Hold and drag to reorder
+
+    /// ≡ on an upcoming card: grab it and drag straight away, no hold needed.
+    private func dragHandle(_ item: PlanItem) -> some View {
+        Image(systemName: "line.3.horizontal")
+            .font(.system(size: 17, weight: .bold))
+            .foregroundStyle(Theme.mainText)
+            .frame(width: 44, height: 52)
+            .contentShape(Rectangle())
+            .highPriorityGesture(
+                // Measured on the screen, not the card, since the card moves with the finger.
+                DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                    .onChanged { value in
+                        handleDrag = item.id
+                        dragged(item, by: value.translation.height)
+                    }
+                    .onEnded { _ in
+                        handleDrag = nil
+                        if drag != nil { drop() }
+                    }
+            )
+            .accessibilityLabel("Move \(item.exerciseName)")
+            .accessibilityHint("Drag up or down to change the order")
+    }
 
     private static let listSpace = "workoutList"
 
