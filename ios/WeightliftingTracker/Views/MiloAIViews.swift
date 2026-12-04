@@ -163,7 +163,11 @@ struct OptimisedPlanView: View {
             }
         }
         .background(Theme.background)
+        // A slim bar, so the muscle groups' title sits right at the top (no big-title gap above it).
         .navigationTitle("Milo's plan")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .onAppear(perform: build)
         .safeAreaInset(edge: .bottom) {
             if plan != nil { buttons }
