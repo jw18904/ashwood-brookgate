@@ -3,7 +3,7 @@ import SwiftUI
 /// Home screen: how recovered each muscle group is (the same 4-day model as "Traditional Splits"),
 /// as a ring per group straight on the orange. A ready group is a solid white circle with a tick;
 /// one still recovering is a ring that fills as it recovers (VoiceOver says how long is left).
-/// The heading names the groups that are ready. Tapping it starts "Traditional Splits".
+/// The heading names the groups that are ready. It's information only: nothing to tap.
 struct ReadinessCard: View {
     @EnvironmentObject private var store: WorkoutLogStore
 

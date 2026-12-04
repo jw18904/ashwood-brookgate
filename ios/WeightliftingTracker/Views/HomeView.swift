@@ -135,11 +135,8 @@ struct HomeView: View {
                         }
                     }
 
-                    NavigationLink(value: HomeRoute.chooseSplit) {
-                        ReadinessCard()
-                    }
-                    .buttonStyle(PopupButtonStyle())
-                    .accessibilityHint("Opens Traditional Splits")
+                    // Just information: tapping it does nothing.
+                    ReadinessCard()
 
                     if !store.routines.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
