@@ -12,6 +12,13 @@ struct HistoryView: View {
     var body: some View {
         NavigationStack {
             List {
+                // The page's own heading, like the Workout tab's greeting, so it always shows.
+                Text("History")
+                    .appFont(.largeTitle)
+                    .accessibilityAddTraits(.isHeader)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                 Group {
                 Section {
                     MonthCalendarView(
@@ -74,7 +81,10 @@ struct HistoryView: View {
             .id(scrollReset)
             .onChange(of: selectedTab) { old, _ in if old == .history { scrollReset = UUID() } }
             .themedList()
-            .navigationTitle("History")
+            .navigationTitle("")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     NavigationLink {
