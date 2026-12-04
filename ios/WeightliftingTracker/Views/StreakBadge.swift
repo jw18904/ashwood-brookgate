@@ -6,8 +6,9 @@ struct StreakBadge: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            BullHead()
-                .fill(.black, style: FillStyle(eoFill: true))
+            Image(systemName: "flame.fill")
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(.black)
                 .frame(width: 22, height: 22)
             Text(Streak.label(days))
                 .font(.custom(AppFont.main, size: 17, relativeTo: .headline))
