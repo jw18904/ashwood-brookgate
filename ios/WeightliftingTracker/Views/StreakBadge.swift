@@ -6,9 +6,7 @@ struct StreakBadge: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "flame.fill")
-                .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(.black)
+            MiloFlame()
                 .frame(width: 22, height: 22)
             Text(Streak.label(days))
                 .font(.custom(AppFont.main, size: 17, relativeTo: .headline))
@@ -68,4 +66,53 @@ struct BullHead: Shape {
     StreakBadge(days: 4)
         .padding()
         .background(Theme.background)
+}
+
+
+/// A flame drawn like the Milo logo: a black flame with its inner flame cut out and three straight
+/// gaps running from the core to the edge. The gaps and core are see-through, so whatever is behind
+/// shows through them, as between the logo's shapes. Drawn on a 100 x 100 grid and scaled to fit.
+struct MiloFlame: View {
+    /// One tall tip leaning a little right, and a smaller tongue on the left.
+    private static let outline: [(Double, Double)] = [
+        (57, 0), (67, 17), (79, 33), (88, 51), (89, 69), (82, 85), (68, 96), (50, 100),
+        (32, 96), (19, 85), (12, 70), (13, 54), (19, 38), (28, 24), (32, 41), (39, 31),
+        (46, 19), (51, 10),
+    ]
+    /// The inner flame, cut out.
+    private static let core: [(Double, Double)] = [
+        (53, 46), (62, 60), (66, 74), (61, 86), (50, 90), (39, 86), (35, 74), (41, 61),
+    ]
+    /// Gaps from the core out through the edge.
+    private static let gaps: [[(Double, Double)]] = [
+        [(53, 47), (70, 10)], [(63, 64), (100, 52)], [(38, 70), (0, 58)],
+    ]
+    /// Gap width, in grid units.
+    private static let gapWidth = 4.5
+
+    var color: Color = .black
+
+    var body: some View {
+        Canvas { context, size in
+            let scale = min(size.width, size.height) / 100
+            let dx = (size.width - 100 * scale) / 2
+            let dy = (size.height - 100 * scale) / 2
+            func point(_ p: (Double, Double)) -> CGPoint { CGPoint(x: dx + p.0 * scale, y: dy + p.1 * scale) }
+            func shape(_ points: [(Double, Double)]) -> Path {
+                var path = Path()
+                path.addLines(points.map(point))
+                path.closeSubpath()
+                return path
+            }
+            context.fill(shape(Self.outline), with: .color(color))
+            // Cut the core and the gaps out of the flame.
+            context.blendMode = .destinationOut
+            context.fill(shape(Self.core), with: .color(.black))
+            var cuts = Path()
+            for gap in Self.gaps { cuts.addLines(gap.map(point)) }
+            context.stroke(cuts, with: .color(.black), style: StrokeStyle(lineWidth: Self.gapWidth * scale, lineCap: .butt))
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
 }
