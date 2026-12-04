@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// "Change" on an exercise in workout setup: other exercises for the same muscle group, the most
-/// similar first (same main muscle and kind of lift, then same main muscle), then the rest of the
-/// group, each ranked like the other lists (preference lifts, most done, A to Z). Exercises already
-/// in the workout and ones on the never list are left out. Tick one to swap it in.
+/// "Change" on an exercise (workout setup, Milo's plan): the other exercises for the same muscle
+/// group in one list, preference lifts first, then the most reps logged, then A to Z. Exercises
+/// already in the workout and ones on the never list are left out. Tick one to swap it in.
 struct ReplaceExerciseView: View {
     let current: String
     let exclude: Set<String>
@@ -21,27 +20,17 @@ struct ReplaceExerciseView: View {
                 .filter { !exclude.contains($0.name) && !never.contains($0.id) }
         } ?? []
         let ranked = ExerciseLibrary.ranked(pool, store: store)
-        let sameMuscle = ranked.filter { $0.primaryMuscle == original?.primaryMuscle }
-        let similar = sameMuscle.filter { $0.role == original?.role } + sameMuscle.filter { $0.role != original?.role }
-        let rest = ranked.filter { $0.primaryMuscle != original?.primaryMuscle }
         List {
             Group {
                 Section {
                     Text("Instead of \(current). Tick one to swap it in; you'll go straight back.")
                         .appFont(.subheadline)
                 }
-                if let original, !similar.isEmpty {
+                if let original, !ranked.isEmpty {
                     Section {
-                        ForEach(similar) { row($0) }
+                        ForEach(ranked) { row($0) }
                     } header: {
-                        Text("Similar: \(original.primaryMuscle.title)")
-                    }
-                }
-                if let original, !rest.isEmpty {
-                    Section {
-                        ForEach(rest) { row($0) }
-                    } header: {
-                        Text("More \(original.muscleGroup.title.lowercased())")
+                        Text("\(original.muscleGroup.title) exercises")
                     }
                 }
             }
