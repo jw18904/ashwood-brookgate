@@ -20,6 +20,8 @@ struct WorkoutSetupView: View {
     @State private var confirmingDeleteRoutine = false
     /// "Rename routine", from the pencil at the top of a saved routine.
     @State private var renamingRoutine = false
+    /// The ⋯ menu on a saved routine: rename, order & supersets, add exercises, delete.
+    @State private var showingRoutineMenu = false
     @State private var routineName = ""
     @State private var justSaved = false
     @State private var prefilled = false
@@ -126,26 +128,37 @@ struct WorkoutSetupView: View {
                 .tint(.white)
                 .disabled(items.isEmpty || justSaved)
             }
-            // A saved routine can be renamed or deleted from here (deleting after a "you sure?").
+            // A saved routine's ⋯: rename it, change its order and supersets, add exercises, or delete it.
             if routine != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        routineName = routine?.name ?? ""
-                        withoutAnimation { renamingRoutine = true }
+                        withoutAnimation { showingRoutineMenu = true }
                     } label: {
-                        Label("Rename routine", systemImage: "pencil")
-                    }
-                    .tint(.white)
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        withoutAnimation { confirmingDeleteRoutine = true }
-                    } label: {
-                        Label("Delete routine", systemImage: "trash")
+                        Label("Routine options", systemImage: "ellipsis")
                     }
                     .tint(.white)
                 }
             }
+        }
+        .fullScreenCover(isPresented: $showingRoutineMenu) {
+            MiloActionsPopup(title: routine?.name ?? "Routine", actions: [
+                .init(title: "Rename", systemImage: "pencil", perform: {
+                    afterRoutineMenu {
+                        routineName = routine?.name ?? ""
+                        withoutAnimation { renamingRoutine = true }
+                    }
+                }),
+                .init(title: "Order & supersets", systemImage: "arrow.up.arrow.down", perform: {
+                    afterRoutineMenu { showingOrder = true }
+                }),
+                .init(title: "Add exercises", systemImage: "plus", perform: {
+                    afterRoutineMenu { showingPicker = true }
+                }),
+                .init(title: "Delete routine", systemImage: "trash", isDestructive: true, perform: {
+                    afterRoutineMenu { withoutAnimation { confirmingDeleteRoutine = true } }
+                }),
+            ], onClose: { withoutAnimation { showingRoutineMenu = false } })
+            .presentationBackground(.ultraThinMaterial)
         }
         .fullScreenCover(isPresented: $confirmingDeleteRoutine) {
             ConfirmPopup(
@@ -318,6 +331,17 @@ struct WorkoutSetupView: View {
 }
 
 /// The exercise whose Change page is open.
+extension WorkoutSetupView {
+    /// Closes the routine's ⋯ menu, then (once it's gone) opens what was chosen in it.
+    fileprivate func afterRoutineMenu(_ next: @escaping () -> Void) {
+        withoutAnimation { showingRoutineMenu = false }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            next()
+        }
+    }
+}
+
 private struct ReplaceTarget: Hashable, Identifiable {
     let id: UUID
     let exerciseName: String
