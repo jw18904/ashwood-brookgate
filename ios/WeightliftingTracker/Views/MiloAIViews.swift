@@ -2,6 +2,9 @@ import SwiftUI
 
 /// "Today's Optimized Workout", step 1: how long you've got and what equipment you have.
 struct OptimisedSetupView: View {
+    /// The page title and the button's label (Traditional Splits uses this page too).
+    var title = "Optimized Workout"
+    var buttonTitle = "Build my workout"
     let onNext: (Int, [EquipmentKit]) -> Void
 
     /// Shared with Traditional Splits, so regulars can just tap the button.
@@ -65,7 +68,7 @@ struct OptimisedSetupView: View {
             .padding()
         }
         .background(Theme.background)
-        .navigationTitle("Optimized Workout")
+        .navigationTitle(title)
         .sensoryFeedback(.selection, trigger: selected)
         .sensoryFeedback(.selection, trigger: minutes)
         .safeAreaInset(edge: .bottom) {
@@ -74,7 +77,7 @@ struct OptimisedSetupView: View {
                 savedKits = kits.map(\.rawValue).joined(separator: ",")
                 onNext(minutes, kits)
             } label: {
-                BigButtonLabel(title: selected.isEmpty ? "Select your equipment" : "Build my workout", color: .black)
+                BigButtonLabel(title: selected.isEmpty ? "Select your equipment" : buttonTitle, color: .black)
             }
             .buttonStyle(SolidWhiteButtonStyle())
             .disabled(selected.isEmpty)

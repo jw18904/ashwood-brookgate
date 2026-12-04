@@ -95,145 +95,23 @@ struct ReadinessBar: View {
     }
 }
 
-/// "Traditional Splits", step 2: the equipment the user has.
-struct EquipmentChoiceView: View {
-    let split: TrainingSplit
-    let onNext: ([EquipmentKit]) -> Void
-
-    /// Remembers the last choice so regulars can just tap Next.
-    @AppStorage("lastEquipmentKits") private var saved = ""
-    @State private var selected: Set<EquipmentKit> = []
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Text("What equipment do you have?")
-                    .appFont(.title3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
-                          spacing: 10) {
-                    ForEach(EquipmentKit.allCases) { kit in
-                        let isOn = selected.contains(kit)
-                        Button {
-                            toggle(kit)
-                        } label: {
-                            VStack(spacing: 6) {
-                                EquipmentIcon(kit: kit)
-                                    .frame(height: 24)
-                                Text(kit.title)
-                                    .font(.custom(AppFont.main, size: 15, relativeTo: .subheadline))
-                                    .multilineTextAlignment(.center)
-                            }
-                            .foregroundStyle(isOn ? Color.white : .black)
-                            .frame(maxWidth: .infinity, minHeight: 62)
-                            .padding(.vertical, 6)
-                            .background(isOn ? Color.black : .white, in: RoundedRectangle(cornerRadius: 16))
-                            .contentShape(RoundedRectangle(cornerRadius: 16))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isOn ? .isSelected : [])
-                    }
-                }
-                Text("Bodyweight exercises are always included. A bench is assumed if you have a barbell or dumbbells. Full gym includes machines, cables, kettlebells and everything else.")
-                    .appFont(.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding()
-        }
-        .background(Theme.background)
-        .navigationTitle(split.title)
-        .sensoryFeedback(.selection, trigger: selected)
-        .safeAreaInset(edge: .bottom) {
-            Button {
-                saved = EquipmentKit.allCases.filter(selected.contains).map(\.rawValue).joined(separator: ",")
-                onNext(EquipmentKit.allCases.filter(selected.contains))
-            } label: {
-                BigButtonLabel(title: selected.isEmpty ? "Select your equipment" : "Next", color: .black)
-            }
-            .buttonStyle(SolidWhiteButtonStyle())
-            .disabled(selected.isEmpty)
-            .padding()
-            .background(Theme.background)
-        }
-        .onAppear {
-            if selected.isEmpty {
-                selected = Set(saved.split(separator: ",").compactMap { EquipmentKit(rawValue: String($0)) })
-            }
-        }
-        .hidesTabBar()
-    }
-
-    /// "Nothing" and "Full gym" can't be combined with the others.
-    private func toggle(_ kit: EquipmentKit) {
-        if kit == .nothing || kit == .fullGym {
-            selected = selected.contains(kit) ? [] : [kit]
-        } else {
-            selected.remove(.nothing)
-            selected.remove(.fullGym)
-            if selected.contains(kit) { selected.remove(kit) } else { selected.insert(kit) }
-        }
-    }
-}
-
-/// "Traditional Splits", step 3: how long, then generate.
-struct DurationChoiceView: View {
+/// "Traditional Splits", step 2: how long and what equipment, on one page (the same as Today's
+/// Optimized Workout), then generate.
+struct SplitSetupView: View {
     @EnvironmentObject private var store: WorkoutLogStore
 
     let split: TrainingSplit
-    let kits: [EquipmentKit]
     let onGenerate: (WorkoutDraft) -> Void
 
-    @AppStorage("lastWorkoutMinutes") private var minutes = 45
     @State private var nothingFits = false
-    private let options = [15, 20, 30, 45, 60, 75, 90]
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Text("How long do you want to work out for?")
-                    .appFont(.title3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
-                    ForEach(options, id: \.self) { option in
-                        let isOn = option == minutes
-                        Button {
-                            minutes = option
-                        } label: {
-                            Text("\(option) min")
-                                .font(.appFont(.headline))
-                                .foregroundStyle(isOn ? Color.white : .black)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 18)
-                                .background(isOn ? Color.black : .white, in: RoundedRectangle(cornerRadius: 16))
-                                .contentShape(RoundedRectangle(cornerRadius: 16))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isOn ? .isSelected : [])
-                    }
-                }
-                let count = WorkoutGenerator.exerciseCount(minutes: minutes)
-                Text("About \(count) \(count == 1 ? "exercise" : "exercises") × \(WorkoutGenerator.setsPerExercise) sets, allowing \(WorkoutGenerator.minutesPerSet) minutes a set.")
-                    .appFont(.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        OptimisedSetupView(title: split.title, buttonTitle: "Generate workout") { minutes, kits in
+            if let draft = WorkoutGenerator.generate(split: split, kits: Set(kits), minutes: minutes, store: store) {
+                onGenerate(draft)
+            } else {
+                withoutAnimation { nothingFits = true }
             }
-            .padding()
-        }
-        .background(Theme.background)
-        .navigationTitle("How long?")
-        .sensoryFeedback(.selection, trigger: minutes)
-        .safeAreaInset(edge: .bottom) {
-            Button {
-                if let draft = WorkoutGenerator.generate(split: split, kits: Set(kits), minutes: minutes, store: store) {
-                    onGenerate(draft)
-                } else {
-                    withoutAnimation { nothingFits = true }
-                }
-            } label: {
-                BigButtonLabel(title: "Generate workout", color: .black)
-            }
-            .buttonStyle(SolidWhiteButtonStyle())
-            .padding()
-            .background(Theme.background)
         }
         .fullScreenCover(isPresented: $nothingFits) {
             ConfirmPopup(
@@ -244,7 +122,6 @@ struct DurationChoiceView: View {
             )
             .presentationBackground(.ultraThinMaterial)
         }
-        .hidesTabBar()
     }
 }
 
