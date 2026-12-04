@@ -27,6 +27,10 @@ struct HistoryView: View {
                         loggedDays: logStore.loggedDays
                     )
                 }
+                .listRowBackground(Theme.panel)
+
+                // Progress charts between the calendar and the chosen day's workouts.
+                StrengthSections()
 
                 Section(selectedDate.formatted(date: .complete, time: .omitted)) {
                     let daySessions = logStore.sessions(on: selectedDate)
@@ -63,8 +67,6 @@ struct HistoryView: View {
                 }
                             }
                 .listRowBackground(Theme.panel)
-
-                StrengthSections()
 
                 // The Milo figure as a sign-off under the day's workouts.
                 Section {
