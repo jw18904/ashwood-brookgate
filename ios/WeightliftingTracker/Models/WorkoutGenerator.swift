@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// The traditional splits (push, pull, legs and full body): how the 7 muscle groups are tagged
 /// for "Traditional Splits".
@@ -33,53 +34,109 @@ extension MuscleGroup {
 }
 
 /// How recovered each muscle group is, from 0 (just trained) to 1 (fully ready).
+///
+/// Every set adds recovery time to what it works: 16 hours for its main muscle (group) and 8 for
+/// each helper, scaled by how hard the exercise felt (its 1-5 rating), up to 4 days in all.
+/// Workouts close together stack: new recovery time is added to whatever is still left, still
+/// capped at 4 days. Readiness is then 1 - (hours still to go / 96).
 enum Readiness {
-    /// A muscle group trained as the main target is fully ready again after 4 days.
+    /// The most recovery a muscle group can need: 4 days.
     static let recoveryHours = 96.0
+    /// Recovery one set adds for its main muscle, at effort 3 (a helper gets half).
+    static let hoursPerSet = 16.0
+    /// How far back to look, so a run of workouts close together still counts.
+    private static let lookBackHours = 14.0 * 24
+
+    /// How much more (or less) a set counts, from how hard its exercise felt (1-5; unrated is 3).
+    static func effortMultiplier(_ feel: Int?) -> Double {
+        switch feel {
+        case 1: return 0.6
+        case 2: return 0.8
+        case 4: return 1.15
+        case 5: return 1.3
+        default: return 1.0
+        }
+    }
 
     @MainActor
     static func byGroup(store: WorkoutLogStore, now: Date = Date()) -> [MuscleGroup: Double] {
-        var readiness = Dictionary(uniqueKeysWithValues: MuscleGroup.allCases.map { ($0, 1.0) })
-        let since = now.addingTimeInterval(-recoveryHours * 3600)
-        for log in store.logs where log.date > since && !StretchLibrary.isStretch(log.exerciseName)
-            && !CardioLibrary.isCardio(log.exerciseName) {
-            let recovered = min(1, max(0, now.timeIntervalSince(log.date) / 3600 / recoveryHours))
-            var primary: Set<MuscleGroup> = []
-            var secondary: Set<MuscleGroup> = []
+        var result = Dictionary(uniqueKeysWithValues: MuscleGroup.allCases.map { ($0, 1.0) })
+        let found: [MuscleGroup: Double] = readiness(store: store, now: now) { log in
             if let exercise = ExerciseLibrary.exercise(named: log.exerciseName) {
-                primary = [exercise.muscleGroup]
-                secondary = Set(exercise.secondaryMuscles.compactMap(\.group)).subtracting(primary)
-            } else if let split = TrainingSplit(rawValue: log.workoutTypeRaw) {
-                // Entries from before the exercise library were tagged push, pull or legs.
-                primary = Set(split.groupWeights.map(\.group))
+                // Counted once per group: squats are legs (main), not legs three times over.
+                let main = exercise.muscleGroup
+                let helpers = Set(exercise.secondaryMuscles.compactMap(\.group)).subtracting([main])
+                return [(main, 1.0)] + helpers.map { ($0, 0.5) }
             }
-            for group in primary {
-                readiness[group] = min(readiness[group] ?? 1, recovered)
+            // Entries from before the exercise library were tagged push, pull or legs.
+            if let split = TrainingSplit(rawValue: log.workoutTypeRaw) {
+                return split.groupWeights.map { ($0.group, 1.0) }
             }
-            // Working a muscle as a helper only tires it half as much.
-            for group in secondary {
-                readiness[group] = min(readiness[group] ?? 1, 0.5 + recovered / 2)
-            }
+            return []
         }
-        return readiness
+        for (group, value) in found { result[group] = value }
+        return result
     }
 
-    /// How recovered each individual muscle is, 0 to 1, worked out the same way as `byGroup`
-    /// (a muscle helping out tires half as much). Muscles not trained lately are left out (fully ready).
+    /// How recovered each individual muscle is, 0 to 1, worked out the same way as `byGroup`.
+    /// Muscles not trained lately are left out (fully ready).
     @MainActor
     static func byMuscle(store: WorkoutLogStore, now: Date = Date()) -> [Muscle: Double] {
-        var readiness: [Muscle: Double] = [:]
-        let since = now.addingTimeInterval(-recoveryHours * 3600)
-        for log in store.logs where log.date > since && !StretchLibrary.isStretch(log.exerciseName)
-            && !CardioLibrary.isCardio(log.exerciseName) {
-            guard let exercise = ExerciseLibrary.exercise(named: log.exerciseName) else { continue }
-            let recovered = min(1, max(0, now.timeIntervalSince(log.date) / 3600 / recoveryHours))
-            readiness[exercise.primaryMuscle] = min(readiness[exercise.primaryMuscle] ?? 1, recovered)
-            for muscle in exercise.secondaryMuscles where muscle != exercise.primaryMuscle {
-                readiness[muscle] = min(readiness[muscle] ?? 1, 0.5 + recovered / 2)
+        readiness(store: store, now: now) { log in
+            guard let exercise = ExerciseLibrary.exercise(named: log.exerciseName) else { return [] }
+            let helpers = Set(exercise.secondaryMuscles).subtracting([exercise.primaryMuscle])
+            return [(exercise.primaryMuscle, 1.0)] + helpers.map { ($0, 0.5) }
+        }
+    }
+
+    /// The shared calculation, for muscle groups or single muscles. `worked` says what one set
+    /// works and how much (1 for its main muscle, 0.5 for a helper).
+    @MainActor
+    private static func readiness<Key: Hashable>(store: WorkoutLogStore, now: Date,
+                                                  worked: (ExerciseLog) -> [(Key, Double)]) -> [Key: Double] {
+        let since = now.addingTimeInterval(-lookBackHours * 3600)
+        let calendar = Calendar.current
+        // The sets of each workout (sets logged outside a workout are grouped by day).
+        var workouts: [AnyHashable: [ExerciseLog]] = [:]
+        for log in store.logs where log.date > since
+            && !StretchLibrary.isStretch(log.exerciseName) && !CardioLibrary.isCardio(log.exerciseName) {
+            let key = log.session.map { AnyHashable($0.persistentModelID) }
+                ?? AnyHashable(calendar.startOfDay(for: log.date))
+            workouts[key, default: []].append(log)
+        }
+
+        // Each workout's effective sets for everything it worked, timed at its last set.
+        let sessions: [(time: Date, sets: [Key: Double])] = workouts.values.map { logs in
+            // The rating is saved on one set of each exercise; it applies to all of them.
+            var feel: [String: Int] = [:]
+            for log in logs { if let rating = log.feel { feel[log.exerciseName] = rating } }
+            var sets: [Key: Double] = [:]
+            for log in logs {
+                let effort = effortMultiplier(feel[log.exerciseName])
+                for (key, weight) in worked(log) { sets[key, default: 0] += weight * effort }
+            }
+            return (logs.map(\.date).max() ?? now, sets)
+        }
+        .sorted { $0.time < $1.time }
+
+        // When each thing is fully recovered: each workout adds its time on top of what's left,
+        // but never more than 4 days from that workout.
+        var readyAt: [Key: Date] = [:]
+        for session in sessions {
+            for (key, sets) in session.sets {
+                let start = max(readyAt[key] ?? session.time, session.time)
+                let end = min(session.time.addingTimeInterval(recoveryHours * 3600),
+                              start.addingTimeInterval(sets * hoursPerSet * 3600))
+                readyAt[key] = end
             }
         }
-        return readiness
+
+        var result: [Key: Double] = [:]
+        for (key, date) in readyAt {
+            let hoursLeft = date.timeIntervalSince(now) / 3600
+            if hoursLeft > 0 { result[key] = 1 - min(recoveryHours, hoursLeft) / recoveryHours }
+        }
+        return result
     }
 
     /// Weighted average readiness of the split's muscle groups.
