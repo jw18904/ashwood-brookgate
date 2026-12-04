@@ -15,6 +15,15 @@ struct ExerciseLibraryView: View {
     var body: some View {
         NavigationStack {
             List {
+                // The page's own heading (as on History), so it always shows.
+                if !hasQuery {
+                    Text("Exercise Library")
+                        .appFont(.largeTitle)
+                        .accessibilityAddTraits(.isHeader)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                }
                 Group {
                 if !hasQuery {
                     if !store.loggedExerciseNames.isEmpty {
@@ -32,10 +41,7 @@ struct ExerciseLibraryView: View {
                                 }
                             }
                         } header: {
-                            Text("Your progress")
-                        } footer: {
-                            Text("Exercises you've logged, most recent first.")
-                                .appFont(.footnote)
+                            Text("Exercises you've logged")
                         }
                     }
                     Section("All exercises") {
@@ -75,7 +81,10 @@ struct ExerciseLibraryView: View {
                 }
             }
             .searchable(text: $search, isPresented: $searching, prompt: "Search name, muscle or equipment")
-            .navigationTitle("Exercises")
+            .navigationTitle("")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .navigationDestination(for: MuscleGroup.self) { group in
                 MuscleExercisesView(group: group)
             }
@@ -154,8 +163,8 @@ struct ExerciseDetailView: View {
     }
     private var isNever: Bool { ExercisePreferences.never(from: neverText).contains(exercise.id) }
 
-    private var preferencesFooter: String {
-        if isPreferred { return "Comes up five times as often, and most workouts Milo makes you include a preference lift." }
+    private var preferencesFooter: String? {
+        if isPreferred { return nil }
         if isNever { return "Milo won't put this in the workouts he makes you. You can still add it yourself." }
         return "Star it to get it more often, or tell Milo to leave it out."
     }
@@ -211,8 +220,10 @@ struct ExerciseDetailView: View {
                     } header: {
                         Text("Your preferences")
                     } footer: {
-                        Text(preferencesFooter)
-                            .appFont(.footnote)
+                        if let preferencesFooter {
+                            Text(preferencesFooter)
+                                .appFont(.footnote)
+                        }
                     }
                 }
                 Section("Muscles worked") {
