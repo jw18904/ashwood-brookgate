@@ -185,7 +185,7 @@ private struct ExerciseChoiceList: View {
     var body: some View {
         let ranked = ExerciseLibrary.ranked(ExerciseLibrary.exercises(in: group), store: store)
         let matches = search.trimmingCharacters(in: .whitespaces).isEmpty ? ranked : ExerciseLibrary.search(search, in: ranked)
-        let sections = Self.sections(matches, in: group)
+        let sections = Self.sections(matches, in: group, store: store)
         List {
             Group {
                 if matches.isEmpty {
@@ -231,13 +231,19 @@ extension ExerciseChoiceList {
     /// The leg muscles in the order their sections appear.
     static let legMuscleOrder: [Muscle] = [.quads, .hamstrings, .glutes, .calves, .adductors, .abductors]
 
-    /// Legs are split into a section per muscle (quads, hamstrings…), each keeping the ranked
-    /// order (preference lifts first, then most done, then A–Z). Other groups are one list.
-    static func sections(_ exercises: [LibraryExercise], in group: MuscleGroup) -> [(title: String?, exercises: [LibraryExercise])] {
+    /// Other groups are one ranked list (preference lifts first, then most reps logged, then A–Z).
+    /// Legs, which is long, starts with "Your lifts" (your preference lifts and anything you've
+    /// logged, in that ranked order), then a section per muscle (quads, hamstrings…) for the rest.
+    static func sections(_ exercises: [LibraryExercise], in group: MuscleGroup,
+                         store: WorkoutLogStore) -> [(title: String?, exercises: [LibraryExercise])] {
         guard group == .legs else { return exercises.isEmpty ? [] : [(nil, exercises)] }
+        let preferred = Set(ExercisePreferences.lifts.map(\.exerciseID))
+        let logged = Set(store.logs.map(\.exerciseName))
+        let yours = exercises.filter { preferred.contains($0.id) || logged.contains($0.name) }
+        let rest = exercises.filter { exercise in !yours.contains { $0.id == exercise.id } }
         let muscles = legMuscleOrder + Muscle.allCases.filter { !legMuscleOrder.contains($0) }
-        return muscles.compactMap { muscle in
-            let matching = exercises.filter { $0.primaryMuscle == muscle }
+        let bySection: [(title: String?, exercises: [LibraryExercise])] = muscles.compactMap { muscle in
+            let matching = rest.filter { $0.primaryMuscle == muscle }
             guard !matching.isEmpty else { return nil }
             let title = switch muscle {
             case .adductors: "Adductors (inner thighs)"
@@ -246,6 +252,7 @@ extension ExerciseChoiceList {
             }
             return (title, matching)
         }
+        return (yours.isEmpty ? [] : [("Your lifts", yours)]) + bySection
     }
 }
 
