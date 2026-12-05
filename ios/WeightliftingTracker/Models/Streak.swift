@@ -1,16 +1,20 @@
 import Foundation
 
-/// How many days in a row something has been logged.
+/// How many days in a row something has been logged, by calendar day.
 ///
-/// The streak counts back day by day from the most recent logged set. It's lost (zero) once
-/// nothing has been logged for 24 hours.
+/// The streak counts back day by day from the most recent day with a logged set. It stays alive
+/// as long as that day is today or yesterday, so training on Friday keeps it going all of
+/// Saturday; it's only lost (zero) once a whole calendar day has passed with nothing logged,
+/// i.e. at midnight at the end of the day after the last workout.
 enum Streak {
-    static let graceInterval: TimeInterval = 24 * 60 * 60
-
     static func days(logDates: [Date], now: Date = .now, calendar: Calendar = .current) -> Int {
-        guard let last = logDates.max(), now.timeIntervalSince(last) < graceInterval else { return 0 }
+        guard let last = logDates.max() else { return 0 }
+        let today = calendar.startOfDay(for: now)
+        let lastDay = calendar.startOfDay(for: last)
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
+              lastDay >= yesterday else { return 0 }
         let loggedDays = Set(logDates.map(calendar.startOfDay))
-        var day = calendar.startOfDay(for: last)
+        var day = lastDay
         var count = 0
         while loggedDays.contains(day) {
             count += 1
