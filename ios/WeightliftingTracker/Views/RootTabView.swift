@@ -24,18 +24,35 @@ extension EnvironmentValues {
 struct RootTabView: View {
     @AppStorage(UserProfile.completedKey) private var completedWelcome = false
     @State private var tab = AppTab.workout
+    /// Set when the welcome finishes, so the tabs open on Workout when they come back.
+    @State private var landOnWorkout = false
 
     var body: some View {
-        if completedWelcome {
-            tabs
+        Group {
+            if completedWelcome {
+                tabs
+                    .transition(.opacity)
+                    .onAppear {
+                        // However the welcome was started (e.g. again from Settings), it ends on
+                        // Workout. Set again once the tabs are back, in case the tab bar restores
+                        // the tab it was last on.
+                        guard landOnWorkout else { return }
+                        landOnWorkout = false
+                        tab = .workout
+                        DispatchQueue.main.async { tab = .workout }
+                    }
+            } else {
+                OnboardingView {
+                    tab = .workout
+                    landOnWorkout = true
+                    withAnimation(.easeInOut(duration: 0.4)) { completedWelcome = true }
+                }
                 .transition(.opacity)
-        } else {
-            OnboardingView {
-                // However the welcome was started (e.g. again from Settings), it ends on Workout.
-                tab = .workout
-                withAnimation(.easeInOut(duration: 0.4)) { completedWelcome = true }
             }
-            .transition(.opacity)
+        }
+        // Starting the welcome again (from Settings) leaves the tab bar on Workout behind it.
+        .onChange(of: completedWelcome) { _, done in
+            if !done { tab = .workout }
         }
     }
 
