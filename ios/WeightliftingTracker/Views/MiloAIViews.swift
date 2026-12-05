@@ -112,7 +112,28 @@ struct OptimisedPlanView: View {
 
     let minutes: Int
     let kits: [EquipmentKit]
+    /// A Traditional Splits workout to preview, instead of building Milo's own plan.
+    let split: TrainingSplit?
+    let splitDraft: WorkoutDraft?
     let onAccept: (WorkoutDraft) -> Void
+
+    /// Today's Optimized Workout: Milo builds the plan from the time and equipment.
+    init(minutes: Int, kits: [EquipmentKit], onAccept: @escaping (WorkoutDraft) -> Void) {
+        self.minutes = minutes
+        self.kits = kits
+        self.split = nil
+        self.splitDraft = nil
+        self.onAccept = onAccept
+    }
+
+    /// Traditional Splits: a preview of the workout already generated for the split.
+    init(split: TrainingSplit, draft: WorkoutDraft, onAccept: @escaping (WorkoutDraft) -> Void) {
+        self.minutes = 0
+        self.kits = []
+        self.split = split
+        self.splitDraft = draft
+        self.onAccept = onAccept
+    }
 
     @State private var plan: WorkoutGenerator.OptimisedPlan?
     @State private var built = false
@@ -201,8 +222,21 @@ struct OptimisedPlanView: View {
 
     private func build() {
         guard !built else { return }
-        plan = WorkoutGenerator.optimised(kits: Set(kits), minutes: minutes, store: store)
+        if let split, let splitDraft {
+            plan = WorkoutGenerator.OptimisedPlan(
+                groups: split.groupWeights.map(\.group),
+                exercises: splitDraft.items.compactMap { ExerciseLibrary.exercise(named: $0.exerciseName) })
+        } else {
+            plan = WorkoutGenerator.optimised(kits: Set(kits), minutes: minutes, store: store)
+        }
         built = true
+    }
+
+    /// "Chest, Shoulders & Triceps".
+    private static func listed(_ groups: [MuscleGroup]) -> String {
+        let names = groups.map(\.title)
+        guard names.count > 1 else { return names.first ?? "" }
+        return names.dropLast().joined(separator: ", ") + " & " + names.last!
     }
 
     /// Milo's groups first in "Add an exercise", then the rest.
@@ -216,12 +250,14 @@ struct OptimisedPlanView: View {
         let groups = shownGroups
         let readiness = Readiness.byGroup(store: store)
         return VStack(alignment: .leading, spacing: 14) {
-            Text(groups.map(\.title).joined(separator: " & "))
+            // A split is titled by its name ("Push"), with its groups under it; Milo's own plan is
+            // titled by the groups he picked.
+            Text(split?.title ?? groups.map(\.title).joined(separator: " & "))
                 .font(.custom(AppFont.main, size: 40, relativeTo: .largeTitle))
                 .foregroundStyle(Theme.mainText)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
-            Text("Your freshest muscle groups right now, so they're ready to work hard.")
+            Text(split != nil ? Self.listed(groups) : "Your freshest muscle groups right now, so they're ready to work hard.")
                 .font(.custom(AppFont.small, size: 20, relativeTo: .body))
                 .foregroundStyle(Theme.smallText)
             MiloMuscleMap { muscle in
@@ -320,8 +356,12 @@ struct OptimisedPlanView: View {
             .frame(maxWidth: 130)
             Button {
                 guard let plan else { return }
-                let ordered = WorkoutGenerator.alternated(plan.exercises, groups: plan.groups, store: store)
-                onAccept(WorkoutDraft(name: "Optimized workout",
+                // A split keeps its own order (freshest first), with abs always last; Milo's plan
+                // goes round the muscles in turn.
+                let ordered = split != nil
+                    ? plan.exercises.filter { $0.primaryMuscle != .core } + plan.exercises.filter { $0.primaryMuscle == .core }
+                    : WorkoutGenerator.alternated(plan.exercises, groups: plan.groups, store: store)
+                onAccept(WorkoutDraft(name: split.map { "\($0.title) workout" } ?? "Optimized workout",
                                       items: WorkoutGenerator.planItems(ordered, store: store)))
             } label: {
                 BigButtonLabel(title: "Looks good", color: .white)

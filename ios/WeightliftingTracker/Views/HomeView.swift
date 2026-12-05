@@ -7,8 +7,9 @@ enum HomeRoute: Hashable {
     case optimisedSetup
     case optimisedPlan(Int, [EquipmentKit])
     case chooseSplit
-    /// A split's time and equipment page.
+    /// A split's time and equipment page, then a preview of its workout.
     case chooseEquipment(TrainingSplit)
+    case splitPlan(TrainingSplit, WorkoutDraft)
     case chooseMuscles
     case pickExercises([MuscleGroup])
     case setup(WorkoutDraft)
@@ -217,7 +218,11 @@ struct HomeView: View {
                     }
                 case .chooseEquipment(let split):
                     SplitSetupView(split: split) { draft in
-                        path.append(.setup(draft))
+                        path.append(.splitPlan(split, draft))
+                    }
+                case .splitPlan(let split, let draft):
+                    OptimisedPlanView(split: split, draft: draft) { accepted in
+                        path.append(.setup(accepted))
                     }
                 case .chooseMuscles:
                     MuscleSelectView { groups in
